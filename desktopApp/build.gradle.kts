@@ -376,10 +376,10 @@ compose.desktop {
         }
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "YMusic"
+            packageName = "KaneMusic"
             packageVersion = desktopVersion
             description = "Music player"
-            vendor = "YMusic"
+            vendor = "Kane Music"
             macOS {
                 // Stable across releases: the updater and Gatekeeper both identify the app by it.
                 bundleID = "io.ymusic.desktop"

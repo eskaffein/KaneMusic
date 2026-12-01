@@ -17,11 +17,11 @@ internal object DevInstance {
 
     val branch: String? = devProperty("ymusic.devBranch")
 
-    /** `YMusic · <branch>` in a dev run on a known branch, plain `YMusic` otherwise. */
-    val appTitle: String = listOfNotNull("YMusic", branch).joinToString(" · ")
+    /** `Kane Music · <branch>` in a dev run on a known branch, plain `Kane Music` otherwise. */
+    val appTitle: String = listOfNotNull("Kane Music", branch).joinToString(" · ")
 
-    /** The Linux desktop entry's Name: [appTitle] in a workspace run, which has its own entry; plain `YMusic` in the shared one. */
-    val desktopEntryName: String = if (workspace != null) appTitle else "YMusic"
+    /** The Linux desktop entry's Name: [appTitle] in a workspace run, which has its own entry; plain `KaneMusic` in the shared one. */
+    val desktopEntryName: String = if (workspace != null) appTitle else "KaneMusic"
 
     /** Workspace runs leave the OS media session (and so the media keys) alone unless asked. */
     val usesMediaSession: Boolean = workspace == null || System.getenv("YMUSIC_DEV_MEDIA_SESSION") == "1"

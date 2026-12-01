@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,8 +21,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -29,8 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -45,6 +50,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -63,14 +70,23 @@ import io.ymusic.player.showsVideo
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
+import io.ymusic.settings.put
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okio.FileSystem
+import okio.Path.Companion.toPath
+import okio.SYSTEM
+import okio.buffer
+import okio.use
+import kotlin.random.Random
 import kotlin.time.TimeSource
 
 private const val WAVE_BARS = 40
@@ -83,9 +99,9 @@ private fun windowVisible(): Boolean {
 }
 
 /**
- * Audio-only by the user's pick, or because the source has no video to show. Between items the
- * engine has not reported the new tracks yet, so it stays audio-only until it does — otherwise the
- * art view (and its song-change transition) would be torn down and rebuilt on every track.
+- Audio-only by the user's pick, or because the source has no video to show. Between items the
+- engine has not reported the new tracks yet, so it stays audio-only until it does — otherwise the
+- art view (and its song-change transition) would be torn down and rebuilt on every track.
  */
 @Composable
 internal fun showsAudioOnly(player: Player): Boolean {
@@ -116,17 +132,91 @@ internal fun AudioOnlyCover(
 }
 
 /**
- * 16:9 audio-only hole: blurred/darkened thumbnail fill, sharp square art on the left,
- * live PCM bars on the right. No badge.
+- 16:9 audio-only hole: blurred/darkened thumbnail fill, sharp square art on the left,
+- live PCM bars on the right. No badge.
  */
 @Composable
 internal fun AudioOnlyArtWave(
     player: Player,
     url: String?,
     modifier: Modifier = Modifier,
+    settings: SettingsStore? = null,
+    graph: AppGraph? = null,
 ) {
     val status by player.status.collectAsStateWithLifecycle()
     val sampling = status.showsPause() && windowVisible()
+    val scope = rememberCoroutineScope()
+
+    val customUri by remember(settings) {
+        settings?.flow(AppSettings.customDiscImageUri) ?: MutableStateFlow("")
+    }.collectAsStateWithLifecycle()
+
+    var showCustomArtDialog by remember { mutableStateOf(false) }
+
+    fun pickNewCustomImage() {
+        val openDoc = graph?.openDocument ?: return
+        val store = settings ?: return
+        scope.launch {
+            val source = openDoc(listOf("image/*")) ?: return@launch
+            val savedUri = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = source.buffer().use { it.readByteArray() }
+                    if (bytes.isEmpty()) return@runCatching null
+                    val dir = FileSystem.SYSTEM_TEMPORARY_DIRECTORY
+                    val dest = dir / "kane_disc_${Random.nextInt(100_000, 999_999)}.img"
+                    FileSystem.SYSTEM.sink(dest).buffer().use { it.write(bytes) }
+                    // Hapus file gambar custom lama jika ada
+                    if (customUri.startsWith("file://")) {
+                        val oldPath = customUri.removePrefix("file:///").removePrefix("file://").toPath()
+                        runCatching { FileSystem.SYSTEM.delete(oldPath) }
+                    }
+                    val normalized = dest.toString().replace('\\', '/')
+                    if (normalized.startsWith("/")) "file://$normalized" else "file:///$normalized"
+                }.getOrNull()
+            }
+            if (savedUri != null) {
+                store.put(AppSettings.customDiscImageUri, savedUri)
+            }
+        }
+    }
+
+    fun resetCustomImage() {
+        val store = settings ?: return
+        scope.launch {
+            if (customUri.startsWith("file://")) {
+                withContext(Dispatchers.IO) {
+                    val oldPath = customUri.removePrefix("file:///").removePrefix("file://").toPath()
+                    runCatching { FileSystem.SYSTEM.delete(oldPath) }
+                }
+            }
+            store.put(AppSettings.customDiscImageUri, "")
+        }
+    }
+
+    if (showCustomArtDialog) {
+        AlertDialog(
+            onDismissRequest = { showCustomArtDialog = false },
+            title = { Text("Gambar Piringan") },
+            text = { Text("Pilih gambar custom dari galeri atau kembalikan ke thumbnail asli lagu.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showCustomArtDialog = false
+                    pickNewCustomImage()
+                }) {
+                    Text("Ganti Gambar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    showCustomArtDialog = false
+                    resetCustomImage()
+                }) {
+                    Text("Reset Asli")
+                }
+            },
+        )
+    }
+
     val levels by produceState(FloatArray(WAVE_BARS), player, sampling) {
         val buf = FloatArray(WAVE_BARS)
         if (!sampling) {
@@ -142,7 +232,6 @@ internal fun AudioOnlyArtWave(
             return@produceState
         }
         while (isActive) {
-            // Native: waits on the audio threads' locks.
             val n = withContext(Dispatchers.Default) { player.pcmLevels(buf) }
             if (n > 0) {
                 if (n < buf.size) buf.fill(0f, n, buf.size)
@@ -151,44 +240,130 @@ internal fun AudioOnlyArtWave(
             delay(33)
         }
     }
+
     BoxWithConstraints(modifier.clipToBounds()) {
         val side = minOf(maxHeight * 0.86f, maxWidth * 0.32f)
-        // The square, floored at the system artwork size; the blurred backdrop reuses this decode.
         val decodeSize = with(LocalDensity.current) {
             maxOf(side.roundToPx(), NOW_PLAYING_ART_PX).let { IntSize(it, it) }
         }
-        val art = rememberArtTransition(url, decodeSize)
+        val discUrl = if (customUri.isNotBlank()) customUri else url
+        val discArt = rememberArtTransition(discUrl, decodeSize)
+        val backdropArt = if (discUrl == url) discArt else rememberArtTransition(url, decodeSize)
         PrefetchNextArt(player, decodeSize)
+
         Box(Modifier.matchParentSize().blur(28.dp)) {
-            ArtBackdrop(art)
+            ArtBackdrop(backdropArt)
         }
         Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.36f)))
+
         Row(
             Modifier.fillMaxSize().padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(side)
-                    .shadow(10.dp, RoundedCornerShape(8.dp))
-                    .clip(RoundedCornerShape(8.dp)),
-            ) {
-                ArtSquare(art)
+            // Sudut rotasi bingkai: berputar saat lagu Play, diam di posisi terakhir saat Pause
+            var frameRotation by remember { mutableStateOf(0f) }
+            LaunchedEffect(sampling) {
+                if (!sampling) return@LaunchedEffect
+                var lastNanos = withFrameNanos { it }
+                while (isActive) {
+                    val now = withFrameNanos { it }
+                    val dtSec = (now - lastNanos) / 1_000_000_000f
+                    lastNanos = now
+                    frameRotation = (frameRotation + dtSec * 45f) % 360f
+                }
             }
+
+            Box(
+                modifier = Modifier.size(side),
+                contentAlignment = Alignment.Center,
+            ) {
+                // 1. Bingkai cincin luar yang berputar
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer { rotationZ = frameRotation }
+                ) {
+                    val strokeW = 3.5.dp.toPx()
+                    val radius = (size.minDimension - strokeW) / 2f
+                    val ringColors = listOf(
+                        Color(0xFF00E5FF), // Cyan
+                        Color(0xFFFF9100), // Oranye
+                        Color(0xFFFF1744), // Merah
+                        Color(0xFF00E5FF), // Cyan
+                    )
+                    drawCircle(
+                        brush = Brush.sweepGradient(ringColors),
+                        radius = radius,
+                        style = Stroke(width = strokeW),
+                    )
+                    drawArc(
+                        color = Color.White.copy(alpha = 0.85f),
+                        startAngle = -35f,
+                        sweepAngle = 55f,
+                        useCenter = false,
+                        topLeft = Offset(strokeW / 2f, strokeW / 2f),
+                        size = Size(size.width - strokeW, size.height - strokeW),
+                        style = Stroke(width = strokeW * 0.7f, cap = StrokeCap.Round),
+                    )
+                }
+
+                // 2. Gambar tengah bulat yang tetap diam & bisa diketuk untuk ganti foto
+                Box(
+                    Modifier
+                        .size(side - 10.dp)
+                        .shadow(8.dp, CircleShape)
+                        .clip(CircleShape)
+                        .then(
+                            if (graph?.openDocument != null && settings != null) {
+                                Modifier.clickable {
+                                    if (customUri.isNotBlank()) {
+                                        showCustomArtDialog = true
+                                    } else {
+                                        pickNewCustomImage()
+                                    }
+                                }
+                            } else {
+                                Modifier
+                            }
+                        ),
+                ) {
+                    ArtSquare(discArt)
+                }
+            }
+
             Spacer(Modifier.width(14.dp))
+
             Canvas(Modifier.weight(1f).fillMaxHeight()) {
                 val n = levels.size.coerceAtLeast(1)
                 val gap = size.width * 0.014f
                 val barW = ((size.width - gap * (n - 1)) / n).coerceAtLeast(1.5f)
                 val mid = size.height * 0.5f
                 val maxH = minOf(size.height * 0.92f, side.toPx() * 2f)
+
+                val cyanLevel = Color(0xFF00E5FF)
+                val orangeLevel = Color(0xFFFF9100)
+                val redPeak = Color(0xFFFF1744)
+
+                val spectrumBrush = Brush.verticalGradient(
+                    0.00f to redPeak,
+                    0.22f to orangeLevel,
+                    0.42f to cyanLevel,
+                    0.58f to cyanLevel,
+                    0.78f to orangeLevel,
+                    1.00f to redPeak,
+                    startY = mid - maxH * 0.5f,
+                    endY = mid + maxH * 0.5f,
+                )
+
                 for (i in 0 until n) {
-                    val h = (levels[i].coerceIn(0f, 1f) * maxH).coerceAtLeast(2f)
+                    val level = levels[i].coerceIn(0f, 1f)
+                    val h = (level * maxH).coerceAtLeast(2f)
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.92f),
+                        brush = spectrumBrush,
                         topLeft = Offset(i * (barW + gap), mid - h * 0.5f),
                         size = Size(barW, h),
                         cornerRadius = CornerRadius(barW * 0.45f, barW * 0.45f),
+                        alpha = 0.95f,
                     )
                 }
             }
@@ -204,10 +379,10 @@ private const val ART_RESIZE_SETTLE_MS = 400L
 private const val ART_BACKDROP_DIM = 0.3f
 
 /**
- * Now Playing's art across a url change, the same every time: the square's [previous] picture
- * fades out to the shade while the backdrop keeps it, dimmed by [dim]; the shade holds at least
- * [ART_MIN_SHADE_MS] (longer while the load runs); then [current] fades in on both layers and the
- * dim lifts. A view that grows swaps in a sharper decode of the same picture, no transition.
+- Now Playing's art across a url change, the same every time: the square's [previous] picture
+- fades out to the shade while the backdrop keeps it, dimmed by [dim]; the shade holds at least
+- [ART_MIN_SHADE_MS] (longer while the load runs); then [current] fades in on both layers and the
+- dim lifts. A view that grows swaps in a sharper decode of the same picture, no transition.
  */
 private class ArtTransition {
     var previous by mutableStateOf<ImageBitmap?>(null)
@@ -333,7 +508,7 @@ private fun BoxScope.ArtSquare(art: ArtTransition) {
 }
 
 /** A soft light band sweeping a dark square while the next picture is on its way — opaque, so the
- *  dimmed backdrop behind doesn't tint it, and dark in every theme. */
+-  dimmed backdrop behind doesn't tint it, and dark in every theme. */
 @Composable
 private fun BoxScope.ArtShade() {
     val sweep by rememberInfiniteTransition().animateFloat(
@@ -365,12 +540,13 @@ internal fun PlayerSurfaceHole(
     fill: Boolean = false,
     wave: Boolean = true,
     settings: SettingsStore? = null,
+    graph: AppGraph? = null,
 ) {
     val audioOnly = showsAudioOnly(player)
     Box(modifier) {
         VideoHole(player, surface, Modifier.fillMaxSize(), fill = fill)
         if (audioOnly) {
-            if (wave) AudioOnlyArtWave(player, artUrl, Modifier.fillMaxSize())
+            if (wave) AudioOnlyArtWave(player, artUrl, Modifier.fillMaxSize(), settings = settings, graph = graph)
             else AudioOnlyCover(artUrl, Modifier.fillMaxSize())
         } else if (settings != null) {
             FpsBadge(player, settings, Modifier.align(Alignment.TopStart).padding(8.dp))

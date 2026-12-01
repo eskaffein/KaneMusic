@@ -159,11 +159,11 @@ import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 /**
- * The PROCESS-scoped half of the app graph: everything that must exist exactly once no matter how
- * many times the Activity is recreated. AppHttpClients is the load-bearing member — a second
- * instance would open a second okhttp Cache over the same directory, which corrupts it (see its
- * KDoc) — but the engine manager, media store, settings and image loader equally have no business
- * dying with a rotation.
+- The PROCESS-scoped half of the app graph: everything that must exist exactly once no matter how
+- many times the Activity is recreated. AppHttpClients is the load-bearing member — a second
+- instance would open a second okhttp Cache over the same directory, which corrupts it (see its
+- KDoc) — but the engine manager, media store, settings and image loader equally have no business
+- dying with a rotation.
  */
 class SharedServices(
     val http: AppHttpClients,
@@ -230,9 +230,9 @@ class YMusicApplication : Application() {
     val widgets: PlayerWidgets by lazy { PlayerWidgets(this, appScope, rootLogger.fork("widgets")) }
 
     /** The current Activity's folder pick (a SAF tree, or a `file://` folder where the device has no tree
-     *  picker), registered while it lives. The graph is app-scoped but a pick needs an Activity; a scan is
-     *  always user-driven, so one is up when this runs. `writable` = only a folder the app can write into may be
-     *  chosen (the download location). */
+-  picker), registered while it lives. The graph is app-scoped but a pick needs an Activity; a scan is
+-  always user-driven, so one is up when this runs. `writable` = only a folder the app can write into may be
+-  chosen (the download location). */
     @Volatile var folderPicker: (suspend (writable: Boolean) -> Uri?)? = null
 
     /** The picks [folderPicker] is waiting on; outlives the Activity that launched the picker. */
@@ -264,14 +264,14 @@ class YMusicApplication : Application() {
     @Volatile private var builtImageLoader: ImageLoader? = null
 
     /** Built off-main on FIRST await, not in onCreate — the first CookieManager.getInstance()
-     *  alone initializes the whole WebView provider, which froze a slow device for seconds. */
+-  alone initializes the whole WebView provider, which froze a slow device for seconds. */
     val services: Deferred<SharedServices> by lazy { scope.async { buildServices() } }
 
     private var builtGraph: Deferred<AppGraph>? = null
 
     /** Single-flight graph build over [services]; call from the main thread. Playback must outlive
-     *  the Activity (the [PlaybackService] mirrors the player into a MediaSession after the UI is
-     *  gone), so the player and its video container live here, against the application context. */
+-  the Activity (the [PlaybackService] mirrors the player into a MediaSession after the UI is
+-  gone), so the player and its video container live here, against the application context. */
     fun graphAsync(): Deferred<AppGraph> =
         builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
 
@@ -283,7 +283,7 @@ class YMusicApplication : Application() {
     }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the
-     *  rest for device-specific fixes in a remote bundle. */
+-  rest for device-specific fixes in a remote bundle. */
     private fun hostVersions(): Map<String, Any> {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION") // getRealMetrics: the whole display, which is what a browser's screen reports
@@ -732,11 +732,7 @@ class YMusicApplication : Application() {
             stats = shared.stats,
             updates = shared.updates,
             premium = premium,
-            openDonation = {
-                resumedActivity?.get()?.let { activity ->
-                    SupportApp.openDonation(activity, shared.remoteConfig.config.value.features.donationUrl, rootLogger)
-                }
-            },
+            openDonation = null,
             shareText = { text ->
                 startShare(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
             },
@@ -893,10 +889,10 @@ class YMusicApplication : Application() {
     }
 
     /** Whether the document at [uri] is still there. A vanished file, or one under a vanished folder, comes
-     *  back as FileNotFoundException / IllegalArgumentException("Missing file for …") / IllegalStateException
-     *  ("File has no filepath"), zero rows, or a null cursor (DocumentsProvider.query swallows its
-     *  FileNotFoundException) — but null also means the provider is unreachable, which proves nothing. A
-     *  document we may no longer read (SecurityException) counts as gone too: its row is cleared either way. */
+-  back as FileNotFoundException / IllegalArgumentException("Missing file for …") / IllegalStateException
+-  ("File has no filepath"), zero rows, or a null cursor (DocumentsProvider.query swallows its
+-  FileNotFoundException) — but null also means the provider is unreachable, which proves nothing. A
+-  document we may no longer read (SecurityException) counts as gone too: its row is cleared either way. */
     private fun documentExists(uri: android.net.Uri): Boolean = try {
         contentResolver.query(uri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
             ?.use { it.count > 0 }
@@ -988,7 +984,7 @@ class YMusicApplication : Application() {
     }
 
     /** Pick a folder and register it as a Library bucket (no media scan — works even when empty),
-     *  returning its uri. Used to choose a download location. */
+-  returning its uri. Used to choose a download location. */
     private suspend fun pickAndRegisterFolder(store: BetterMediaStore): String? {
         val treeUri = folderPicker?.invoke(true) ?: return null
         return registerFolder(store, treeUri)
@@ -1029,7 +1025,7 @@ class YMusicApplication : Application() {
     }
 
     /** Soft-deletes each Library root whose SAF tree grant is gone (revoked, or restored from a backup made on
-     *  another install); picking the folder again re-grants it and the scan revives its rows. */
+-  another install); picking the folder again re-grants it and the scan revives its rows. */
     private suspend fun pruneUngrantedFolders(store: BetterMediaStore) {
         val ungranted = withContext(Dispatchers.IO) {
             store.childBuckets(null).filter { bucket ->
@@ -1046,7 +1042,7 @@ class YMusicApplication : Application() {
     }
 
     /** Scans each root [uris] into [store] via SAF + the bundled ffmpeg (content:// proxied over ymix),
-     *  reporting the running file count and returning the combined result. */
+-  reporting the running file count and returning the combined result. */
     private suspend fun scanUris(store: BetterMediaStore, uris: List<Uri>, onProgress: (Int) -> Unit): ScanResult {
         val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
         val scanner = MediaScanner.create(
@@ -1084,9 +1080,9 @@ class YMusicApplication : Application() {
 }
 
 /**
- * Hands the TextureView window to [MsePlayer]. MiniPlayer ↔ Now Playing re-parents the same
- * TextureView; releasing the SurfaceTexture there tears MediaCodec and glitches audio. Keep the
- * producer and restore it after re-attach (`setSurfaceTexture`); only bind MediaCodec once.
+- Hands the TextureView window to [MsePlayer]. MiniPlayer ↔ Now Playing re-parents the same
+- TextureView; releasing the SurfaceTexture there tears MediaCodec and glitches audio. Keep the
+- producer and restore it after re-attach (`setSurfaceTexture`); only bind MediaCodec once.
  */
 private fun showsYoutubeVideo(player: Player): Boolean =
     player.queue.value.currentItem is PlayableItem.YtMedia && showsVideo(player.config.value, player.videoQuality.value)

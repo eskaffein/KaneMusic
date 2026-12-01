@@ -1,4 +1,4 @@
-//! The desktop shell around the window: its remembered size and position, the Dock icon, and the
+﻿//! The desktop shell around the window: its remembered size and position, the Dock icon, and the
 //! tray icon that controls playback and brings a window closed to the tray back.
 
 use std::path::{Path, PathBuf};
@@ -169,9 +169,9 @@ pub fn set_dock_icon(_log: &Logger) {}
 fn app_user_model_id() -> &'static str {
     static ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     ID.get_or_init(|| match (cfg!(debug_assertions), crate::dev_instance::workspace()) {
-        (false, _) => "io.ymusic.windows".to_owned(),
-        (true, None) => "io.ymusic.windows.dev".to_owned(),
-        (true, Some(workspace)) => format!("io.ymusic.windows.dev.{}", workspace.id),
+        (false, _) => "com.kane.musicplayer.windows".to_owned(),
+        (true, None) => "com.kane.musicplayer.windows.dev".to_owned(),
+        (true, Some(workspace)) => format!("com.kane.musicplayer.windows.dev.{}", workspace.id),
     })
 }
 
@@ -1585,3 +1585,5 @@ pub fn file_dialog<T: Send + 'static, F: Future<Output = Option<T>> + Send + 'st
 pub fn file_dialog<T, F: Future<Output = Option<T>> + 'static>(dialog: F, _: &App) -> F {
     dialog
 }
+
+

@@ -5,7 +5,7 @@
     <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
-    <key>CFBundleDisplayName</key><string>YMusic</string>
+    <key>CFBundleDisplayName</key><string>Kane Music</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <!-- Stamped from gradle.properties' ymusic.versionName / ymusic.versionCode at build time. -->
     <key>CFBundleShortVersionString</key><string>0</string>

@@ -283,10 +283,10 @@ private fun inlineControlsClipped(listState: LazyListState): Boolean {
 }
 
 /**
- * The docked mini-player (design/final/library.html `.mini`): tap to expand to Now Playing.
+- The docked mini-player (design/final/library.html `.mini`): tap to expand to Now Playing.
  *
- * [surface] is the shared video container, kept mounted under the cover so playback goes on while Now Playing is
- * closed.
+- [surface] is the shared video container, kept mounted under the cover so playback goes on while Now Playing is
+- closed.
  */
 @Composable
 fun MiniPlayer(
@@ -418,11 +418,11 @@ internal fun MiniProgress(progress: Progress, modifier: Modifier = Modifier) {
 }
 
 /**
- * Full Now Playing (design/final/now-playing.html). Layout follows the window's shape:
- * portrait/tablet = the top-bar · video · meta · seek · transport · queue column; landscape
- * (width > height, from [SideBySideMinWidth]) = the split — video fills the left with the controls
- * overlaid on it, and a fixed right pane carries the top bar and the queue. Full screen overrides
- * both: video only, edge to edge, with the auto-hiding overlay.
+- Full Now Playing (design/final/now-playing.html). Layout follows the window's shape:
+- portrait/tablet = the top-bar · video · meta · seek · transport · queue column; landscape
+- (width > height, from [SideBySideMinWidth]) = the split — video fills the left with the controls
+- overlaid on it, and a fixed right pane carries the top bar and the queue. Full screen overrides
+- both: video only, edge to edge, with the auto-hiding overlay.
  */
 private val LocalOpenChannel = staticCompositionLocalOf<(url: String, title: String) -> Unit> { { _, _ -> } }
 
@@ -503,10 +503,10 @@ fun NowPlayingScreen(
 }
 
 /**
- * Without touch, focus must never fall out of Now Playing: when the focused control goes away (Full screen swaps the
- * layout, auto-hidden controls leave composition), a catcher takes focus so keys cannot reach anything else composed.
- * It can take focus only while armed, so it is never a D-pad target otherwise; any key on it brings the controls back
- * and moves focus to the first one, or to the seek bar for Left/Right.
+- Without touch, focus must never fall out of Now Playing: when the focused control goes away (Full screen swaps the
+- layout, auto-hidden controls leave composition), a catcher takes focus so keys cannot reach anything else composed.
+- It can take focus only while armed, so it is never a D-pad target otherwise; any key on it brings the controls back
+- and moves focus to the first one, or to the seek bar for Left/Right.
  */
 /** The overlay control a [FocusCatcher] hands focus to: play/pause. */
 private val LocalOverlayEntryFocus = staticCompositionLocalOf<FocusRequester?> { null }
@@ -586,7 +586,7 @@ private fun currentDetails(video: PlayableItem.YtMedia?, status: PlaybackStatus)
     status.details?.takeIf { video != null && it.videoId == video.videoId }
 
 /** The current item's artist line. A YouTube video's opens its channel — from the queue item, or
- *  once the player response names it. */
+-  once the player response names it. */
 @Composable
 private fun ArtistLine(current: PlayableItem?, status: PlaybackStatus, style: TextStyle, modifier: Modifier) {
     val text = artistText(current, status) ?: return
@@ -628,6 +628,7 @@ private fun FullscreenVideo(graph: AppGraph, coordinator: PlaybackCoordinator, o
             Modifier.fillMaxSize(),
             fill = fillScreen,
             settings = graph.settings,
+            graph = graph,
         )
         VideoOverlayHost(Modifier.fillMaxSize()) {
             BufferingIndicator(status)
@@ -711,6 +712,7 @@ private fun PortraitNowPlaying(
                 current?.displayThumbnailUrl,
                 Modifier.fillMaxSize(),
                 settings = graph.settings,
+                graph = graph,
             )
             VideoOverlayHost(Modifier.fillMaxSize()) {
                 // Stay composed: remounting after scroll-up missed the next scroll-down
@@ -801,7 +803,7 @@ private fun PortraitNowPlaying(
 }
 
 /** Landscape split (mockup `.ls`): video left with overlaid controls; the queue pane on the right,
- *  [queuePaneWidth] wide. */
+-  [queuePaneWidth] wide. */
 @Composable
 private fun LandscapeNowPlaying(
     graph: AppGraph,
@@ -829,6 +831,7 @@ private fun LandscapeNowPlaying(
                     current?.displayThumbnailUrl,
                     Modifier.fillMaxSize(),
                     settings = graph.settings,
+                    graph = graph,
                 )
                 VideoOverlayHost(
                     Modifier.fillMaxSize()
@@ -885,9 +888,9 @@ private suspend fun FocusRequester.focusListItem(listState: LazyListState, index
 }
 
 /**
- * Brings the playing row back into view when the song changes: only if it left the view or sits more
- * than 3 rows below the middle, and never within 5s of the user scrolling the list themselves; it
- * lands around the middle. List indices must equal queue indices.
+- Brings the playing row back into view when the song changes: only if it left the view or sits more
+- than 3 rows below the middle, and never within 5s of the user scrolling the list themselves; it
+- lands around the middle. List indices must equal queue indices.
  */
 @Composable
 private fun FollowCurrentQueueItem(listState: LazyListState, currentIndex: Int) {
@@ -920,8 +923,8 @@ private fun FollowCurrentQueueItem(listState: LazyListState, currentIndex: Int) 
 }
 
 /**
- * Scrolls the playing row (list index [indexOffset] + [currentIndex]) to the middle of [listState];
- * null while any part of that row is on screen.
+- Scrolls the playing row (list index [indexOffset] + [currentIndex]) to the middle of [listState];
+- null while any part of that row is on screen.
  */
 @Composable
 private fun rememberLocateCurrent(listState: LazyListState, currentIndex: Int, indexOffset: Int): (() -> Unit)? {
@@ -945,7 +948,7 @@ private val QueuePaneMinWidth = 320.dp
 private fun queuePaneWidth(windowWidth: Dp): Dp = (windowWidth * 0.3f).coerceIn(QueuePaneMinWidth, 480.dp)
 
 /** Below this the queue pane would out-size the video, as on a phone's split-screen half, so video and
- *  queue stack. A full-screen 360×640dp phone in landscape still fits side by side. */
+-  queue stack. A full-screen 360×640dp phone in landscape still fits side by side. */
 private val SideBySideMinWidth = QueuePaneMinWidth * 2
 
 /** Most of a wider-than-tall window's height the stacked video may take, so the list below stays usable. */
@@ -955,9 +958,9 @@ private const val WideStackedVideoShare = 0.6f
 private val QueueLargeRowsFrom = 380.dp
 
 /**
- * Hosts video-overlay [content] with player-style auto-hide: it fades out after a few seconds of
- * playback, and a tap/click on the video toggles it. Dragging the seek bar or keyboard focus inside
- * holds it visible. While paused nothing auto-hides.
+- Hosts video-overlay [content] with player-style auto-hide: it fades out after a few seconds of
+- playback, and a tap/click on the video toggles it. Dragging the seek bar or keyboard focus inside
+- holds it visible. While paused nothing auto-hides.
  */
 @Composable
 private fun BoxScope.AutoHidingOverlay(
@@ -1047,9 +1050,9 @@ private fun BoxScope.VideoOverlayControls(
 }
 
 /**
- * Full screen's controls: the shared chrome over three bottom rows — time with the picture controls, the
- * full-width seek bar, then the player actions, scrolling sideways when a narrow screen can't fit them.
- * [onStripHeight] reports how far the rows reach up from the bottom edge, for captions and errors.
+- Full screen's controls: the shared chrome over three bottom rows — time with the picture controls, the
+- full-width seek bar, then the player actions, scrolling sideways when a narrow screen can't fit them.
+- [onStripHeight] reports how far the rows reach up from the bottom edge, for captions and errors.
  */
 @Composable
 private fun BoxScope.FullscreenVideoControls(
@@ -1276,7 +1279,7 @@ private fun OverlaySeekSlider(
 }
 
 /** Height of the inline video controls' bottom strip at 1× overlay scale; captions and errors stay above it while it shows.
- *  Full screen measures its own taller strip instead. */
+-  Full screen measures its own taller strip instead. */
 private val VideoControlsStrip = 72.dp
 
 /** How much the video overlay chrome scales: 1× up to a 400dp short side, growing with the video area to 1.3×. */
@@ -1292,8 +1295,8 @@ private fun VideoOverlayHost(modifier: Modifier, content: @Composable BoxScope.(
 }
 
 /**
- * Captions centered on the picture (the video's contain-fit rect, as [VideoHole] lays it out): in the bar
- * below it when that bar fits two rows clear of the controls strip, otherwise over the picture's bottom.
+- Captions centered on the picture (the video's contain-fit rect, as [VideoHole] lays it out): in the bar
+- below it when that bar fits two rows clear of the controls strip, otherwise over the picture's bottom.
  */
 @Composable
 private fun BoxScope.PlayerCaptionOverlay(
@@ -1344,9 +1347,9 @@ private fun BoxScope.PlayerCaptionOverlay(
 }
 
 /**
- * The video CC control: hidden when the source has no caption tracks. Tapping opens a menu of
- * Off + every available language (checkmark on the active one); the glyph is accent-filled while
- * captions are on. Picking a language turns captions on and selects it; Off hides them.
+- The video CC control: hidden when the source has no caption tracks. Tapping opens a menu of
+- Off + every available language (checkmark on the active one); the glyph is accent-filled while
+- captions are on. Picking a language turns captions on and selects it; Off hides them.
  */
 @Composable
 private fun CaptionToggle(
@@ -1451,7 +1454,7 @@ private fun CaptionToggle(
 private const val AUTO_TRANSLATE_KIND = "asrt"
 
 /** A playback failure for the user: a known category, the text the source gave for it (YouTube's own words
- *  for a playability verdict), else our message for the verdict, else "Playback failed (code)". */
+-  for a playability verdict), else our message for the verdict, else "Playback failed (code)". */
 internal fun playerErrorText(error: io.ymusic.player.PlayerError): UiText = when {
     error.code == CAPTCHA_CODE -> UiText.Resource(Res.string.error_captcha)
     error.code == "network" -> UiText.Resource(Res.string.error_network)
@@ -1473,9 +1476,9 @@ internal fun playerErrorText(error: io.ymusic.player.PlayerError): UiText = when
 suspend fun playerErrorMessage(error: io.ymusic.player.PlayerError): String = playerErrorText(error).load()
 
 /**
- * The playback error on a dark panel at the bottom of the picture, above the overlay chrome so its actions
- * stay tappable, and lifted over the controls strip while that shows: up to two lines of message (a playability verdict, captcha or decoder verdict, else
- * "Failed (code)"), then its actions as text.
+- The playback error on a dark panel at the bottom of the picture, above the overlay chrome so its actions
+- stay tappable, and lifted over the controls strip while that shows: up to two lines of message (a playability verdict, captcha or decoder verdict, else
+- "Failed (code)"), then its actions as text.
  */
 @Composable
 private fun BoxScope.PlaybackErrorText(
@@ -1900,7 +1903,7 @@ private fun MoreMenuDivider() {
 }
 
 /** The ⋮ menu, grouped: this video + queue · sound · player. Captions live on the video CC control;
- *  audio-only is a quality-chip option, not a toggle here. */
+-  audio-only is a quality-chip option, not a toggle here. */
 @Composable
 private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     val player = coordinator.player
@@ -2070,7 +2073,7 @@ internal fun DurationLabel(
 }
 
 /** The bare slider (3dp [trackColor] track, orange fill + thumb) — SeekBar's core, reused by the
- *  landscape video overlay. */
+-  landscape video overlay. */
 @Composable
 internal fun SeekSlider(
     player: io.ymusic.player.Player,
@@ -2101,7 +2104,7 @@ internal fun SeekSlider(
 }
 
 /** The seek bar for screen readers: "Playback position, 1 minute 5 seconds of 3 minutes 45 seconds";
- *  the arrow keys step it 5 seconds. */
+-  the arrow keys step it 5 seconds. */
 @Composable
 fun seekBarA11y(progress: Progress): SliderA11y {
     val durationMs = progress.durationMs
@@ -2118,7 +2121,7 @@ fun seekBarA11y(progress: Progress): SliderA11y {
 private const val SEEK_KEY_STEP_MS = 5_000L
 
 /** rewind · prev · [play circle] · next · forward. Dark-on-white by default; the video overlay
- *  passes white glyphs on a translucent play circle. */
+-  passes white glyphs on a translucent play circle. */
 @Composable
 private fun TransportRow(
     coordinator: PlaybackCoordinator,
@@ -2136,7 +2139,7 @@ private fun TransportRow(
 }
 
 /** [this] at an even pixel count, so nested centred boxes split their difference exactly — an odd
- *  difference rounds half a pixel down at every level. */
+-  difference rounds half a pixel down at every level. */
 @Composable
 private fun Dp.evenPx(): Dp {
     val density = LocalDensity.current.density
@@ -2484,7 +2487,7 @@ private fun QueueRowContent(
 }
 
 /** A queue row's menu (the legacy app's queue item menu): a local file gets the song actions, a YouTube
- *  video the video ones; both can jump next in line or leave the queue. */
+-  video the video ones; both can jump next in line or leave the queue. */
 @Composable
 private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item: PlayableItem, current: Boolean): ItemActions {
     val player = coordinator.player

@@ -1,0 +1,363 @@
+﻿name: Build Kane Music (Android & Windows)
+
+on:
+  push:
+    branches: [main, master]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kane-build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SAVE_CACHE: ${{ github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' }}
+  ORG_GRADLE_PROJECT_sentryEnvironment: beta
+  YMUSIC_SENTRY_ENVIRONMENT: beta
+  YMUSIC_REQUIRE_SECRETS: '0'
+  FFMPEG_BUILD_REPO: ymusic-io/ffmpeg-build
+  FFMPEG_BUILD_REF: 4d2dc9ae0c73dc5f01733f18af070412013a6a93
+  NDK_VERSION: 28.2.13676358
+  MSYS2_INSTALLER_DATE: '2026-09-27'
+  MSYS2_INSTALLER_SHA256: ad336cccfda47758b5e15cda993fbba421115cb0b126697daef1ee4dfe37209f
+  RUST_TOOLCHAIN: 1.99.1
+
+jobs:
+  ffmpeg-android:
+    name: FFmpeg Android (${{ matrix.slug }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { slug: android-armeabi-v7a }
+          - { slug: android-arm64-v8a }
+          - { slug: android-x86 }
+          - { slug: android-x86_64 }
+    steps:
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ffmpeg-build/out/${{ matrix.slug }}
+          key: ffmpeg-${{ matrix.slug }}-${{ env.FFMPEG_BUILD_REF }}-ndk${{ env.NDK_VERSION }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.FFMPEG_BUILD_REPO }}
+          ref: ${{ env.FFMPEG_BUILD_REF }}
+          path: ffmpeg-build
+          submodules: recursive
+          fetch-depth: 1
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/${{ env.NDK_VERSION }}
+          key: ndk-${{ env.NDK_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Install NDK
+        run: |
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          for attempt in 1 2 3; do
+            [ -f "$ndk/source.properties" ] && break
+            rm -rf "$ndk"
+            [ "$attempt" -gt 1 ] && sleep $((attempt * 30))
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null || true
+          done
+          [ -f "$ndk/source.properties" ]
+          echo "ANDROID_NDK_ROOT=$ndk" >> "$GITHUB_ENV"
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        working-directory: ffmpeg-build
+        run: |
+          sudo apt-get update && sudo apt-get install -y nasm automake autoconf libtool pkg-config patchelf
+          scripts/build-android.sh "${SLUG#android-}"
+        env:
+          SLUG: ${{ matrix.slug }}
+
+      - if: steps.cache.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ffmpeg-build/out/${{ matrix.slug }}
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Pack FFmpeg
+        run: tar -cf "ffmpeg-$SLUG.tar" -C ffmpeg-build/out "$SLUG"
+        env:
+          SLUG: ${{ matrix.slug }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-${{ matrix.slug }}
+          path: ffmpeg-${{ matrix.slug }}.tar
+          retention-days: 2
+
+  android:
+    name: Build Android APK
+    needs: ffmpeg-android
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: YMusicV4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: ffmpeg-android-*
+          path: ffmpeg-packs
+          merge-multiple: true
+
+      - name: Unpack FFmpeg Android
+        run: |
+          mkdir -p ffmpeg-build/out
+          for abi in armeabi-v7a arm64-v8a x86 x86_64; do
+            tar -xf "ffmpeg-packs/ffmpeg-android-$abi.tar" -C ffmpeg-build/out
+          done
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ env.SAVE_CACHE != 'true' }}
+
+      - id: ndk
+        uses: actions/cache/restore@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/${{ env.NDK_VERSION }}
+          key: ndk-${{ env.NDK_VERSION }}-${{ runner.os }}-${{ runner.arch }}
+
+      - name: Install NDK
+        run: |
+          ndk="$ANDROID_HOME/ndk/$NDK_VERSION"
+          for attempt in 1 2 3; do
+            [ -f "$ndk/source.properties" ] && break
+            rm -rf "$ndk"
+            [ "$attempt" -gt 1 ] && sleep $((attempt * 30))
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION" > /dev/null || true
+          done
+          [ -f "$ndk/source.properties" ]
+          echo "ANDROID_NDK_ROOT=$ndk" >> "$GITHUB_ENV"
+
+      - if: steps.ndk.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /usr/local/lib/android/sdk/ndk/${{ env.NDK_VERSION }}
+          key: ${{ steps.ndk.outputs.cache-primary-key }}
+
+      - name: Build Android APKs
+        working-directory: YMusicV4
+        run: ./gradlew :androidApp:assembleRelease
+
+      - name: Collect & Rename APKs
+        run: |
+          mkdir -p out-android
+          version="$(sed -n 's/^ymusic\.versionName=//p' YMusicV4/gradle.properties | tr -d '[:space:]')"
+          cp YMusicV4/androidApp/build/outputs/apk/release/*-arm64-v8a-release.apk "out-android/KaneMusic-$version-android-arm64.apk"
+          cp YMusicV4/androidApp/build/outputs/apk/release/*-armeabi-v7a-release.apk "out-android/KaneMusic-$version-android-armv7.apk"
+          ls -lh out-android
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KaneMusic-Android-APKs
+          path: out-android/*.apk
+          if-no-files-found: error
+
+  engine-js:
+    name: Build JS Engine
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: YMusicV4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - working-directory: YMusicV4
+        run: ./gradlew :engine-js:closureJs :engine-js:closurePlayerJs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: engine-js
+          path: |
+            YMusicV4/engine-js/build/dist/engine.js
+            YMusicV4/engine-js/build/dist/player.js
+          retention-days: 2
+
+  ffmpeg-windows:
+    name: FFmpeg Windows (x64)
+    runs-on: windows-2022
+    steps:
+      - run: git config --global core.autocrlf false
+      - id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ffmpeg-build/out/windows-x86_64
+          key: ffmpeg-windows-x86_64-${{ env.FFMPEG_BUILD_REF }}
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.FFMPEG_BUILD_REPO }}
+          ref: ${{ env.FFMPEG_BUILD_REF }}
+          path: ffmpeg-build
+          submodules: recursive
+          fetch-depth: 1
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            git make diffutils autoconf automake libtool patch
+            mingw-w64-x86_64-toolchain mingw-w64-x86_64-nasm mingw-w64-x86_64-pkgconf
+            mingw-w64-x86_64-meson mingw-w64-x86_64-ninja mingw-w64-x86_64-zlib
+          cache: false
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        shell: msys2 {0}
+        working-directory: ffmpeg-build
+        env:
+          HOST_CC: gcc
+        run: scripts/build-desktop.sh
+
+      - if: steps.cache.outputs.cache-hit != 'true' && env.SAVE_CACHE == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ffmpeg-build/out/windows-x86_64
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Pack FFmpeg Windows
+        shell: bash
+        run: tar -cf "ffmpeg-windows-x86_64.tar" -C ffmpeg-build/out windows-x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-windows-x86_64
+          path: ffmpeg-windows-x86_64.tar
+          retention-days: 2
+
+  windows:
+    name: Build Windows Installer (x64)
+    needs: [engine-js, ffmpeg-windows]
+    runs-on: windows-2022
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: YMusicV4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: engine-js
+          path: YMusicV4/engine-js/build/dist
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ffmpeg-windows-x86_64
+          path: ffmpeg-packs
+
+      - name: Unpack FFmpeg Windows
+        shell: bash
+        run: mkdir -p ffmpeg-build/out && tar -xf "ffmpeg-packs/ffmpeg-windows-x86_64.tar" -C ffmpeg-build/out
+
+      - id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          cache: false
+
+      - name: Install MinGW GCC
+        shell: msys2 {0}
+        run: pacman --noconfirm -S --needed --overwrite '*' mingw-w64-x86_64-toolchain
+
+      - name: Locate MinGW
+        shell: bash
+        run: echo "MINGW_HOME=$(cygpath -m '${{ steps.msys2.outputs.msys2-location }}')/mingw64" >> "$GITHUB_ENV"
+
+      - name: Install Rust
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v rustup >/dev/null; then
+            curl -fsSL -o "$RUNNER_TEMP/rustup-init.exe" "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe"
+            "$RUNNER_TEMP/rustup-init.exe" -y --profile minimal --default-host x86_64-pc-windows-gnu --default-toolchain none
+            echo "$USERPROFILE/.cargo/bin" >> "$GITHUB_PATH"
+            export PATH="$USERPROFILE/.cargo/bin:$PATH"
+          fi
+          rustup toolchain install "$RUST_TOOLCHAIN-x86_64-pc-windows-gnu" --profile minimal
+          rustup default "$RUST_TOOLCHAIN-x86_64-pc-windows-gnu"
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: YMusicV4/desktopRust -> target
+          key: windows-x86_64
+          cache-bin: false
+          save-if: ${{ env.SAVE_CACHE == 'true' }}
+
+      - name: Install Inno Setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          find_iscc() {
+            ls "/c/Program Files (x86)/Inno Setup "*/ISCC.exe "/c/Program Files/Inno Setup "*/ISCC.exe \
+              "$(cygpath -u "$LOCALAPPDATA")/Programs/Inno Setup "*/ISCC.exe 2>/dev/null | head -n 1 || true
+          }
+          iscc="$(find_iscc)"
+          [ -n "$iscc" ] || { choco install innosetup -y --no-progress; iscc="$(find_iscc)"; }
+          echo "ISCC=$iscc" >> "$GITHUB_ENV"
+
+      - name: Build & Package Windows Installer
+        shell: bash
+        working-directory: YMusicV4/desktopRust
+        run: |
+          set -euo pipefail
+          export YMUSIC_V4_DIR="$GITHUB_WORKSPACE/YMusicV4"
+          export FFMPEG_BUILD_DIR="$GITHUB_WORKSPACE/ffmpeg-build"
+          PATH="$(cygpath -u "$MINGW_HOME")/bin:$PATH" tools/package-windows.sh --setup --arch x86_64 --out "$GITHUB_WORKSPACE/dist"
+          mkdir -p "$GITHUB_WORKSPACE/out-windows"
+          version="$(sed -n 's/^ymusic\.versionName=//p' "$YMUSIC_V4_DIR/gradle.properties" | tr -d '[:space:]')"
+          cp "$GITHUB_WORKSPACE/dist/"*-setup.exe "$GITHUB_WORKSPACE/out-windows/KaneMusic-$version-windows-x64-setup.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KaneMusic-Windows-Installer
+          path: out-windows/*.exe
+          if-no-files-found: error
+
+  github-release:
+    name: Create GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - name: Publish Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" release-files/* \
+            --repo "${{ github.repository }}" \
+            --title "Kane Music ${{ github.ref_name }}" \
+            --notes "Build resmi Kane Music untuk Android dan Windows."

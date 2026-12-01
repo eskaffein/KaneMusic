@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id("com.android.application")
     id("org.jetbrains.compose")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -37,8 +37,8 @@ sentry {
 
 val appVersionName = appVersionName()
 
-// Outputs read YMusic-<versionName>-<abi>-release.apk.
-base { archivesName.set("YMusic-$appVersionName") }
+// Outputs read KaneMusic-<versionName>-<abi>-release.apk.
+base { archivesName.set("KaneMusic-$appVersionName") }
 
 // The ABIs every native the app needs — quickjs, mse, ffmpeg — is built for. A device on any other
 // ABI could install an APK carrying only some of them and crash at the first engine call.
@@ -53,7 +53,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "io.ymusic.android"
+        applicationId = "com.kane.musicplayer"
         minSdk = Versions.minSdk
         targetSdk = Versions.targetSdk
         versionCode = appVersionCode()
@@ -204,7 +204,7 @@ val copyEngineJs by tasks.registering(Copy::class) {
 val copyComposeResources by tasks.registering(Copy::class) {
     dependsOn(":commonUi:prepareComposeResourcesTaskForCommonMain")
     from(rootProject.file("commonUi/build/generated/compose/resourceGenerator/preparedResources/commonMain/composeResources"))
-    into(layout.projectDirectory.dir("src/main/assets/composeResources/io.ymusic.ui.resources"))
+    into(layout.projectDirectory.dir("src/main/assets/composeResources/com.kane.musicplayer.ui.resources"))
 }
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
     dependsOn(copyComposeResources, copyEngineJs)

@@ -1,11 +1,11 @@
-<resources>
+﻿<resources>
     <string name="playback_notification_channel">Prehrávanie</string>
     <string name="notification_previous">Predchádzajúce</string>
     <string name="notification_play">Prehrať</string>
     <string name="notification_pause">Pozastaviť</string>
     <string name="notification_next">Ďalšie</string>
     <string name="notification_close">Zavrieť</string>
-    <string name="notifications_required">YMusic prehráva hudbu cez službu na pozadí, ktorá musí zobrazovať upozornenie o prehrávaní. Ak chcete pokračovať, povoľte upozornenia.</string>
+    <string name="notifications_required">Kane Music prehráva hudbu cez službu na pozadí, ktorá musí zobrazovať upozornenie o prehrávaní. Ak chcete pokračovať, povoľte upozornenia.</string>
     <string name="notifications_allow">Povoliť upozornenia</string>
     <string name="download_notification_channel">Sťahovanie</string>
     <string name="notification_downloads_running">Sťahuje sa…</string>
@@ -31,5 +31,5 @@
     <string name="widget_square_name">Prehrávač · Štvorcový</string>
     <string name="widget_description">Práve hrá s ovládaním prehrávania</string>
     <string name="widget_nothing_playing">Nič sa neprehráva</string>
-    <string name="widget_open_to_start">Otvorte YMusic a začnite počúvať</string>
+    <string name="widget_open_to_start">Otvorte Kane Music a začnite počúvať</string>
 </resources>

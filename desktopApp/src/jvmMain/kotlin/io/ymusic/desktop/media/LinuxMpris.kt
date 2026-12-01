@@ -151,8 +151,8 @@ internal class LinuxMprisSession(
         "CanQuit" to Variant("b", false),
         "CanRaise" to Variant("b", false),
         "HasTrackList" to Variant("b", false),
-        "Identity" to Variant("s", "YMusic"),
-        "DesktopEntry" to Variant("s", if (isLinuxDebInstall) "ymusic-YMusic" else linuxDesktopEntryId),
+        "Identity" to Variant("s", "Kane Music"),
+        "DesktopEntry" to Variant("s", if (isLinuxDebInstall) "kane-KaneMusic" else linuxDesktopEntryId),
         "SupportedUriSchemes" to Variant("as", emptyList<String>()),
         "SupportedMimeTypes" to Variant("as", emptyList<String>()),
     )

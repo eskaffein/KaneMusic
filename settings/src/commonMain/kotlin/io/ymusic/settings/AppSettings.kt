@@ -80,6 +80,9 @@ object AppSettings {
     /** The accent color as `RRGGBB`; empty = the default orange. */
     val themeAccent = StringSetting("theme.accent", "")
 
+    /** URI file gambar custom untuk piringan bulat Now Playing; kosong = pakai thumbnail lagu. */
+    val customDiscImageUri = StringSetting("ui.customDiscImageUri", "")
+
     /**
      * Whether the media SESSION metadata carries artwork — what the lock screen / system media
      * controls show (the app's own notification always carries the art). The v4 form of legacy's
