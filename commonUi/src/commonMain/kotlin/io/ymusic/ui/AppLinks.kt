@@ -8,7 +8,7 @@ internal class AppLinks(config: RemoteConfigData?) {
     val telegram: String = "https://t.me/kane_musicplayer"
     val feedbackEmail: String = config?.features?.feedbackEmail ?: "feedback@ymusic.io"
     val feedbackIssue: String = config?.features?.feedbackIssueUrl ?: "https://github.com/ymusic-io/YMusicV4/issues/new"
-    val sourceCode: String = config?.features?.sourceCodeUrl ?: "https://github.com/ymusic-io/YMusicV4"
+    val sourceCode: String = "https://github.com/eskaffein/KaneMusic"
     val terms: String = config?.features?.termsUrl ?: "https://github.com/ymusic-io/YMusicV4/blob/master/TERMS.md"
     val changelog: String = config?.features?.changelogUrl ?: "https://github.com/ymusic-io/YMusicV4/blob/master/CHANGELOG.md"
 }

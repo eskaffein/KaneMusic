@@ -465,6 +465,12 @@ pub struct Shell {
     feedback: Option<Entity<FeedbackView>>,
     /// Debug: open the sign-in dialog on the next frame.
     pending_signin: bool,
+    /// True setelah popup donasi tampil sekali di sesi ini.
+    donation_session_prompted: bool,
+    /// Buka popup ringkas donasi pada frame berikutnya.
+    pending_donation_prompt: bool,
+    /// Buka halaman metode donasi pada frame berikutnya.
+    pending_donation_methods: bool,
     /// The empty Home asked for the search field, which opens with the window at the next render.
     pending_search: bool,
     /// The graph's guest launch: no sign-in, account or YouTube play history surfaces.
@@ -592,7 +598,16 @@ impl Shell {
             }
         })
         .detach();
-        let tray_state = cx.observe(&playback, |shell, _, cx| shell.update_tray(cx));
+        let tray_state = cx.observe(&playback, |shell, playback, cx| {
+            if !shell.donation_session_prompted
+                && !crate::donation_dialog::is_donation_completed()
+                && playback.read(cx).is_playing()
+            {
+                shell.donation_session_prompted = true;
+                shell.pending_donation_prompt = true;
+            }
+            shell.update_tray(cx);
+        });
         Self::listen_incoming(window, cx);
         crate::app_update::start(window, cx);
         window.defer(cx, crate::app_update::show_upgrade_notice);
@@ -656,6 +671,9 @@ impl Shell {
             settings: None,
             feedback: None,
             pending_signin: false,
+            donation_session_prompted: false,
+            pending_donation_prompt: false,
+            pending_donation_methods: false,
             pending_search: false,
             guest,
             pending_sound: None,
@@ -1715,6 +1733,12 @@ impl Shell {
     }
 
     fn select_section(&mut self, section: Section, cx: &mut Context<Self>) {
+        if section == Section::Donate {
+            self.pending_donation_methods = true;
+            self.drawer_open = false;
+            cx.notify();
+            return;
+        }
         if section == Section::Telegram {
             let url =
                 crate::feedback_view::link(cx.global::<AppGraph>(), "telegramUrl", crate::feedback_view::TELEGRAM_URL);
@@ -2439,6 +2463,12 @@ impl Render for Shell {
         }
         if std::mem::take(&mut self.pending_signin) {
             self.open_sign_in(window, cx);
+        }
+        if std::mem::take(&mut self.pending_donation_prompt) {
+            crate::donation_dialog::DonationPromptDialog::open(window, cx);
+        }
+        if std::mem::take(&mut self.pending_donation_methods) {
+            crate::donation_dialog::DonationMethodsDialog::open(window, cx);
         }
         if std::mem::take(&mut self.pending_search) {
             self.open_search(SearchMode::YouTube, window, cx);

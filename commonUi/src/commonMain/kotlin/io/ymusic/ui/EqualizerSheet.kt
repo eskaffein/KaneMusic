@@ -140,6 +140,7 @@ private data class EqPreset(val label: StringResource, val bands: List<Float>)
 
 private val EQ_PRESETS = listOf(
     EqPreset(Res.string.sound_preset_flat, List(10) { 0f }),
+    EqPreset(Res.string.sound_preset_tiktok, listOf(6f, 5f, 2f, -2f, -2f, 1f, 3f, 5f, 5f, 4f)),
     EqPreset(Res.string.sound_preset_bass, listOf(6f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f, 0f)),
     EqPreset(Res.string.sound_preset_treble, listOf(0f, 0f, 0f, 0f, 0f, 0f, 1f, 3f, 5f, 6f)),
     EqPreset(Res.string.sound_preset_voice, listOf(-4f, -3f, -1f, 1f, 3f, 4f, 3f, 1f, 0f, -1f)),

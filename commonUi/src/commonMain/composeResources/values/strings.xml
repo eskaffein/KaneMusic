@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Brand marks — identical in every language; translations omit them on purpose. -->
     <string name="app_name">Kane Music</string>
     <string name="badge_premium">PREMIUM</string>
@@ -519,6 +519,7 @@
     <string name="sound_reset">Reset</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Flat</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bass</string>
     <string name="sound_preset_treble">Treble</string>
     <string name="sound_preset_voice">Voice</string>

@@ -85,8 +85,9 @@ pub fn preset_name(bands: &[f32; 10]) -> &'static str {
 }
 
 /// The equalizer's named curves.
-pub const EQ_PRESETS: [(Str, [f32; 10]); 9] = [
+pub const EQ_PRESETS: [(Str, [f32; 10]); 10] = [
     (Str::SoundPresetFlat, [0.0; 10]),
+    (Str::SoundPresetTiktok, [6.0, 5.0, 2.0, -2.0, -2.0, 1.0, 3.0, 5.0, 5.0, 4.0]),
     (Str::SoundPresetBass, [6.0, 5.0, 3.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
     (Str::SoundPresetTreble, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 3.0, 5.0, 6.0]),
     (Str::SoundPresetVoice, [-4.0, -3.0, -1.0, 1.0, 3.0, 4.0, 3.0, 1.0, 0.0, -1.0]),

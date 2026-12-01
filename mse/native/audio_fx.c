@@ -12,9 +12,9 @@
 #define AFX_VIS_CAP 65536 /* power of two; > the deepest sink delay (~1.3s at 48k) */
 #define AFX_BASS_HZ 150.f
 #define AFX_LIMIT 32112.f /* -0.18 dBFS on the s16 scale */
-#define AFX_LIMIT_RELEASE_S 0.08f
-#define AFX_LIMIT_ABSORB_DB 6.f
-#define AFX_MAKEUP_DB 3.f
+#define AFX_LIMIT_RELEASE_S 0.045f
+#define AFX_LIMIT_ABSORB_DB 9.f
+#define AFX_MAKEUP_DB 5.f
 #define AFX_GRID 48
 #define PI 3.14159265358979323846f
 

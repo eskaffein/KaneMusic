@@ -194,7 +194,7 @@ object AppSettings {
      * Android: publish the audio session to equalizer apps (AudioEffect control-session broadcasts)
      * and bypass the in-app equalizer. Ignored on shells that don't offer it.
      */
-    val systemAudioEffects = BoolSetting("playback.systemAudioEffects", true)
+    val systemAudioEffects = BoolSetting("playback.systemAudioEffects", false)
 
     /**
      * Android: when other audio pauses playback — [AUDIO_FOCUS_APPS] (default) follows audio focus
@@ -233,4 +233,7 @@ object AppSettings {
      * and playWhenReady is true.
      */
     val showFps = BoolSetting("debug.showFps", false)
+
+    /** True setelah pengguna menekan tombol "Sudah Donasi" agar popup otomatis tidak muncul lagi. */
+    val donationCompleted = BoolSetting("app.donationCompleted", false)
 }

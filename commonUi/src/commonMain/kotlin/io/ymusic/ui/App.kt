@@ -892,6 +892,38 @@ private fun AppRoot(
         val queue by graph.player.queue.collectAsStateWithLifecycle()
         val playbackConfig by graph.player.config.collectAsStateWithLifecycle()
         val quality by graph.player.videoQuality.collectAsStateWithLifecycle()
+        val donationCompleted by graph.settings.flow(AppSettings.donationCompleted).collectAsStateWithLifecycle()
+        var donationSessionPrompted by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        var showDonationPrompt by remember { mutableStateOf(false) }
+        var showDonationMethods by remember { mutableStateOf(false) }
+        val playbackStatus by graph.player.status.collectAsStateWithLifecycle()
+        LaunchedEffect(playbackStatus.playWhenReady, queue.currentItem, donationCompleted) {
+            if (playbackStatus.playWhenReady &&
+                queue.currentItem != null &&
+                !donationCompleted &&
+                !donationSessionPrompted
+            ) {
+                donationSessionPrompted = true
+                showDonationPrompt = true
+            }
+        }
+        if (showDonationPrompt) {
+            DonationPromptPopup(
+                onDismiss = { showDonationPrompt = false },
+                onDonateClick = {
+                    showDonationPrompt = false
+                    showDonationMethods = true
+                },
+            )
+        }
+        if (showDonationMethods) {
+            DonationMethodsDialog(
+                onDismiss = { showDonationMethods = false },
+                onAlreadyDonated = {
+                    scope.launch { graph.settings.put(AppSettings.donationCompleted, true) }
+                },
+            )
+        }
         val needsSurface = queue.currentItem is PlayableItem.YtMedia ||
             (queue.currentItem != null && showsVideo(playbackConfig, quality))
         // Every mini player shows the cover over the hosted surface: only Now Playing (or PiP, above) shows the picture.
@@ -951,7 +983,7 @@ private fun AppRoot(
                     val selectSection: (AppSection) -> Unit = { selected ->
                         // Donate and Telegram are actions, not screens.
                         when (selected) {
-                            AppSection.Donate -> graph.openDonation?.invoke()
+                            AppSection.Donate -> showDonationMethods = true
                             AppSection.Telegram -> uriHandler.openUri(AppLinks(config).telegram)
                             else -> openSection(selected)
                         }
@@ -968,7 +1000,7 @@ private fun AppRoot(
                             AppRail(
                                 rail = RailContent(
                                     section = section,
-                                    sections = listedSections(catalogue != null, graph.guest, graph.openDonation != null),
+                                    sections = listedSections(catalogue != null, graph.guest, true),
                                     appVersion = graph.appVersion,
                                     premium = premium,
                                     updateWaiting = graph.updates?.status?.collectAsStateWithLifecycle()?.value is AppUpdateStatus.Offered,
@@ -1003,7 +1035,7 @@ private fun AppRoot(
                                         showCatalogue = catalogue != null,
                                         onSelect = selectSection,
                                         premium = premium,
-                                        showDonate = graph.openDonation != null,
+                                        showDonate = true,
                                         websiteUrl = AppLinks(config).website,
                                         updates = graph.updates,
                                         onCheckUpdate = onCheckUpdate,
