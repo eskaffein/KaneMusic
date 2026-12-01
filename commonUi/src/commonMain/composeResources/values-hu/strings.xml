@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Felfedezés</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">Visszaállítás</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Lineáris</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Basszus</string>
     <string name="sound_preset_treble">Magas hangok</string>
     <string name="sound_preset_voice">Beszéd</string>

@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Kəşf et</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">Sıfırla</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Düz</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bas</string>
     <string name="sound_preset_treble">Yüksək tezlik</string>
     <string name="sound_preset_voice">Səs</string>

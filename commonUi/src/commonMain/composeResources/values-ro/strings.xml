@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Descoperă</string>
     <string name="section_yt_music">YT Music</string>
@@ -450,6 +450,7 @@
     <string name="sound_reset">Resetează</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Plat</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bas</string>
     <string name="sound_preset_treble">Înalte</string>
     <string name="sound_preset_voice">Voce</string>

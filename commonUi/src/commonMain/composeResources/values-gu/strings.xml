@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">શોધો</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">રીસેટ કરો</string>
     <string name="sound_ok">ઓકે</string>
     <string name="sound_preset_flat">ફ્લૅટ</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">બાસ</string>
     <string name="sound_preset_treble">ટ્રેબલ</string>
     <string name="sound_preset_voice">અવાજ</string>

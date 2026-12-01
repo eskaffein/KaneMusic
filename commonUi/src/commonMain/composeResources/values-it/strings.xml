@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Scopri</string>
     <string name="section_yt_music">YT Music</string>
@@ -450,6 +450,7 @@
     <string name="sound_reset">Ripristina</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Piatto</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bassi</string>
     <string name="sound_preset_treble">Alti</string>
     <string name="sound_preset_voice">Voce</string>

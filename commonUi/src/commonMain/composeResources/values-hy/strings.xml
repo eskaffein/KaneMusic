@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Բացահայտել</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">Զրոյացնել</string>
     <string name="sound_ok">Լավ</string>
     <string name="sound_preset_flat">Հարթ</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Բաս</string>
     <string name="sound_preset_treble">Բարձր հաճախականություններ</string>
     <string name="sound_preset_voice">Ձայն</string>

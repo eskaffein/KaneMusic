@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Огляд</string>
     <string name="section_yt_music">YT Music</string>
@@ -517,6 +517,7 @@
     <string name="sound_reset">Скинути</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Без змін</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Баси</string>
     <string name="sound_preset_treble">Високі</string>
     <string name="sound_preset_voice">Голос</string>

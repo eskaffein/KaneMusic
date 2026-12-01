@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">पत्ता लगाउनुहोस्</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">रिसेट गर्नुहोस्</string>
     <string name="sound_ok">ठीक छ</string>
     <string name="sound_preset_flat">फ्ल्याट</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">बेस</string>
     <string name="sound_preset_treble">ट्रेबल</string>
     <string name="sound_preset_voice">आवाज</string>

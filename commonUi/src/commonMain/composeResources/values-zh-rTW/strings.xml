@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">探索</string>
     <string name="section_yt_music">YT Music</string>
@@ -440,6 +440,7 @@
     <string name="sound_reset">重設</string>
     <string name="sound_ok">確定</string>
     <string name="sound_preset_flat">平坦</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">低音</string>
     <string name="sound_preset_treble">高音</string>
     <string name="sound_preset_voice">人聲</string>

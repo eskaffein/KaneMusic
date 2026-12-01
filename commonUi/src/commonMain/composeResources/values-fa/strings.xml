@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">کاوش</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">بازنشانی</string>
     <string name="sound_ok">تأیید</string>
     <string name="sound_preset_flat">صاف</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">بیس</string>
     <string name="sound_preset_treble">تریبل</string>
     <string name="sound_preset_voice">صدای گفتار</string>

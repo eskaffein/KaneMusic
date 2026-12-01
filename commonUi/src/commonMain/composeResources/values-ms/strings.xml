@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Teroka</string>
     <string name="section_yt_music">YT Music</string>
@@ -440,6 +440,7 @@
     <string name="sound_reset">Tetapkan semula</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Rata</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bes</string>
     <string name="sound_preset_treble">Trebel</string>
     <string name="sound_preset_voice">Suara</string>

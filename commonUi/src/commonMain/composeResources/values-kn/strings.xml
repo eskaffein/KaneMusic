@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">ಅನ್ವೇಷಿಸಿ</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">ಮರುಹೊಂದಿಸಿ</string>
     <string name="sound_ok">ಸರಿ</string>
     <string name="sound_preset_flat">ಫ್ಲ್ಯಾಟ್</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">ಬಾಸ್</string>
     <string name="sound_preset_treble">ಟ್ರೆಬಲ್</string>
     <string name="sound_preset_voice">ಧ್ವನಿ</string>

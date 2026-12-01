@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">Avasta</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">Lähtesta</string>
     <string name="sound_ok">OK</string>
     <string name="sound_preset_flat">Tasane</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">Bass</string>
     <string name="sound_preset_treble">Kõrged</string>
     <string name="sound_preset_voice">Hääl</string>

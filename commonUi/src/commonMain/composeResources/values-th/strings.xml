@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">สำรวจ</string>
     <string name="section_yt_music">YT Music</string>
@@ -440,6 +440,7 @@
     <string name="sound_reset">รีเซ็ต</string>
     <string name="sound_ok">ตกลง</string>
     <string name="sound_preset_flat">ปกติ</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">เบส</string>
     <string name="sound_preset_treble">เสียงแหลม</string>
     <string name="sound_preset_voice">เสียงร้อง</string>

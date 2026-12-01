@@ -1,4 +1,4 @@
-﻿<resources>
+<resources>
     <!-- Drawer sections -->
     <string name="section_discover">കണ്ടെത്തുക</string>
     <string name="section_yt_music">YT Music</string>
@@ -445,6 +445,7 @@
     <string name="sound_reset">റീസെറ്റ് ചെയ്യുക</string>
     <string name="sound_ok">ശരി</string>
     <string name="sound_preset_flat">ഫ്ലാറ്റ്</string>
+    <string name="sound_preset_tiktok">TikTok</string>
     <string name="sound_preset_bass">ബാസ്</string>
     <string name="sound_preset_treble">ട്രെബിൾ</string>
     <string name="sound_preset_voice">ശബ്ദം</string>
