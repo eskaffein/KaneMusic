@@ -78,6 +78,7 @@ import io.ymusic.ui.resources.sound_preset_classical
 import io.ymusic.ui.resources.sound_preset_custom
 import io.ymusic.ui.resources.sound_preset_electronic
 import io.ymusic.ui.resources.sound_preset_flat
+import io.ymusic.ui.resources.sound_preset_tiktok
 import io.ymusic.ui.resources.sound_preset_jazz
 import io.ymusic.ui.resources.sound_preset_pop
 import io.ymusic.ui.resources.sound_preset_rock
