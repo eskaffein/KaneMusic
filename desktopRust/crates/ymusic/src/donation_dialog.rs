@@ -10,12 +10,9 @@ use crate::a11y::FocusList;
 use crate::assets::{MaterialIcon, QRIS_DONASI_IMAGE};
 use crate::elevated_dialog::{button_bar, chrome, press, scroll_body, text_button, title_bar_with};
 
-pub const ACCOUNT_NAME: &str = "Eska Widodo";
 pub const DANA_NUMBER: &str = "082279423739";
 pub const SHOPEEPAY_NUMBER: &str = "082279423739";
 pub const POPUP_TITLE: &str = "Bantu Biaya Berobat";
-pub const POPUP_REASON: &str =
-    "Sakit gerd anxiety sudah 1 tahun lebih, sudah 1 tahun lebih juga gak bisa kerja.";
 pub const POPUP_SUBTEXT: &str =
     "Dukungan seikhlasnya darimu sangat berarti untuk membantu biaya pengobatan saya.";
 
@@ -82,20 +79,11 @@ impl Render for DonationPromptDialog {
                     .w_full()
                     .px(px(20.))
                     .py(px(16.))
-                    .gap(px(10.))
                     .child(
                         div()
-                            .text_size(px(13.5))
+                            .text_size(px(13.))
                             .line_height(px(19.))
-                            .font_semibold()
                             .text_color(theme.foreground)
-                            .child(POPUP_REASON),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .line_height(px(17.))
-                            .text_color(theme.muted_foreground)
                             .child(POPUP_SUBTEXT),
                     ),
             )
@@ -107,7 +95,7 @@ impl Render for DonationPromptDialog {
 pub struct DonationMethodsDialog {
     donor_name: String,
     amount: String,
-    active_field: usize, // 0 = nama, 1 = nominal
+    active_field: usize,
     copied_dana: bool,
     copied_shopee: bool,
     thanked: bool,
@@ -231,7 +219,7 @@ impl Render for DonationMethodsDialog {
                     .id(SharedString::from(format!("amt-{raw}")))
                     .px(px(10.))
                     .py(px(5.))
-                    .rounded(px(8.))
+                    .rounded(px(4.))
                     .border_1()
                     .border_color(if selected { theme.primary } else { theme.border })
                     .bg(if selected { theme.secondary } else { theme.background })
@@ -257,17 +245,6 @@ impl Render for DonationMethodsDialog {
             .py(px(14.))
             .gap(px(12.))
             .child(
-                div()
-                    .w_full()
-                    .p(px(10.))
-                    .rounded(px(10.))
-                    .bg(theme.secondary)
-                    .text_size(px(12.5))
-                    .line_height(px(18.))
-                    .text_color(theme.muted_foreground)
-                    .child(POPUP_REASON),
-            )
-            .child(
                 v_flex()
                     .w_full()
                     .gap(px(4.))
@@ -278,7 +255,7 @@ impl Render for DonationMethodsDialog {
                             .w_full()
                             .px(px(12.))
                             .py(px(8.))
-                            .rounded(px(8.))
+                            .rounded(px(4.))
                             .border_1()
                             .border_color(if name_focused { theme.primary } else { theme.border })
                             .bg(theme.background)
@@ -308,7 +285,7 @@ impl Render for DonationMethodsDialog {
                             .w_full()
                             .px(px(12.))
                             .py(px(8.))
-                            .rounded(px(8.))
+                            .rounded(px(4.))
                             .border_1()
                             .border_color(if amount_focused { theme.primary } else { theme.border })
                             .bg(theme.background)
@@ -329,7 +306,7 @@ impl Render for DonationMethodsDialog {
                 v_flex()
                     .w_full()
                     .p(px(12.))
-                    .rounded(px(12.))
+                    .rounded(px(4.))
                     .bg(rgb(0xffffff))
                     .items_center()
                     .gap(px(6.))
@@ -341,13 +318,6 @@ impl Render for DonationMethodsDialog {
                             .child("QRIS Merchant ShopeePay"),
                     )
                     .child(img(QRIS_DONASI_IMAGE).w(px(200.)).h(px(200.)).object_fit(ObjectFit::Contain))
-                    .child(
-                        div()
-                            .text_size(px(12.))
-                            .font_semibold()
-                            .text_color(rgb(0x333333))
-                            .child(format!("a.n. {ACCOUNT_NAME}")),
-                    )
                     .child(
                         div()
                             .text_size(px(11.))
@@ -419,7 +389,7 @@ fn ewallet_row(
         .w_full()
         .px(px(12.))
         .py(px(10.))
-        .rounded(px(10.))
+        .rounded(px(4.))
         .bg(theme.secondary)
         .items_center()
         .justify_between()
@@ -427,15 +397,14 @@ fn ewallet_row(
             v_flex()
                 .gap(px(2.))
                 .child(div().text_size(px(12.)).font_bold().text_color(theme.primary).child(provider))
-                .child(div().text_size(px(13.5)).font_bold().text_color(theme.foreground).child(number))
-                .child(div().text_size(px(11.5)).text_color(theme.muted_foreground).child(format!("a.n. {ACCOUNT_NAME}"))),
+                .child(div().text_size(px(13.5)).font_bold().text_color(theme.foreground).child(number)),
         )
         .child(
             div()
                 .id(id)
                 .px(px(12.))
                 .py(px(6.))
-                .rounded(px(8.))
+                .rounded(px(4.))
                 .border_1()
                 .border_color(theme.border)
                 .bg(theme.background)
