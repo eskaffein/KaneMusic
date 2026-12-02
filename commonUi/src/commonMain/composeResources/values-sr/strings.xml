@@ -267,7 +267,7 @@
     <string name="settings_show_fps_hint">Приказује број слика у секунди преко видеа у „Сада се пушта“. Мерење стаје при паузи или када напустите тај екран.</string>
     <string name="settings_licenses">Лиценце отвореног кода</string>
     <string name="settings_terms">Услови и приватност</string>
-    <string name="settings_licenses_intro">Kane Music је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
+    <string name="settings_licenses_intro">Kane Music 金 је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
 
     <!-- Feedback -->
     <string name="feedback_intro">Реците нам шта је пошло наопако или шта бисте волели да видите, на GitHub-у или имејлом. Приложите своје анонимне податке испод да бисмо пронашли ваше логове и одговорили.</string>
@@ -283,10 +283,10 @@
     <string name="feedback_github_hint">Јавно. Најбоље за грешке и идеје — други могу да прате и допуњују.</string>
     <string name="feedback_email_title">Пошаљи имејл на %1$s</string>
     <string name="feedback_email_hint">Приватно. Најбоље за питања о налогу или лична питања.</string>
-    <string name="feedback_email_subject">Повратне информације за Kane Music</string>
+    <string name="feedback_email_subject">Повратне информације за Kane Music 金</string>
     <string name="feedback_prefilled_note">Обе опције се отварају са већ попуњеним подацима. Ако недостају, налепите их — без њих не можемо да помогнемо.</string>
     <string name="feedback_reports_off_title">Анонимни извештаји су искључени</string>
-    <string name="feedback_reports_off_message">Да бисмо истражили проблем, потребни су нам логови ове апликације. Додирните Настави и Kane Music ће поново укључити анонимне извештаје и послати логове.</string>
+    <string name="feedback_reports_off_message">Да бисмо истражили проблем, потребни су нам логови ове апликације. Додирните Настави и Kane Music 金 ће поново укључити анонимне извештаје и послати логове.</string>
     <string name="feedback_reports_off_note">Не шаље се име, имејл ни налог. Извештаје можете поново да искључите у Подешавањима.</string>
     <string name="feedback_continue">Настави</string>
     <string name="feedback_sentry_link">или преко Sentry-ја</string>
@@ -344,7 +344,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Пријавите се преко YouTube-а</string>
-    <string name="signin_preface_subtitle">и добијте све YouTube функције у Kane Music-у</string>
+    <string name="signin_preface_subtitle">и добијте све YouTube функције у Kane Music 金-у</string>
     <string name="signin_enables">Пријављивање омогућава:</string>
     <string name="signin_feature_home">Персонализовани YouTube почетни фид</string>
     <string name="signin_feature_subscriptions">Фид праћених канала</string>
@@ -357,8 +357,8 @@
     <string name="signin_screen_title">Пријављивање</string>
     <string name="signin_loading">Учитавање пријављивања…</string>
     <string name="signin_unavailable">Пријављивање још није доступно на овом уређају</string>
-    <string name="signin_qr_title">Скенирајте апликацијом Kane Music</string>
-    <string name="signin_qr_hint">На телефону отворите Kane Music → Подешавања → Повежи уређаје → Отвори камеру, па скенирајте овај кôд.</string>
+    <string name="signin_qr_title">Скенирајте апликацијом Kane Music 金</string>
+    <string name="signin_qr_hint">На телефону отворите Kane Music 金 → Подешавања → Повежи уређаје → Отвори камеру, па скенирајте овај кôд.</string>
     <string name="signin_qr_waiting">Чека се телефон…</string>
     <string name="signin_qr_sas_hint">Телефон ће приказати исти кôд. Пошаљите само ако се подударају.</string>
     <string name="signin_or_paste">Или налепите колачиће из прегледача</string>
@@ -384,11 +384,11 @@
     <string name="signin_paste_no_cookie_title">Тај захтев нема колачиће</string>
     <string name="signin_paste_no_cookie_body">Копирајте као cURL из другог захтева, пожељно Fetch/XHR, на пример:\nwww.youtube.com/generate_204\nwww.youtube.com/getDatasyncIdsEndpoint</string>
     <string name="signin_paste_no_cookie_ok">Важи</string>
-    <string name="cd_device_link_qr">QR кôд за скенирање апликацијом Kane Music</string>
+    <string name="cd_device_link_qr">QR кôд за скенирање апликацијом Kane Music 金</string>
     <string name="settings_link_devices">Повежи уређаје</string>
     <string name="settings_link_devices_hint">Пријавите се на рачунару скенирањем његовог QR кôда</string>
     <string name="device_link_title">Повежи уређаје</string>
-    <string name="device_link_intro">Скенирајте QR кôд приказан у Kane Music-у на рачунару. Овај телефон већ мора бити пријављен.</string>
+    <string name="device_link_intro">Скенирајте QR кôд приказан у Kane Music 金-у на рачунару. Овај телефон већ мора бити пријављен.</string>
     <string name="device_link_open_camera">Отвори камеру</string>
     <string name="device_link_scan_hint">Усмерите камеру ка QR кôду на рачунару</string>
     <string name="device_link_sas_hint">Овај кôд мора да се подудара са рачунаром. Ако се не подудара, додирните Откажи.</string>
@@ -559,8 +559,8 @@
     <string name="folder_picker_use_folder">Користи ову фасциклу</string>
     <string name="folder_picker_empty">Овде нема фасцикли</string>
     <string name="folder_picker_storage_denied">Да бисте изабрали фасциклу, дозволите у подешавањима приступ музичким фајловима.</string>
-    <string name="folder_picker_companion_message">Овај уређај нема алатку за избор фасцикли. Да бисте бирали фасцикле, преузмите и инсталирајте са овог линка Kane Music Files, малу помоћну апликацију за Kane Music, па покушајте поново.</string>
-    <string name="folder_picker_companion_update">Kane Music Files треба ажурирати да би радио са овом верзијом Kane Music-а. Преузмите и инсталирајте најновију верзију са овог линка, па покушајте поново.</string>
+    <string name="folder_picker_companion_message">Овај уређај нема алатку за избор фасцикли. Да бисте бирали фасцикле, преузмите и инсталирајте са овог линка Kane Music 金 Files, малу помоћну апликацију за Kane Music 金, па покушајте поново.</string>
+    <string name="folder_picker_companion_update">Kane Music 金 Files треба ажурирати да би радио са овом верзијом Kane Music 金-а. Преузмите и инсталирајте најновију верзију са овог линка, па покушајте поново.</string>
     <string name="folder_picker_companion_open">Отвори линк</string>
     <string name="folder_picker_missing">Овај уређај нема алатку за избор фолдера, па фолдер не може да се изабере.</string>
     <string name="error_supervised_account">Овај Google налог је под надзором, па се YouTube овде не може користити. Одјавите се или пређите на други налог.</string>
@@ -609,7 +609,7 @@
     <string name="video_details_delete_message">Трајно избрисати ваш коментар и све одговоре на њега?</string>
     <string name="video_details_deleted">Коментар је избрисан</string>
     <string name="cookie_protect_title">Заштитити пријаву лозинком?</string>
-    <string name="cookie_protect_body">Ваша пријава је сачувана на овом рачунару, где могу да је прочитају друге апликације које покрећете. Подесите лозинку да бисте је закључали; Kane Music ће је тражити при сваком покретању.</string>
+    <string name="cookie_protect_body">Ваша пријава је сачувана на овом рачунару, где могу да је прочитају друге апликације које покрећете. Подесите лозинку да бисте је закључали; Kane Music 金 ће је тражити при сваком покретању.</string>
     <string name="cookie_password">Лозинка</string>
     <string name="cookie_protect_confirm">Потврдите лозинку</string>
     <string name="cookie_protect_mismatch">Лозинке се не подударају.</string>
@@ -625,7 +625,7 @@
     <string name="cookie_unlock_sign_out">Одјави се</string>
     <string name="cookie_unlock_sign_out_hint">Уклања ову сачувану пријаву.</string>
     <string name="cookie_unlock_sign_out_title">Одјавити се?</string>
-    <string name="cookie_unlock_sign_out_body">Ово уклања сачувану пријаву са овог рачунара. Да бисте се поново пријавили, скенирајте QR кôд апликацијом Kane Music.</string>
+    <string name="cookie_unlock_sign_out_body">Ово уклања сачувану пријаву са овог рачунара. Да бисте се поново пријавили, скенирајте QR кôд апликацијом Kane Music 金.</string>
     <string name="menu_details_comments">Детаљи и коментари</string>
     <string name="menu_search_lyrics">Претражи текст песме</string>
     <string name="menu_speed_pitch">Брзина и висина тона</string>
@@ -637,7 +637,7 @@
     <string name="cd_move_to_top">Премести на врх</string>
     <string name="dialog_undo">Опозови</string>
     <string name="dialog_save">Сачувај</string>
-    <string name="upgraded_message">Kane Music је ажуриран на %1$s</string>
+    <string name="upgraded_message">Kane Music 金 је ажуриран на %1$s</string>
     <string name="upgraded_view_changelog">Погледај измене</string>
     <string name="menu_go_to_artist">Иди на извођача</string>
     <string name="menu_go_to_album">Иди на албум</string>
@@ -676,9 +676,9 @@
     <string name="download_kbps">%1$d kbps</string>
 
     <!-- Windows refused a native library (desktop) -->
-    <string name="native_blocked">Windows је блокирао део апликације Kane Music.</string>
+    <string name="native_blocked">Windows је блокирао део апликације Kane Music 金.</string>
     <string name="media_engine_unavailable">Музика и видео снимци се овде не могу пуштати, али и даље можете да прегледате и претражујете.</string>
-    <string name="native_blocked_help">На пословном или школском рачунару замолите администратора да дозволи Kane Music. На свом рачунару проверите Smart App Control у оквиру Windows Security.</string>
+    <string name="native_blocked_help">На пословном или школском рачунару замолите администратора да дозволи Kane Music 金. На свом рачунару проверите Smart App Control у оквиру Windows Security.</string>
     <!-- A feed reloading in place (desktop) -->
     <string name="a11y_refreshing">Освежавање</string>
     <string name="a11y_loading">Учитавање</string>
@@ -710,5 +710,5 @@
     </plurals>
     <string name="downloads_cancel_selected_message">Досад преузети садржај биће избрисан.</string>
     <string name="downloads_cancel_selected_keep">Задржи</string>
-    <string name="data_dir_unusable">Kane Music не може да отвори своју фасциклу са подацима, %1$s. Проверите да ли је то фасцикла у коју можете да уписујете, па поново отворите Kane Music. (%2$s)</string>
+    <string name="data_dir_unusable">Kane Music 金 не може да отвори своју фасциклу са подацима, %1$s. Проверите да ли је то фасцикла у коју можете да уписујете, па поново отворите Kane Music 金. (%2$s)</string>
 </resources>

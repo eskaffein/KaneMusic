@@ -1,11 +1,11 @@
-﻿<resources>
+<resources>
     <string name="playback_notification_channel">Reproducción</string>
     <string name="notification_previous">Anterior</string>
     <string name="notification_play">Reproducir</string>
     <string name="notification_pause">Pausar</string>
     <string name="notification_next">Siguiente</string>
     <string name="notification_close">Cerrar</string>
-    <string name="notifications_required">Kane Music reproduce música desde un servicio en segundo plano que debe mostrar una notificación de reproducción. Permite las notificaciones para continuar.</string>
+    <string name="notifications_required">Kane Music 金 reproduce música desde un servicio en segundo plano que debe mostrar una notificación de reproducción. Permite las notificaciones para continuar.</string>
     <string name="notifications_allow">Permitir notificaciones</string>
     <string name="download_notification_channel">Descargas</string>
     <string name="notification_downloads_running">Descargando…</string>
@@ -31,5 +31,5 @@
     <string name="widget_square_name">Reproductor · Cuadrado</string>
     <string name="widget_description">Reproduciendo ahora, con controles</string>
     <string name="widget_nothing_playing">No se reproduce nada</string>
-    <string name="widget_open_to_start">Abre Kane Music para empezar a escuchar</string>
+    <string name="widget_open_to_start">Abre Kane Music 金 para empezar a escuchar</string>
 </resources>

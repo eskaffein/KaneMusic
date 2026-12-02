@@ -1,11 +1,11 @@
-﻿<resources>
+<resources>
     <string name="playback_notification_channel">Wiedergabe</string>
     <string name="notification_previous">Zurück</string>
     <string name="notification_play">Abspielen</string>
     <string name="notification_pause">Pause</string>
     <string name="notification_next">Weiter</string>
     <string name="notification_close">Schließen</string>
-    <string name="notifications_required">Kane Music spielt Musik über einen Hintergrunddienst ab, der eine Wiedergabebenachrichtigung anzeigen muss. Erlaube Benachrichtigungen, um fortzufahren.</string>
+    <string name="notifications_required">Kane Music 金 spielt Musik über einen Hintergrunddienst ab, der eine Wiedergabebenachrichtigung anzeigen muss. Erlaube Benachrichtigungen, um fortzufahren.</string>
     <string name="notifications_allow">Benachrichtigungen erlauben</string>
     <string name="download_notification_channel">Downloads</string>
     <string name="notification_downloads_running">Wird heruntergeladen…</string>
@@ -31,5 +31,5 @@
     <string name="widget_square_name">Player · Quadratisch</string>
     <string name="widget_description">Aktuelle Wiedergabe mit Steuerung</string>
     <string name="widget_nothing_playing">Keine Wiedergabe</string>
-    <string name="widget_open_to_start">Öffne Kane Music, um loszuhören</string>
+    <string name="widget_open_to_start">Öffne Kane Music 金, um loszuhören</string>
 </resources>

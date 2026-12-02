@@ -1,11 +1,11 @@
-﻿<resources>
+<resources>
     <string name="playback_notification_channel">Playback</string>
     <string name="notification_previous">Nakaraan</string>
     <string name="notification_play">I-play</string>
     <string name="notification_pause">I-pause</string>
     <string name="notification_next">Susunod</string>
     <string name="notification_close">Isara</string>
-    <string name="notifications_required">Kane Music ng musika mula sa isang background service na kailangang magpakita ng notification ng playback. Payagan ang mga notification para magpatuloy.</string>
+    <string name="notifications_required">Kane Music 金 ng musika mula sa isang background service na kailangang magpakita ng notification ng playback. Payagan ang mga notification para magpatuloy.</string>
     <string name="notifications_allow">Payagan ang mga notification</string>
     <string name="download_notification_channel">Mga download</string>
     <string name="notification_downloads_running">Nagda-download…</string>
@@ -31,5 +31,5 @@
     <string name="widget_square_name">Player · Parisukat</string>
     <string name="widget_description">Tumutugtog ngayon, may mga kontrol sa playback</string>
     <string name="widget_nothing_playing">Walang tumutugtog</string>
-    <string name="widget_open_to_start">Buksan ang Kane Music para magsimulang makinig</string>
+    <string name="widget_open_to_start">Buksan ang Kane Music 金 para magsimulang makinig</string>
 </resources>

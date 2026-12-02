@@ -254,7 +254,7 @@ internal fun AudioOnlyArtWave(
         Box(Modifier.matchParentSize().blur(28.dp)) {
             ArtBackdrop(backdropArt)
         }
-        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.36f)))
+        Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.74f)))
 
         Row(
             Modifier.fillMaxSize().padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
