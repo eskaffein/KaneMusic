@@ -324,6 +324,19 @@ internal fun DonationMethodsDialog(
                             }
                         }
                     } else {
+                        Text(
+                            text = DonationInfo.POPUP_SUBTEXT,
+                            fontSize = 12.5.sp,
+                            lineHeight = 18.sp,
+                            color = DesignColors.InkSecondary,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(SquareCorner)
+                                .background(DesignColors.SurfaceElevated)
+                                .border(1.dp, DesignColors.Divider, SquareCorner)
+                                .padding(12.dp),
+                        )
+
                         OutlinedTextField(
                             value = donorName,
                             onValueChange = { donorName = it },

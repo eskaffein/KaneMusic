@@ -245,6 +245,19 @@ impl Render for DonationMethodsDialog {
             .py(px(14.))
             .gap(px(12.))
             .child(
+                div()
+                    .w_full()
+                    .p(px(10.))
+                    .rounded(px(4.))
+                    .border_1()
+                    .border_color(theme.border)
+                    .bg(theme.secondary)
+                    .text_size(px(12.5))
+                    .line_height(px(18.))
+                    .text_color(theme.muted_foreground)
+                    .child(POPUP_SUBTEXT),
+            )
+            .child(
                 v_flex()
                     .w_full()
                     .gap(px(4.))
