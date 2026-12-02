@@ -1976,16 +1976,14 @@ fn rank_music_first(items: Vec<YtFeedItem>) -> Vec<YtFeedItem> {
 /// The JVM `youtubeShareLink`: the YouTube web link of a video, playlist or channel on the app's own
 /// domain; a YouTube Music browse id (an album's MPREb…) has no www page and keeps its music url.
 pub fn youtube_share_link(kind: &str, id: &str) -> Option<String> {
-    if kind == "playlist" && (id.starts_with("MPRE") || id.starts_with("FE")) {
-        return Some(format!("https://music.youtube.com/browse/{id}"));
-    }
     let path = match kind {
+        "playlist" if id.starts_with("MPRE") || id.starts_with("FE") => format!("browse/{id}"),
         "video" => format!("watch?v={id}"),
         "playlist" => format!("playlist?list={}", id.strip_prefix("VL").unwrap_or(id)),
         "channel" if id.starts_with("UC") => format!("channel/{id}"),
         _ => return None,
     };
-    Some(format!("https://www.ymusicapp.com/{path}"))
+    Some(format!("https://kanemusic.web.app/{path}"))
 }
 
 impl Render for FeedView {

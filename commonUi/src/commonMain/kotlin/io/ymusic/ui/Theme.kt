@@ -70,7 +70,7 @@ data class DesignPalette(
 }
 
 /** The accent when the user has not picked one. */
-val DefaultAccent = Color(0xFFE8732A)
+val DefaultAccent = Color(0xFF8261DD)
 
 val LightDesignColors = DesignPalette(
     isDark = false,
@@ -189,7 +189,7 @@ fun designPaletteFor(theme: String, systemDark: Boolean, accentHex: String = "")
     return if (accent == base.Accent) base else base.copy(Accent = accent)
 }
 
-val LocalDesignColors = staticCompositionLocalOf { LightDesignColors }
+val LocalDesignColors = staticCompositionLocalOf { DarkDesignColors }
 
 /** The active theme's palette — reads like the old `object DesignColors` at every call site. */
 val DesignColors: DesignPalette

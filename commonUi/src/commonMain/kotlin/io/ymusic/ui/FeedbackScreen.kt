@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Email
@@ -61,9 +62,8 @@ import io.ymusic.ui.resources.feedback_continue
 import io.ymusic.ui.resources.feedback_copied
 import io.ymusic.ui.resources.feedback_copy
 import io.ymusic.ui.resources.feedback_device_id
-import io.ymusic.ui.resources.feedback_email_hint
-import io.ymusic.ui.resources.feedback_email_subject
-import io.ymusic.ui.resources.feedback_email_title
+import io.ymusic.ui.resources.feedback_telegram_hint
+import io.ymusic.ui.resources.feedback_telegram_title
 import io.ymusic.ui.resources.feedback_engine
 import io.ymusic.ui.resources.feedback_github_hint
 import io.ymusic.ui.resources.feedback_github_title
@@ -205,14 +205,14 @@ internal fun FeedbackScreen(graph: AppGraph, onDismiss: () -> Unit) {
                         uriHandler.openUri(currentInfo.githubIssueUrl())
                     },
                 )
-                val subject = stringResource(Res.string.feedback_email_subject)
                 ContactRow(
-                    icon = Icons.Outlined.Email,
-                    title = stringResource(Res.string.feedback_email_title, links.feedbackEmail),
-                    hint = stringResource(Res.string.feedback_email_hint),
+                    icon = Icons.AutoMirrored.Outlined.Send,
+                    title = stringResource(Res.string.feedback_telegram_title),
+                    hint = stringResource(Res.string.feedback_telegram_hint),
                     onClick = {
-                        sendContactReport("Email")
-                        uriHandler.openUri(currentInfo.mailtoUrl(subject))
+                        sendContactReport("Telegram")
+                        copy()
+                        uriHandler.openUri(links.telegram)
                     },
                 )
                 if (capture != null) {

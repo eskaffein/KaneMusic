@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
@@ -146,6 +146,7 @@
                 <data android:scheme="https" />
                 <data android:host="ymusicapp.com" />
                 <data android:host="www.ymusicapp.com" />
+                <data android:host="kanemusic.web.app" />
             </intent-filter>
         </activity>
 

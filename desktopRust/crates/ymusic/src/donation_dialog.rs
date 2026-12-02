@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use gpui_kit::component::button::{Button, ButtonVariants};
 use gpui_kit::component::{ActiveTheme, Icon, Sizable, StyledExt, WindowExt, h_flex, v_flex};
 use gpui_kit::*;
+use ym_i18n::{Str, t, tf};
 
 use crate::a11y::FocusList;
 use crate::assets::{MaterialIcon, QRIS_DONASI_IMAGE};
@@ -12,9 +13,6 @@ use crate::elevated_dialog::{button_bar, chrome, press, scroll_body, text_button
 
 pub const DANA_NUMBER: &str = "082279423739";
 pub const SHOPEEPAY_NUMBER: &str = "082279423739";
-pub const POPUP_TITLE: &str = "Bantu Biaya Berobat";
-pub const POPUP_SUBTEXT: &str =
-    "Dukungan seikhlasnya darimu sangat berarti untuk membantu biaya pengobatan saya.";
 
 fn completion_flag_path() -> PathBuf {
     if let Some(dir) = std::env::var_os("LOCALAPPDATA") {
@@ -62,7 +60,7 @@ impl Render for DonationPromptDialog {
         let donate_btn = press(
             &self.focus,
             0,
-            text_button("donation-prompt-open", "Donasi", true, true, cx),
+            text_button("donation-prompt-open", t(Str::DonationActionDonate), true, true, cx),
             true,
             |_, window, cx| {
                 window.close_dialog(cx);
@@ -73,7 +71,7 @@ impl Render for DonationPromptDialog {
 
         v_flex()
             .w_full()
-            .child(title_bar_with(POPUP_TITLE, Some(close), cx))
+            .child(title_bar_with(t(Str::DonationPopupTitle), Some(close), cx))
             .child(
                 v_flex()
                     .w_full()
@@ -84,7 +82,7 @@ impl Render for DonationPromptDialog {
                             .text_size(px(13.))
                             .line_height(px(19.))
                             .text_color(theme.foreground)
-                            .child(POPUP_SUBTEXT),
+                            .child(t(Str::DonationPopupSubtext)),
                     ),
             )
             .child(button_bar(donate_btn, cx))
@@ -165,21 +163,27 @@ impl Render for DonationMethodsDialog {
 
         if self.thanked {
             let name = if self.donor_name.trim().is_empty() {
-                "Orang Baik".to_owned()
+                t(Str::DonationDefaultDonor).to_owned()
             } else {
                 self.donor_name.trim().to_owned()
+            };
+            let formatted = format_rupiah(&self.amount);
+            let thanks_body = if formatted.is_empty() {
+                t(Str::DonationThanksBodyPlain).to_owned()
+            } else {
+                tf(Str::DonationThanksBodyAmount, &[&formatted])
             };
             let done_btn = press(
                 &self.focus,
                 0,
-                text_button("donation-thanks-close", "Tutup", true, true, cx),
+                text_button("donation-thanks-close", t(Str::DonationClose), true, true, cx),
                 true,
                 |_, window, cx| window.close_dialog(cx),
                 cx,
             );
             return v_flex()
                 .w_full()
-                .child(title_bar_with("Terima Kasih", Some(close), cx))
+                .child(title_bar_with(t(Str::DonationThanksTitle), Some(close), cx))
                 .child(
                     v_flex()
                         .w_full()
@@ -192,17 +196,14 @@ impl Render for DonationMethodsDialog {
                                 .text_size(px(16.))
                                 .font_bold()
                                 .text_color(theme.foreground)
-                                .child(format!("Terima kasih banyak, {name}!")),
+                                .child(tf(Str::DonationThanksHeading, &[&name])),
                         )
                         .child(
                             div()
                                 .text_size(px(13.))
                                 .line_height(px(19.))
                                 .text_color(theme.muted_foreground)
-                                .child(format!(
-                                    "Dukungan sebesar Rp {} sangat membantu biaya pengobatan saya. Semoga kesehatan dan rezekimu selalu dilancarkan.",
-                                    format_rupiah(&self.amount)
-                                )),
+                                .child(thanks_body),
                         ),
                 )
                 .child(button_bar(done_btn, cx))
@@ -255,13 +256,13 @@ impl Render for DonationMethodsDialog {
                     .text_size(px(12.5))
                     .line_height(px(18.))
                     .text_color(theme.muted_foreground)
-                    .child(POPUP_SUBTEXT),
+                    .child(t(Str::DonationPopupSubtext)),
             )
             .child(
                 v_flex()
                     .w_full()
                     .gap(px(4.))
-                    .child(div().text_size(px(12.)).font_semibold().text_color(theme.foreground).child("Nama Kamu (Klik untuk ketik)"))
+                    .child(div().text_size(px(12.)).font_semibold().text_color(theme.foreground).child(t(Str::DonationNameLabel)))
                     .child(
                         div()
                             .id("donor-name-box")
@@ -281,7 +282,7 @@ impl Render for DonationMethodsDialog {
                                 cx.notify();
                             }))
                             .child(if self.donor_name.is_empty() {
-                                "Hamba Allah".to_owned()
+                                t(Str::DonationNamePlaceholder).to_owned()
                             } else {
                                 self.donor_name.clone()
                             }),
@@ -291,7 +292,7 @@ impl Render for DonationMethodsDialog {
                 v_flex()
                     .w_full()
                     .gap(px(6.))
-                    .child(div().text_size(px(12.)).font_semibold().text_color(theme.foreground).child("Jumlah Donasi (Rp)"))
+                    .child(div().text_size(px(12.)).font_semibold().text_color(theme.foreground).child(t(Str::DonationAmountLabel)))
                     .child(
                         div()
                             .id("donor-amount-box")
@@ -328,14 +329,14 @@ impl Render for DonationMethodsDialog {
                             .text_size(px(13.))
                             .font_bold()
                             .text_color(rgb(0x1a1a1a))
-                            .child("QRIS Merchant ShopeePay"),
+                            .child(t(Str::DonationQrisTitle)),
                     )
                     .child(img(QRIS_DONASI_IMAGE).w(px(200.)).h(px(200.)).object_fit(ObjectFit::Contain))
                     .child(
                         div()
                             .text_size(px(11.))
                             .text_color(rgb(0x666666))
-                            .child("Scan dari DANA, ShopeePay, GoPay, OVO, atau semua m-Banking"),
+                            .child(t(Str::DonationQrisHint)),
                     ),
             )
             .child(ewallet_row(
@@ -368,7 +369,7 @@ impl Render for DonationMethodsDialog {
         let confirm_btn = press(
             &self.focus,
             0,
-            text_button("donation-confirm-done", "Sudah Donasi", true, true, cx),
+            text_button("donation-confirm-done", t(Str::DonationAlreadyDonated), true, true, cx),
             true,
             cx.listener(|view, _, _, cx| {
                 mark_donation_completed();
@@ -382,7 +383,7 @@ impl Render for DonationMethodsDialog {
             .w_full()
             .track_focus(&self.focus_handle)
             .on_key_down(cx.listener(|view, event, _, cx| view.handle_key(event, cx)))
-            .child(title_bar_with("Metode Donasi", Some(close), cx))
+            .child(title_bar_with(t(Str::DonationMethodsTitle), Some(close), cx))
             .child(scroll_body("donation-methods-body", &self.scroll, body, window, cx))
             .child(button_bar(confirm_btn, cx))
             .into_any_element()
@@ -426,14 +427,14 @@ fn ewallet_row(
                 .text_color(theme.foreground)
                 .cursor_pointer()
                 .on_click(on_copy)
-                .child(if copied { "Tersalin" } else { "Salin" }),
+                .child(if copied { t(Str::DonationCopied) } else { t(Str::DonationCopy) }),
         )
 }
 
 fn format_rupiah(digits: &str) -> String {
     let clean: String = digits.chars().filter(|c| c.is_ascii_digit()).collect();
     if clean.is_empty() {
-        return "0".to_owned();
+        return String::new();
     }
     let mut out = String::new();
     for (idx, ch) in clean.chars().rev().enumerate() {

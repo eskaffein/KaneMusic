@@ -283,7 +283,7 @@ internal fun AudioOnlyArtWave(
                         .fillMaxSize()
                         .graphicsLayer { rotationZ = frameRotation }
                 ) {
-                    val strokeW = 3.5.dp.toPx()
+                    val strokeW = 6.dp.toPx()
                     val radius = (size.minDimension - strokeW) / 2f
                     val ringColors = listOf(
                         Color(0xFF00E5FF), // Cyan
@@ -310,7 +310,7 @@ internal fun AudioOnlyArtWave(
                 // 2. Gambar tengah bulat yang tetap diam & bisa diketuk untuk ganti foto
                 Box(
                     Modifier
-                        .size(side - 10.dp)
+                        .size(side - 15.dp)
                         .shadow(8.dp, CircleShape)
                         .clip(CircleShape)
                         .then(

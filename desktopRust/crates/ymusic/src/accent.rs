@@ -13,7 +13,7 @@ use crate::a11y::{FocusList, SliderStop};
 use crate::elevated_dialog::{DEFAULT_WIDTH, ROW_HORIZONTAL, button_bar, chrome, press, text_button, title_bar};
 
 pub const ACCENT_KEY: &str = "theme.accent";
-const DEFAULT_ACCENT: Rgb = Rgb::hex(0xE8732A);
+const DEFAULT_ACCENT: Rgb = Rgb::hex(0x8261DD);
 /// The lightest an accent may be, so white text on it stays readable. The default sits right at it.
 const MAX_ACCENT_LUMINANCE: f32 = 0.3;
 const PRESETS: [Rgb; 8] = [

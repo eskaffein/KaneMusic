@@ -53,8 +53,25 @@ internal sealed interface LinkResolution {
     data class Failed(val code: String) : LinkResolution
 }
 
+internal fun normalizeIncomingShareUrl(url: String): String {
+    val trimmed = url.trim()
+    val lower = trimmed.lowercase()
+    val prefix = when {
+        lower.startsWith("https://kanemusic.web.app/") -> "https://kanemusic.web.app/"
+        lower.startsWith("http://kanemusic.web.app/") -> "http://kanemusic.web.app/"
+        lower == "https://kanemusic.web.app" || lower == "http://kanemusic.web.app" -> return "https://www.youtube.com"
+        else -> return trimmed
+    }
+    val rest = trimmed.substring(prefix.length)
+    return if (rest.startsWith("browse/")) {
+        "https://music.youtube.com/$rest"
+    } else {
+        "https://www.youtube.com/$rest"
+    }
+}
+
 internal suspend fun resolveIncomingLink(graph: AppGraph, url: String, log: Logger?): LinkResolution = try {
-    LinkResolution.Resolved(graph.engines.resolveLink(url, log))
+    LinkResolution.Resolved(graph.engines.resolveLink(normalizeIncomingShareUrl(url), log))
 } catch (c: CancellationException) {
     throw c
 } catch (e: Exception) {

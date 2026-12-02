@@ -24,7 +24,7 @@ const PKEY_TITLE: PROPERTYKEY = PROPERTYKEY { fmtid: GUID::from_u128(0xf29f85e0_
 /// Windows menu icon slots across 100–200% DPI.
 const ICON_SIZES: [u32; 6] = [16, 20, 24, 32, 40, 48];
 /// The JVM app's `DefaultAccent`.
-const ICON_TINT: &str = "#E8732A";
+const ICON_TINT: &str = "#8261DD";
 /// Material Pause, PlayArrow, Stop and ExitToApp, as the JVM app draws them; file stems are its own.
 const GLYPHS: [(&str, &str); 4] = [
     ("toggle-true", "M6 19h4V5H6v14zm8-14v14h4V5h-4z"),

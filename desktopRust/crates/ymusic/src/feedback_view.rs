@@ -20,8 +20,8 @@ use crate::settings_view::HOVER_ALPHA;
 use crate::telemetry::{AppLogs, CRASH_REPORTS_KEY, crash_reports_allowed, feedback_available};
 
 const FEEDBACK_EMAIL: &str = "feedback@ymusic.io";
-const FEEDBACK_ISSUE_URL: &str = "https://github.com/ymusic-io/YMusicV4/issues/new";
-pub const TELEGRAM_URL: &str = "https://t.me/ymusic_io";
+const FEEDBACK_ISSUE_URL: &str = "https://github.com/eskaffein/KaneMusic/issues/new";
+pub const TELEGRAM_URL: &str = "https://t.me/kane_musicplayer";
 const DEVICE_ID_KEY: &str = "telemetry.deviceId";
 
 /// A config-service link override, else the built-in one.
@@ -372,11 +372,11 @@ impl Render for FeedbackView {
                 github_url,
             ))
             .child(contact(
-                "email",
-                MaterialIcon::EmailOutlined,
-                tf(Str::FeedbackEmailTitle, &[&email]),
-                t(Str::FeedbackEmailHint),
-                mailto,
+                "telegram",
+                MaterialIcon::SendOutlined,
+                t(Str::FeedbackTelegramTitle).to_owned(),
+                t(Str::FeedbackTelegramHint),
+                TELEGRAM_URL.to_owned(),
             ))
             .when(feedback_available(), |column| {
                 column.child(h_flex().justify_center().child(if self.sent {

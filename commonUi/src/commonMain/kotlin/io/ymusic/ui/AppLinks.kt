@@ -1,4 +1,4 @@
-﻿package io.ymusic.ui
+package io.ymusic.ui
 
 import io.ymusic.remoteconfig.RemoteConfigData
 
@@ -7,8 +7,8 @@ internal class AppLinks(config: RemoteConfigData?) {
     val website: String = "https://kanemusic.web.app"
     val telegram: String = "https://t.me/kane_musicplayer"
     val feedbackEmail: String = config?.features?.feedbackEmail ?: "feedback@ymusic.io"
-    val feedbackIssue: String = config?.features?.feedbackIssueUrl ?: "https://github.com/ymusic-io/YMusicV4/issues/new"
+    val feedbackIssue: String = "https://github.com/eskaffein/KaneMusic/issues/new"
     val sourceCode: String = "https://github.com/eskaffein/KaneMusic"
-    val terms: String = config?.features?.termsUrl ?: "https://github.com/ymusic-io/YMusicV4/blob/master/TERMS.md"
-    val changelog: String = config?.features?.changelogUrl ?: "https://github.com/ymusic-io/YMusicV4/blob/master/CHANGELOG.md"
+    val terms: String = "https://github.com/eskaffein/KaneMusic/blob/main/TERMS.md"
+    val changelog: String = "https://github.com/eskaffein/KaneMusic/blob/main/CHANGELOG.md"
 }

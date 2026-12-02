@@ -42,15 +42,14 @@ internal val LocalSongActions = compositionLocalOf<SongActions?> { null }
 /** The YouTube web link of a video / playlist / channel with youtube.com swapped for the app's own domain. A
  *  YouTube Music browse id (an album's MPREb…) has no www page and keeps its music.youtube.com url as is. */
 internal fun youtubeShareLink(kind: String, id: String): String? {
-    if (kind == YtFeedItem.KIND_PLAYLIST && (id.startsWith("MPRE") || id.startsWith("FE"))) {
-        return "https://music.youtube.com/browse/$id"
-    }
-    return when (kind) {
-        YtFeedItem.KIND_VIDEO -> "watch?v=$id"
-        YtFeedItem.KIND_PLAYLIST -> "playlist?list=${id.removePrefix("VL")}"
-        YtFeedItem.KIND_CHANNEL -> id.takeIf { it.startsWith("UC") }?.let { "channel/$it" }
+    val path = when {
+        kind == YtFeedItem.KIND_PLAYLIST && (id.startsWith("MPRE") || id.startsWith("FE")) -> "browse/$id"
+        kind == YtFeedItem.KIND_VIDEO -> "watch?v=$id"
+        kind == YtFeedItem.KIND_PLAYLIST -> "playlist?list=${id.removePrefix("VL")}"
+        kind == YtFeedItem.KIND_CHANNEL && id.startsWith("UC") -> "channel/$id"
         else -> null
-    }?.let { "https://www.ymusicapp.com/$it" }
+    } ?: return null
+    return "https://kanemusic.web.app/$path"
 }
 
 /**

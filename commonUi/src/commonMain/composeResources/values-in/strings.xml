@@ -260,7 +260,7 @@
     <string name="settings_licenses_intro">Kane Music adalah open source di bawah GNU GPL v3.0. Aplikasi ini menyertakan komponen berikut:</string>
 
     <!-- Feedback -->
-    <string name="feedback_intro">Beri tahu kami apa yang bermasalah atau apa yang ingin kamu lihat, di GitHub atau lewat email. Sertakan info anonim di bawah agar kami bisa menemukan log-mu dan membalas.</string>
+    <string name="feedback_intro">Beri tahu kami apa yang bermasalah atau apa yang ingin kamu lihat, di GitHub atau lewat Telegram. Sertakan info anonim di bawah agar kami bisa menemukan log-mu dan membalas.</string>
     <string name="feedback_info_title">Info anonim</string>
     <string name="feedback_copy">Salin</string>
     <string name="feedback_copied">Disalin</string>
@@ -274,7 +274,7 @@
     <string name="feedback_email_title">Email ke %1$s</string>
     <string name="feedback_email_hint">Pribadi. Paling cocok untuk pertanyaan akun atau pribadi.</string>
     <string name="feedback_email_subject">Masukan Kane Music</string>
-    <string name="feedback_prefilled_note">Keduanya terbuka dengan info yang sudah terisi. Jika tidak ada, tempelkan — tanpanya kami tidak bisa membantu.</string>
+    <string name="feedback_prefilled_note">GitHub terbuka dengan info yang sudah terisi; mengetuk Telegram otomatis menyalinnya - tempelkan agar kami bisa membantu.</string>
     <string name="feedback_reports_off_title">Laporan anonim nonaktif</string>
     <string name="feedback_reports_off_message">Untuk memeriksa masalah Anda, kami membutuhkan log aplikasi ini. Ketuk Lanjutkan dan Kane Music akan mengaktifkan kembali laporan anonim dan mengirim log.</string>
     <string name="feedback_reports_off_note">Tidak ada nama, email, atau akun yang dikirim. Anda bisa menonaktifkan laporan lagi di Setelan.</string>
@@ -685,4 +685,26 @@
     <string name="downloads_cancel_selected_message">Bagian yang sudah diunduh akan dihapus.</string>
     <string name="downloads_cancel_selected_keep">Pertahankan</string>
     <string name="data_dir_unusable">Kane Music tidak dapat membuka folder datanya, %1$s. Pastikan itu folder yang dapat Anda tulisi, lalu buka Kane Music lagi. (%2$s)</string>
+    <string name="feedback_telegram_title">Hubungi lewat Telegram</string>
+    <string name="feedback_telegram_hint">Chat langsung di t.me/kane_musicplayer untuk pertanyaan atau masukan cepat.</string>
+    <string name="donation_popup_title">Bantu Biaya Berobat</string>
+    <string name="donation_popup_subtext">Dukungan seikhlasnya darimu sangat berarti untuk membantu biaya pengobatan saya.</string>
+    <string name="donation_action_donate">Donasi</string>
+    <string name="donation_methods_title">Metode Donasi</string>
+    <string name="donation_thanks_title">Terima Kasih</string>
+    <string name="donation_default_donor">Orang Baik</string>
+    <string name="donation_thanks_heading">Terima kasih banyak, %1$s!</string>
+    <string name="donation_thanks_body_amount">Kebaikanmu sebesar Rp %1$s sangat membantu biaya pengobatan saya. Semoga kesehatan dan rezekimu selalu dilancarkan.</string>
+    <string name="donation_thanks_body_plain">Kebaikanmu sangat membantu biaya pengobatan saya. Semoga kesehatan dan rezekimu selalu dilancarkan.</string>
+    <string name="donation_name_label">Nama Kamu (Opsional)</string>
+    <string name="donation_name_placeholder">Hamba Allah</string>
+    <string name="donation_amount_label">Jumlah Donasi (Rp)</string>
+    <string name="donation_qris_title">QRIS Merchant ShopeePay</string>
+    <string name="donation_qris_download">Download QRIS</string>
+    <string name="donation_qris_saved">QRIS Tersimpan</string>
+    <string name="donation_qris_hint">Scan dari DANA, ShopeePay, GoPay, OVO, atau semua m-Banking</string>
+    <string name="donation_copy">Salin</string>
+    <string name="donation_copied">Tersalin</string>
+    <string name="donation_already_donated">Sudah Donasi</string>
+    <string name="donation_close">Tutup</string>
 </resources>
