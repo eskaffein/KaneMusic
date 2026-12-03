@@ -408,7 +408,9 @@ impl Render for AudioOnlyArt {
                 let count = levels.len().max(1) as f32;
                 let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
                 let gap = width * 0.014;
-                let bar = ((width - gap * (count - 1.)) / count).max(1.5);
+                let slot_w = (width - gap * (count - 1.)) / count;
+                let bar = slot_w.clamp(1.5, 5.2);
+                let bar_offset = (slot_w - bar) * 0.5;
                 let max_height = (height * 0.92).min(side * 2.);
                 let mid_y = height * 0.5;
                 let half_max = (max_height * 0.5).max(1.);
@@ -438,7 +440,7 @@ impl Render for AudioOnlyArt {
                     let boosted = (level.max(0.) * 2.35).powf(0.82).clamp(0., 1.);
                     let bar_height = (boosted * max_height).max(2.5);
                     let half_h = bar_height * 0.5;
-                    let x = bounds.origin.x + px(index as f32 * (bar + gap));
+                    let x = bounds.origin.x + px(index as f32 * (slot_w + gap) + bar_offset);
                     let top_y = bounds.origin.y + px(mid_y - half_h);
 
                     // 1. Batang dasar penuh dengan ujung membulat berwarna sesuai puncak tertingginya
@@ -475,7 +477,7 @@ impl Render for AudioOnlyArt {
             move |bounds, _, window, _| {
                 let cx_pt = bounds.origin.x + bounds.size.width * 0.5;
                 let cy_pt = bounds.origin.y + bounds.size.height * 0.5;
-                let stroke_w = 6.;
+                let stroke_w = (side * 0.062).clamp(9.5, 15.);
                 let base_r = (f32::from(bounds.size.width).min(f32::from(bounds.size.height)) - stroke_w) * 0.5;
                 let radius = (base_r * disc_pulse).max(4.);
                 let rot_rad = disc_rotation.to_radians();
@@ -552,7 +554,8 @@ impl Render for AudioOnlyArt {
         .absolute()
         .inset_0();
 
-        let inner_disc = (side - 15.).max(0.);
+        let ring_stroke = (side * 0.062).clamp(9.5, 15.);
+        let inner_disc = (side - ring_stroke * 2.5).max(0.);
         let art = div()
             .size(px(side))
             .flex_shrink_0()
