@@ -34,7 +34,6 @@ const BACKDROP_DIM: f32 = 0.36;
 /// The backdrop darkens by this much more while the next song's art is on its way.
 const BACKDROP_WAIT_DIM: f32 = 0.3;
 const SQUARE_MAX_PX: u32 = 1024;
-const ART_RADIUS: f32 = 8.;
 /// A box this much wider or taller than the one the backdrop was blurred for blurs it again.
 const REBLUR_RATIO: f32 = 1.25;
 
@@ -412,56 +411,58 @@ impl Render for AudioOnlyArt {
                 let bar = ((width - gap * (count - 1.)) / count).max(1.5);
                 let max_height = (height * 0.92).min(side * 2.);
                 let mid_y = height * 0.5;
+                let half_max = (max_height * 0.5).max(1.);
                 let corner = px(bar * 0.45);
 
-                let cyan = Hsla::from(rgb(0x00E5FF)).opacity(0.95);
-                let orange = Hsla::from(rgb(0xFF9100)).opacity(0.95);
-                let red = Hsla::from(rgb(0xFF1744)).opacity(0.95);
+                let lerp_u8 = |a: u8, b: u8, t: f32| -> u32 {
+                    ((a as f32) + ((b as f32) - (a as f32)) * t).round().clamp(0., 255.) as u32
+                };
+                // Gradien vertikal identik dengan AudioOnlyHole.kt:
+                // 0.00..0.16 Cyan (#00E5FF) -> 0.56 Oranye (#FF9100) -> 1.00 Merah (#FF1744)
+                let color_at_ratio = |r: f32| -> Hsla {
+                    let t = r.clamp(0., 1.);
+                    let (cr, cg, cb) = if t <= 0.16 {
+                        (0x00, 0xE5, 0xFF)
+                    } else if t <= 0.56 {
+                        let u = (t - 0.16) / 0.40;
+                        (lerp_u8(0x00, 0xFF, u), lerp_u8(0xE5, 0x91, u), lerp_u8(0xFF, 0x00, u))
+                    } else {
+                        let u = (t - 0.56) / 0.44;
+                        (lerp_u8(0xFF, 0xFF, u), lerp_u8(0x91, 0x17, u), lerp_u8(0x00, 0x44, u))
+                    };
+                    Hsla::from(rgb((cr << 16) | (cg << 8) | cb)).opacity(0.95)
+                };
 
                 for (index, level) in levels.iter().enumerate() {
-                    let norm = level.clamp(0., 1.);
-                    let bar_height = (norm * max_height).max(2.);
+                    // Angkat sensitivitas level desktop agar lonjakan bas & vokal proporsional seperti Android
+                    let boosted = (level.max(0.) * 2.35).powf(0.82).clamp(0., 1.);
+                    let bar_height = (boosted * max_height).max(2.5);
+                    let half_h = bar_height * 0.5;
                     let x = bounds.origin.x + px(index as f32 * (bar + gap));
-                    let top_y = bounds.origin.y + px(mid_y - bar_height * 0.5);
+                    let top_y = bounds.origin.y + px(mid_y - half_h);
 
-                    // Lapisan dasar penuh dengan sudut membulat (puncak merah bila tinggi)
-                    let base_color = if norm > 0.72 {
-                        red
-                    } else if norm > 0.42 {
-                        orange
-                    } else {
-                        cyan
-                    };
+                    // 1. Batang dasar penuh dengan ujung membulat berwarna sesuai puncak tertingginya
+                    let tip_ratio = (half_h / half_max).clamp(0., 1.);
                     window.paint_quad(
-                        fill(Bounds::new(point(x, top_y), size(px(bar), px(bar_height))), base_color)
+                        fill(Bounds::new(point(x, top_y), size(px(bar), px(bar_height))), color_at_ratio(tip_ratio))
                             .corner_radii(corner),
                     );
 
-                    // Gradien vertikal tengah: Oranye di zona menengah, Cyan di inti tengah
-                    if norm > 0.42 {
-                        let mid_band_h = (0.72_f32.min(norm) * max_height).max(2.);
+                    // 2. Irisan gradasi halus dari luar ke tengah sehingga pusat selalu Cyan dan memudar ke Oranye/Merah
+                    let steps = ((half_h / 2.5).ceil() as usize).clamp(1, 24);
+                    for s in (0..steps).rev() {
+                        let frac = (s as f32 + 1.) / steps as f32;
+                        let seg_half = half_h * frac;
+                        if seg_half <= corner.0 * 0.5 && steps > 1 {
+                            continue;
+                        }
+                        let ratio = (seg_half / half_max).clamp(0., 1.);
+                        let seg_top = bounds.origin.y + px(mid_y - seg_half);
+                        let seg_h = (seg_half * 2.).max(1.);
+                        let rad = if s + 1 == steps { corner } else { px((bar * 0.25).min(seg_half)) };
                         window.paint_quad(
-                            fill(
-                                Bounds::new(
-                                    point(x, bounds.origin.y + px(mid_y - mid_band_h * 0.5)),
-                                    size(px(bar), px(mid_band_h)),
-                                ),
-                                orange,
-                            )
-                            .corner_radii(px(bar * 0.3)),
-                        );
-                    }
-                    if norm > 0.28 {
-                        let core_h = (0.42_f32.min(norm) * max_height).max(2.);
-                        window.paint_quad(
-                            fill(
-                                Bounds::new(
-                                    point(x, bounds.origin.y + px(mid_y - core_h * 0.5)),
-                                    size(px(bar), px(core_h)),
-                                ),
-                                cyan,
-                            )
-                            .corner_radii(px(bar * 0.25)),
+                            fill(Bounds::new(point(x, seg_top), size(px(bar), px(seg_h))), color_at_ratio(ratio))
+                                .corner_radii(rad),
                         );
                     }
                 }
@@ -474,7 +475,7 @@ impl Render for AudioOnlyArt {
             move |bounds, _, window, _| {
                 let cx_pt = bounds.origin.x + bounds.size.width * 0.5;
                 let cy_pt = bounds.origin.y + bounds.size.height * 0.5;
-                let stroke_w = 5.5;
+                let stroke_w = 6.;
                 let base_r = (f32::from(bounds.size.width).min(f32::from(bounds.size.height)) - stroke_w) * 0.5;
                 let radius = (base_r * disc_pulse).max(4.);
                 let rot_rad = disc_rotation.to_radians();
@@ -496,7 +497,7 @@ impl Render for AudioOnlyArt {
                     Hsla::from(rgb((r << 16) | (g << 8) | b)).opacity(0.95)
                 };
 
-                let segments = 96usize;
+                let segments = 120usize;
                 let dot_r = stroke_w * 0.5;
                 for i in 0..segments {
                     let frac = i as f32 / segments as f32;
@@ -510,10 +511,10 @@ impl Render for AudioOnlyArt {
                 }
 
                 // Kilau putih berputar mengikuti piringan
-                let hl_dot = stroke_w * 0.65;
+                let hl_dot = stroke_w * 0.7;
                 let hl_r = hl_dot * 0.5;
-                for i in 0..16usize {
-                    let deg = -35. + (i as f32 / 15.) * 55.;
+                for i in 0..18usize {
+                    let deg = -35. + (i as f32 / 17.) * 55.;
                     let theta = rot_rad + deg.to_radians();
                     let px_x = cx_pt + px(theta.cos() * radius - hl_r);
                     let px_y = cy_pt + px(theta.sin() * radius - hl_r);
@@ -527,7 +528,8 @@ impl Render for AudioOnlyArt {
                 }
             },
         )
-        .size_full();
+        .absolute()
+        .inset_0();
 
         let inner_disc = (side - 15.).max(0.);
         let art = div()
