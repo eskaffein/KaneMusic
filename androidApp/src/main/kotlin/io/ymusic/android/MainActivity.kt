@@ -590,7 +590,9 @@ class MainActivity : FragmentActivity() {
             var error by remember { mutableStateOf<String?>(null) }
             LaunchedEffect(Unit) {
                 try {
-                    graph = (application as YMusicApplication).graphAsync().await()
+                    val loaded = (application as YMusicApplication).graphAsync().await()
+                    loaded.reapplyUiLanguage()
+                    graph = loaded
                 } catch (c: kotlinx.coroutines.CancellationException) {
                     throw c // the effect was disposed — not a boot failure
                 } catch (t: Throwable) {
@@ -679,8 +681,25 @@ class MainActivity : FragmentActivity() {
         if (app.resumedActivity?.get() === this) app.resumedActivity = null
     }
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        val savedTag = runCatching {
+            PrefsSettingsStore.open(newBase).string(AppSettings.uiLanguage.key, "").value
+        }.getOrDefault("")
+        if (savedTag.isNotBlank()) {
+            val locale = java.util.Locale.forLanguageTag(savedTag)
+            java.util.Locale.setDefault(locale)
+            val config = android.content.res.Configuration(newBase.resources.configuration).apply {
+                setLocale(locale)
+            }
+            super.attachBaseContext(newBase.createConfigurationContext(config))
+        } else {
+            super.attachBaseContext(newBase)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        appGraph?.reapplyUiLanguage()
         // Covers 13+ permission AND the pre-13 app-level notification toggle.
         notificationsEnabled.value = NotificationManagerCompat.from(this).areNotificationsEnabled()
         // The Support Development app may have been installed or removed while we were away.

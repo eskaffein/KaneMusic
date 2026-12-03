@@ -244,6 +244,7 @@ fun App(
             .collect { graph.settings.put(AppSettings.lastSection, it.key) }
     }
     key(tag) {
+        applyUiLocale(tag)
         val direction = if (isRtlLanguage(Locale.current.language)) LayoutDirection.Rtl else LayoutDirection.Ltr
         CompositionLocalProvider(LocalLayoutDirection provides direction) {
             YMusicTheme(palette) {
