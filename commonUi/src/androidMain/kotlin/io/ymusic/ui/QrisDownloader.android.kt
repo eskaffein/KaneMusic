@@ -19,11 +19,9 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
-import io.ymusic.ui.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -32,11 +30,12 @@ import java.io.FileOutputStream
 internal actual fun rememberDownloadQrisAction(dynamicQrString: String?): (() -> Unit)? {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    return remember(context, dynamicQrString) {
+    val payload = dynamicQrString?.takeIf { it.isNotBlank() } ?: return null
+    return remember(context, payload) {
         {
             scope.launch {
                 val savedLocation = withContext(Dispatchers.IO) {
-                    saveQrisImageToGallery(context, dynamicQrString)
+                    saveDynamicQrisToGallery(context, payload)
                 }
                 val msg = if (savedLocation != null) {
                     "QRIS tersimpan di $savedLocation"
@@ -82,22 +81,9 @@ private fun renderDynamicQrPngBytes(qrString: String): ByteArray {
     }
 }
 
-@OptIn(ExperimentalResourceApi::class)
-private suspend fun loadQrisBytes(context: Context, dynamicQrString: String?): ByteArray {
-    if (!dynamicQrString.isNullOrBlank()) {
-        return renderDynamicQrPngBytes(dynamicQrString)
-    }
-    return runCatching {
-        context.assets.open("composeResources/io.ymusic.ui.resources/drawable/qris_donasi.png").use { it.readBytes() }
-    }.getOrElse {
-        Res.readBytes("drawable/qris_donasi.png")
-    }
-}
-
-private suspend fun saveQrisImageToGallery(context: Context, dynamicQrString: String?): String? = runCatching {
-    val bytes = loadQrisBytes(context, dynamicQrString)
-    val prefix = if (!dynamicQrString.isNullOrBlank()) "QRIS_Dinamis_KaneMusic" else "QRIS_KaneMusic"
-    val fileName = "${prefix}_${System.currentTimeMillis()}.png"
+private fun saveDynamicQrisToGallery(context: Context, qrString: String): String? = runCatching {
+    val bytes = renderDynamicQrPngBytes(qrString)
+    val fileName = "QRIS_KaneMusic_${System.currentTimeMillis()}.png"
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         val values = ContentValues().apply {

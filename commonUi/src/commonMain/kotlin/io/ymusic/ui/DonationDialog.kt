@@ -1,7 +1,6 @@
 package io.ymusic.ui
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -53,7 +51,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -67,7 +64,6 @@ import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.donation_action_donate
-import io.ymusic.ui.resources.donation_already_donated
 import io.ymusic.ui.resources.donation_amount_label
 import io.ymusic.ui.resources.donation_close
 import io.ymusic.ui.resources.donation_default_donor
@@ -77,19 +73,16 @@ import io.ymusic.ui.resources.donation_name_placeholder
 import io.ymusic.ui.resources.donation_popup_subtext
 import io.ymusic.ui.resources.donation_popup_title
 import io.ymusic.ui.resources.donation_qris_download
-import io.ymusic.ui.resources.donation_qris_hint
 import io.ymusic.ui.resources.donation_qris_saved
-import io.ymusic.ui.resources.donation_qris_title
 import io.ymusic.ui.resources.donation_thanks_body_amount
 import io.ymusic.ui.resources.donation_thanks_body_plain
 import io.ymusic.ui.resources.donation_thanks_heading
 import io.ymusic.ui.resources.donation_thanks_title
-import io.ymusic.ui.resources.qris_donasi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 private val SquareCorner = RoundedCornerShape(4.dp)
@@ -203,7 +196,7 @@ internal fun DonationPromptPopup(
     }
 }
 
-/** Tahap 2: Halaman Metode Donasi lengkap (QRIS Dinamis AutoGoPay + Polling + Fallback QRIS Statis & E-Wallet). */
+/** Tahap 2: Dialog Donasi QRIS Dinamis Otomatis (pg.autogopay.site) + Ucapan Terima Kasih Otomatis. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DonationMethodsDialog(
@@ -222,13 +215,15 @@ internal fun DonationMethodsDialog(
     var amountText by remember { mutableStateOf("25000") }
     var qrisDownloaded by remember { mutableStateOf(false) }
     var thanked by remember { mutableStateOf(false) }
+    var autoTriggered by remember { mutableStateOf(false) }
 
     var isGeneratingQris by remember { mutableStateOf(false) }
     var activeQris by remember { mutableStateOf<DynamicQrisTransaction?>(null) }
     var qrisError by remember { mutableStateOf<String?>(null) }
+    var generateJob by remember { mutableStateOf<Job?>(null) }
 
     val downloadQrisAction = rememberDownloadQrisAction(
-        dynamicQrString = activeQris?.takeIf { it.status == "pending" }?.qrString
+        dynamicQrString = activeQris?.takeIf { it.status.equals("pending", ignoreCase = true) }?.qrString
     )
 
     fun markDonationComplete() {
@@ -240,19 +235,19 @@ internal fun DonationMethodsDialog(
         thanked = true
     }
 
-    fun requestDynamicQris() {
-        val parsedAmount = amountText.filter { it.isDigit() }.toIntOrNull()
+    fun requestDynamicQris(targetAmountRaw: String = amountText) {
+        val parsedAmount = targetAmountRaw.filter { it.isDigit() }.toIntOrNull()
         if (parsedAmount == null || parsedAmount !in 1_000..1_000_000) {
             qrisError = "Masukkan nominal antara Rp 1.000 – Rp 1.000.000."
             return
         }
         val resolvedDeviceId = deviceId.trim()
         if (resolvedDeviceId.isEmpty()) {
-            qrisError = "ID perangkat belum siap. Coba lagi atau gunakan QRIS di bawah."
             return
         }
 
-        scope.launch {
+        generateJob?.cancel()
+        generateJob = scope.launch {
             isGeneratingQris = true
             qrisError = null
             try {
@@ -271,17 +266,25 @@ internal fun DonationMethodsDialog(
                 qrisError = if (e.statusCode == 429 && e.retryAfterSeconds != null) {
                     "${e.message} (Tunggu ${e.retryAfterSeconds} detik)"
                 } else {
-                    "${e.message} — QRIS statis di bawah tetap dapat digunakan."
+                    e.message
                 }
             } catch (_: Throwable) {
-                qrisError = "Tidak dapat terhubung ke server QRIS dinamis. QRIS statis di bawah tetap dapat digunakan."
+                qrisError = "Gagal terhubung ke server QRIS. Periksa koneksi internet lalu coba lagi."
             } finally {
                 isGeneratingQris = false
             }
         }
     }
 
-    // Polling setiap 4 detik selama QRIS dinamis berstatus "pending"
+    // Otomatis buat QRIS dinamis begitu dialog dibuka & deviceId siap
+    LaunchedEffect(deviceId) {
+        if (deviceId.isNotBlank() && !autoTriggered && activeQris == null && !thanked) {
+            autoTriggered = true
+            requestDynamicQris(amountText)
+        }
+    }
+
+    // Polling setiap 4 detik selama QRIS dinamis berstatus "pending" -> otomatis buka ucapan terima kasih saat paid
     val pollingTxId = activeQris?.takeIf { it.status.equals("pending", ignoreCase = true) && !thanked }?.id
     LaunchedEffect(pollingTxId) {
         val txId = pollingTxId ?: return@LaunchedEffect
@@ -383,13 +386,13 @@ internal fun DonationMethodsDialog(
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 10.dp),
+                                    .padding(vertical = 12.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(48.dp)
+                                        .size(54.dp)
                                         .clip(SquareCorner)
                                         .background(DesignColors.Accent.copy(alpha = 0.16f)),
                                     contentAlignment = Alignment.Center,
@@ -398,12 +401,12 @@ internal fun DonationMethodsDialog(
                                         imageVector = Icons.Default.Favorite,
                                         contentDescription = null,
                                         tint = DesignColors.Accent,
-                                        modifier = Modifier.size(24.dp),
+                                        modifier = Modifier.size(28.dp),
                                     )
                                 }
                                 Text(
                                     text = stringResource(Res.string.donation_thanks_heading, displayName),
-                                    fontSize = 16.sp,
+                                    fontSize = 17.sp,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
                                     color = DesignColors.InkStrong,
@@ -414,8 +417,8 @@ internal fun DonationMethodsDialog(
                                     } else {
                                         stringResource(Res.string.donation_thanks_body_plain)
                                     },
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp,
+                                    fontSize = 13.5.sp,
+                                    lineHeight = 20.sp,
                                     textAlign = TextAlign.Center,
                                     color = DesignColors.InkSecondary,
                                 )
@@ -424,7 +427,7 @@ internal fun DonationMethodsDialog(
                                     onClick = onDismiss,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .height(42.dp),
+                                        .height(44.dp),
                                     shape = SquareCorner,
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = DesignColors.Accent,
@@ -433,6 +436,7 @@ internal fun DonationMethodsDialog(
                                 ) {
                                     Text(
                                         text = stringResource(Res.string.donation_close),
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                     )
                                 }
@@ -511,6 +515,9 @@ internal fun DonationMethodsDialog(
                                             .clickable {
                                                 amountText = raw
                                                 qrisError = null
+                                                if (activeQris?.amount?.toString() != raw) {
+                                                    requestDynamicQris(raw)
+                                                }
                                             }
                                             .padding(horizontal = 12.dp, vertical = 6.dp),
                                     ) {
@@ -524,9 +531,8 @@ internal fun DonationMethodsDialog(
                                 }
                             }
 
-                            // Tombol Buat QRIS Dinamis (tidak dipanggil otomatis saat mengetik agar aman dari rate limit)
                             Button(
-                                onClick = { requestDynamicQris() },
+                                onClick = { requestDynamicQris(amountText) },
                                 enabled = !isGeneratingQris,
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -557,7 +563,7 @@ internal fun DonationMethodsDialog(
                                     )
                                     Spacer(Modifier.width(8.dp))
                                     Text(
-                                        text = if (activeQris != null) "Buat Ulang QRIS" else "Buat QRIS",
+                                        text = if (activeQris != null) "Perbarui QRIS" else "Buat QRIS",
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Bold,
                                     )
@@ -579,9 +585,7 @@ internal fun DonationMethodsDialog(
                                 )
                             }
 
-                            HorizontalDivider(color = DesignColors.Divider)
-
-                            // Tampilan QRIS (Dinamis jika berhasil dibuat, atau fallback ke QRIS statis)
+                            // Kartu QRIS Dinamis AutoGoPay (tanpa fallback QRIS statis ShopeePay)
                             val dynamicTx = activeQris
                             Column(
                                 modifier = Modifier
@@ -596,8 +600,8 @@ internal fun DonationMethodsDialog(
                                 if (dynamicTx != null) {
                                     val formattedNominal = formatRupiahDigits(dynamicTx.amount.toString())
                                     Text(
-                                        text = "QRIS Dinamis · Rp $formattedNominal",
-                                        fontSize = 13.5.sp,
+                                        text = "QRIS · Rp $formattedNominal",
+                                        fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFF1A1A1A),
                                     )
@@ -624,7 +628,7 @@ internal fun DonationMethodsDialog(
                                                     textAlign = TextAlign.Center,
                                                 )
                                                 OutlinedButton(
-                                                    onClick = { requestDynamicQris() },
+                                                    onClick = { requestDynamicQris(amountText) },
                                                     shape = SquareCorner,
                                                     border = BorderStroke(1.dp, Color(0xFFC62828)),
                                                     colors = ButtonDefaults.outlinedButtonColors(
@@ -645,7 +649,7 @@ internal fun DonationMethodsDialog(
                                         DynamicQrisCode(
                                             qrString = dynamicTx.qrString,
                                             modifier = Modifier
-                                                .size(210.dp)
+                                                .size(220.dp)
                                                 .padding(4.dp),
                                         )
                                         Row(
@@ -705,85 +709,38 @@ internal fun DonationMethodsDialog(
                                         }
                                     }
                                 } else {
-                                    // Fallback QRIS Statis
-                                    Text(
-                                        text = stringResource(Res.string.donation_qris_title),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1A1A1A),
-                                    )
-                                    Image(
-                                        painter = painterResource(Res.drawable.qris_donasi),
-                                        contentDescription = stringResource(Res.string.donation_qris_title),
-                                        contentScale = ContentScale.Fit,
+                                    Box(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .heightIn(max = 200.dp),
-                                    )
-                                    if (downloadQrisAction != null) {
-                                        OutlinedButton(
-                                            onClick = {
-                                                downloadQrisAction()
-                                                qrisDownloaded = true
-                                            },
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(38.dp),
-                                            shape = SquareCorner,
-                                            border = BorderStroke(1.dp, DesignColors.Accent),
-                                            colors = ButtonDefaults.outlinedButtonColors(
-                                                contentColor = DesignColors.Accent,
-                                            ),
-                                        ) {
-                                            Icon(
-                                                imageVector = if (qrisDownloaded) Icons.Outlined.Check else Icons.Outlined.Download,
-                                                contentDescription = stringResource(Res.string.donation_qris_download),
-                                                modifier = Modifier.size(16.dp),
-                                            )
-                                            Spacer(Modifier.width(6.dp))
+                                            .height(180.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        if (isGeneratingQris) {
+                                            Column(
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                            ) {
+                                                CircularProgressIndicator(
+                                                    modifier = Modifier.size(28.dp),
+                                                    strokeWidth = 2.5.dp,
+                                                    color = DesignColors.Accent,
+                                                )
+                                                Text(
+                                                    text = "Menyiapkan kode QRIS...",
+                                                    fontSize = 12.5.sp,
+                                                    color = Color(0xFF444444),
+                                                )
+                                            }
+                                        } else {
                                             Text(
-                                                text = stringResource(
-                                                    if (qrisDownloaded) Res.string.donation_qris_saved
-                                                    else Res.string.donation_qris_download
-                                                ),
-                                                fontSize = 12.5.sp,
-                                                fontWeight = FontWeight.SemiBold,
+                                                text = "Tekan \"Buat QRIS\" untuk menampilkan kode pembayaran.",
+                                                fontSize = 12.sp,
+                                                textAlign = TextAlign.Center,
+                                                color = Color(0xFF666666),
                                             )
                                         }
                                     }
-                                    Text(
-                                        text = stringResource(Res.string.donation_qris_hint),
-                                        fontSize = 11.sp,
-                                        textAlign = TextAlign.Center,
-                                        color = Color(0xFF555555),
-                                    )
                                 }
-                            }
-
-                            Spacer(Modifier.height(2.dp))
-
-                            Button(
-                                onClick = { markDonationComplete() },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(44.dp),
-                                shape = SquareCorner,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = DesignColors.Accent,
-                                    contentColor = DesignColors.OnAccent,
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.Check,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(
-                                    text = stringResource(Res.string.donation_already_donated),
-                                    fontSize = 14.sp,
-                                    fontWeight = FontWeight.Bold,
-                                )
                             }
                         }
                     }
