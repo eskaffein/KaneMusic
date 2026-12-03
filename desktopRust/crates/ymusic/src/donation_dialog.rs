@@ -338,6 +338,7 @@ impl DonationMethodsDialog {
         self.qris_error = None;
         cx.notify();
 
+        let tokio_handle = cx.global::<AppGraph>().tokio.clone();
         let create_fut = on_core(cx, async move { api_create_qris(device_id, amount, donor_name).await });
         self._task = Some(cx.spawn(async move |this, cx| {
             let result = create_fut.await;
@@ -375,14 +376,14 @@ impl DonationMethodsDialog {
             // Polling otomatis setiap 4 detik selama status transaksi masih "pending"
             if let Some(tx_id) = tx_to_poll {
                 loop {
-                    let poll_fut = on_core(cx, {
+                    let poll_fut = tokio_handle.spawn({
                         let tx_id = tx_id.clone();
                         async move {
                             tokio::time::sleep(Duration::from_secs(4)).await;
                             api_check_qris_status(tx_id).await
                         }
                     });
-                    let Some(status_opt) = poll_fut.await else {
+                    let Ok(status_opt) = poll_fut.await else {
                         break;
                     };
                     let mut should_stop = false;

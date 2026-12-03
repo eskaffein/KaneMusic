@@ -8,7 +8,7 @@ use gpui_kit::component::input::{InputEvent, Textarea, TextareaState};
 use gpui_kit::component::{ActiveTheme, Icon, Sizable, StyledExt, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use ym_i18n::{Str, t, tf};
+use ym_i18n::{Str, t};
 
 use crate::a11y::{FocusList, KeyboardFocusable};
 use crate::assets::MaterialIcon;
@@ -373,7 +373,7 @@ impl Render for FeedbackView {
             ))
             .child(contact(
                 "telegram",
-                MaterialIcon::SendOutlined,
+                MaterialIcon::ShareOutlined,
                 t(Str::FeedbackTelegramTitle).to_owned(),
                 t(Str::FeedbackTelegramHint),
                 TELEGRAM_URL.to_owned(),
