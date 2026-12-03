@@ -117,6 +117,6 @@ if [[ -n ${SIGN_SCRIPT:-} ]]; then
 fi
 # Git Bash would rewrite ISCC's /D… switches as POSIX paths.
 MSYS2_ARG_CONV_EXCL='*' "$iscc" /Qp "/DAppVersion=$version" "/DAppSourceDir=$(win "$app")" "/DIconFile=$(win "$icon")" \
-    "/DOutputDir=$(win "$out")" "/DArch=$inno_arch" "/DOutputBaseName=$APP_NAME-$version-windows-$asset_arch-setup" \
+    "/DOutputDir=$(win "$out")" "/DArch=$inno_arch" "/DOutputBaseName=KaneMusic-$version-windows-$asset_arch-setup" \
     ${signing[@]+"${signing[@]}"} "$(win "$root/tools/windows/ymusic.iss")"
-echo "package-windows: $out/$APP_NAME-$version-windows-$asset_arch-setup.exe"
+echo "package-windows: $out/KaneMusic-$version-windows-$asset_arch-setup.exe"

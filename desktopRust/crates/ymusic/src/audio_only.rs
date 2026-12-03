@@ -81,12 +81,19 @@ pub struct AudioOnlyArt {
     prefetched: Option<String>,
     levels: Vec<f32>,
     wave_mode: Option<WaveMode>,
+    base_rotation: f32,
+    kick_angle: f32,
+    kick_velocity: f32,
+    bass_avg: f32,
+    prev_bass: f32,
+    last_step: Instant,
     last_render: Instant,
     _wave: Option<Task<()>>,
 }
 
 impl AudioOnlyArt {
     pub fn new(playback: Entity<Playback>, video_box: Rc<Cell<(i32, i32)>>) -> Self {
+        let now = Instant::now();
         Self {
             playback,
             video_box,
@@ -99,7 +106,13 @@ impl AudioOnlyArt {
             prefetched: None,
             levels: vec![0.; WAVE_BARS],
             wave_mode: None,
-            last_render: Instant::now(),
+            base_rotation: 0.,
+            kick_angle: 0.,
+            kick_velocity: 0.,
+            bass_avg: 0.,
+            prev_bass: 0.,
+            last_step: now,
+            last_render: now,
             _wave: None,
         }
     }
@@ -229,6 +242,35 @@ impl AudioOnlyArt {
 
     /// Redraws only when the bars move; stops once a redraw it asked for stays undone for `UNSEEN`
     /// (Now Playing is not on screen). A slow frame or a quiet passage keeps it sampling.
+    fn step_disc_physics(&mut self, levels: &[f32]) {
+        let now = Instant::now();
+        let dt = now.duration_since(self.last_step).as_secs_f32().clamp(0.001, 0.05);
+        self.last_step = now;
+
+        let bass_energy = if levels.len() >= 6 {
+            (levels[0] * 1.35
+                + levels[1] * 1.25
+                + levels[2] * 1.05
+                + levels[3] * 0.80
+                + levels[4] * 0.55
+                + levels[5] * 0.35)
+                / 5.35
+        } else {
+            0.
+        };
+
+        self.bass_avg = self.bass_avg * 0.86 + bass_energy * 0.14;
+        let bass_transient = (bass_energy - self.prev_bass).max(0.);
+        let bass_punch = (bass_energy - self.bass_avg * 0.82).max(0.);
+        self.prev_bass = bass_energy;
+
+        self.kick_velocity += bass_transient * 920. + bass_punch * 260. * dt;
+        let spring_force = -185. * self.kick_angle - 13.5 * self.kick_velocity;
+        self.kick_velocity += spring_force * dt;
+        self.kick_angle = (self.kick_angle + self.kick_velocity * dt).clamp(-12., 36.);
+        self.base_rotation = (self.base_rotation + dt * 32.) % 360.;
+    }
+
     fn sample(&self, cx: &mut Context<Self>) -> Task<()> {
         let executor = cx.background_executor().clone();
         cx.spawn(async move |this, cx| {
@@ -249,19 +291,21 @@ impl AudioOnlyArt {
                     None => Vec::new(),
                 };
                 if levels.is_empty() {
-                    continue;
+                    levels.resize(WAVE_BARS, 0.);
+                } else {
+                    levels.resize(WAVE_BARS, 0.);
                 }
-                levels.resize(WAVE_BARS, 0.);
                 let applied = this.update(cx, |view, cx| {
+                    view.step_disc_physics(&levels);
                     let moved = view.levels.iter().zip(&levels).any(|(shown, level)| (shown - level).abs() > UNCHANGED);
                     let waiting = notified_at.is_some_and(|at| view.last_render < at);
-                    if moved && !waiting {
+                    if !waiting {
                         notified_at = Some(Instant::now());
                     }
                     if moved {
                         view.levels = levels;
-                        cx.notify();
                     }
+                    cx.notify();
                 });
                 if applied.is_err() {
                     return;
@@ -277,8 +321,13 @@ impl AudioOnlyArt {
                 executor.timer(SAMPLE_EVERY).await;
                 let applied = this.update(cx, |view, cx| {
                     let silent = !view.levels.iter().any(|level| *level > SILENT);
+                    view.kick_angle *= 0.82;
+                    view.kick_velocity = 0.;
+                    view.bass_avg = 0.;
+                    view.prev_bass = 0.;
                     if step == FALL_STEPS || silent {
                         view.levels.fill(0.);
+                        view.kick_angle = 0.;
                         view.wave_mode = None;
                     } else {
                         view.levels.iter_mut().for_each(|level| *level *= FALL);
@@ -351,6 +400,8 @@ impl Render for AudioOnlyArt {
         let waiting = shown.is_none() && backdrop.is_some();
         let square = shown.map(|art| art.square.clone());
         let levels = self.levels.clone();
+        let disc_rotation = (self.base_rotation + self.kick_angle) % 360.;
+        let disc_pulse = 1. + (self.kick_angle / 36.).clamp(0., 1.) * 0.032;
 
         let wave = canvas(
             |_, _, _| {},
@@ -360,46 +411,160 @@ impl Render for AudioOnlyArt {
                 let gap = width * 0.014;
                 let bar = ((width - gap * (count - 1.)) / count).max(1.5);
                 let max_height = (height * 0.92).min(side * 2.);
+                let mid_y = height * 0.5;
+                let corner = px(bar * 0.45);
+
+                let cyan = Hsla::from(rgb(0x00E5FF)).opacity(0.95);
+                let orange = Hsla::from(rgb(0xFF9100)).opacity(0.95);
+                let red = Hsla::from(rgb(0xFF1744)).opacity(0.95);
+
                 for (index, level) in levels.iter().enumerate() {
-                    let bar_height = (level.clamp(0., 1.) * max_height).max(2.);
-                    let origin = point(
-                        bounds.origin.x + px(index as f32 * (bar + gap)),
-                        bounds.origin.y + px((height - bar_height) * 0.5),
-                    );
+                    let norm = level.clamp(0., 1.);
+                    let bar_height = (norm * max_height).max(2.);
+                    let x = bounds.origin.x + px(index as f32 * (bar + gap));
+                    let top_y = bounds.origin.y + px(mid_y - bar_height * 0.5);
+
+                    // Lapisan dasar penuh dengan sudut membulat (puncak merah bila tinggi)
+                    let base_color = if norm > 0.72 {
+                        red
+                    } else if norm > 0.42 {
+                        orange
+                    } else {
+                        cyan
+                    };
                     window.paint_quad(
-                        fill(Bounds::new(origin, size(px(bar), px(bar_height))), white().opacity(0.92))
-                            .corner_radii(px(bar * 0.45)),
+                        fill(Bounds::new(point(x, top_y), size(px(bar), px(bar_height))), base_color)
+                            .corner_radii(corner),
+                    );
+
+                    // Gradien vertikal tengah: Oranye di zona menengah, Cyan di inti tengah
+                    if norm > 0.42 {
+                        let mid_band_h = (0.72_f32.min(norm) * max_height).max(2.);
+                        window.paint_quad(
+                            fill(
+                                Bounds::new(
+                                    point(x, bounds.origin.y + px(mid_y - mid_band_h * 0.5)),
+                                    size(px(bar), px(mid_band_h)),
+                                ),
+                                orange,
+                            )
+                            .corner_radii(px(bar * 0.3)),
+                        );
+                    }
+                    if norm > 0.28 {
+                        let core_h = (0.42_f32.min(norm) * max_height).max(2.);
+                        window.paint_quad(
+                            fill(
+                                Bounds::new(
+                                    point(x, bounds.origin.y + px(mid_y - core_h * 0.5)),
+                                    size(px(bar), px(core_h)),
+                                ),
+                                cyan,
+                            )
+                            .corner_radii(px(bar * 0.25)),
+                        );
+                    }
+                }
+            },
+        )
+        .size_full();
+
+        let disc_ring = canvas(
+            |_, _, _| {},
+            move |bounds, _, window, _| {
+                let cx_pt = bounds.origin.x + bounds.size.width * 0.5;
+                let cy_pt = bounds.origin.y + bounds.size.height * 0.5;
+                let stroke_w = 5.5;
+                let base_r = (f32::from(bounds.size.width).min(f32::from(bounds.size.height)) - stroke_w) * 0.5;
+                let radius = (base_r * disc_pulse).max(4.);
+                let rot_rad = disc_rotation.to_radians();
+
+                let lerp_channel = |a: u8, b: u8, t: f32| -> u32 {
+                    ((a as f32) + ((b as f32) - (a as f32)) * t).round().clamp(0., 255.) as u32
+                };
+                let sweep_color = |t: f32| -> Hsla {
+                    let (r, g, b) = if t < 1. / 3. {
+                        let u = t * 3.;
+                        (lerp_channel(0x00, 0xFF, u), lerp_channel(0xE5, 0x91, u), lerp_channel(0xFF, 0x00, u))
+                    } else if t < 2. / 3. {
+                        let u = (t - 1. / 3.) * 3.;
+                        (lerp_channel(0xFF, 0xFF, u), lerp_channel(0x91, 0x17, u), lerp_channel(0x00, 0x44, u))
+                    } else {
+                        let u = (t - 2. / 3.) * 3.;
+                        (lerp_channel(0xFF, 0x00, u), lerp_channel(0x17, 0xE5, u), lerp_channel(0x44, 0xFF, u))
+                    };
+                    Hsla::from(rgb((r << 16) | (g << 8) | b)).opacity(0.95)
+                };
+
+                let segments = 96usize;
+                let dot_r = stroke_w * 0.5;
+                for i in 0..segments {
+                    let frac = i as f32 / segments as f32;
+                    let theta = rot_rad + frac * std::f32::consts::TAU;
+                    let px_x = cx_pt + px(theta.cos() * radius - dot_r);
+                    let px_y = cy_pt + px(theta.sin() * radius - dot_r);
+                    window.paint_quad(
+                        fill(Bounds::new(point(px_x, px_y), size(px(stroke_w), px(stroke_w))), sweep_color(frac))
+                            .corner_radii(px(dot_r)),
+                    );
+                }
+
+                // Kilau putih berputar mengikuti piringan
+                let hl_dot = stroke_w * 0.65;
+                let hl_r = hl_dot * 0.5;
+                for i in 0..16usize {
+                    let deg = -35. + (i as f32 / 15.) * 55.;
+                    let theta = rot_rad + deg.to_radians();
+                    let px_x = cx_pt + px(theta.cos() * radius - hl_r);
+                    let px_y = cy_pt + px(theta.sin() * radius - hl_r);
+                    window.paint_quad(
+                        fill(
+                            Bounds::new(point(px_x, px_y), size(px(hl_dot), px(hl_dot))),
+                            white().opacity(0.85),
+                        )
+                        .corner_radii(px(hl_r)),
                     );
                 }
             },
         )
         .size_full();
 
+        let inner_disc = (side - 15.).max(0.);
         let art = div()
             .size(px(side))
             .flex_shrink_0()
-            .rounded(px(ART_RADIUS))
-            .bg(rgb(0x121212))
-            .shadow(vec![
-                BoxShadow {
-                    color: black().opacity(0.14),
-                    offset: point(px(0.), px(2.)),
-                    blur_radius: px(6.),
-                    spread_radius: px(0.),
-                    inset: false,
-                },
-                BoxShadow {
-                    color: black().opacity(0.3),
-                    offset: point(px(0.), px(6.)),
-                    blur_radius: px(16.),
-                    spread_radius: px(0.),
-                    inset: false,
-                },
-            ])
-            .when_some(square, |frame, square| {
-                frame.child(img(square).size_full().rounded(px(ART_RADIUS)).object_fit(ObjectFit::Cover))
-            })
-            .when_some(placeholder, |frame, grey| frame.bg(grey));
+            .relative()
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(disc_ring)
+            .child(
+                div()
+                    .size(px(inner_disc))
+                    .rounded_full()
+                    .overflow_hidden()
+                    .bg(rgb(0x121212))
+                    .shadow(vec![
+                        BoxShadow {
+                            color: black().opacity(0.18),
+                            offset: point(px(0.), px(2.)),
+                            blur_radius: px(6.),
+                            spread_radius: px(0.),
+                            inset: false,
+                        },
+                        BoxShadow {
+                            color: black().opacity(0.35),
+                            offset: point(px(0.), px(6.)),
+                            blur_radius: px(16.),
+                            spread_radius: px(0.),
+                            inset: false,
+                        },
+                    ])
+                    .when_some(square, |frame, square| {
+                        frame.child(img(square).size_full().rounded_full().object_fit(ObjectFit::Cover))
+                    })
+                    .when_some(placeholder, |frame, grey| frame.bg(grey)),
+            );
 
         div()
             .absolute()

@@ -261,6 +261,7 @@ impl IconNamed for MaterialIcon {
 }
 
 pub const LOGO_SVG: &str = include_str!("../assets/ymusic-logo.svg");
+pub const LOGO_PNG_BYTES: &[u8] = include_bytes!("../assets/ymusic-512.png");
 
 /// One rasterized logo per device-pixel size shown (a window shows one or two).
 static LOGOS: Mutex<Vec<(u32, Arc<RenderImage>)>> = Mutex::new(Vec::new());
@@ -286,16 +287,11 @@ fn logo_image(side: u32) -> anyhow::Result<Arc<RenderImage>> {
     if let Some((_, image)) = logos.iter().find(|(size, _)| *size == side) {
         return Ok(image.clone());
     }
-    let tree = resvg::usvg::Tree::from_str(LOGO_SVG, &resvg::usvg::Options::default())?;
-    let mut pixmap =
-        resvg::tiny_skia::Pixmap::new(side, side).ok_or_else(|| anyhow::anyhow!("no {side} px logo pixmap"))?;
-    let scale = side as f32 / tree.size().width();
-    resvg::render(&tree, resvg::tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
+    let decoded = image::load_from_memory(LOGO_PNG_BYTES)?
+        .resize_exact(side, side, image::imageops::FilterType::Lanczos3)
+        .to_rgba8();
     // gpui images are straight BGRA.
-    let pixels = pixmap.pixels().iter().flat_map(|pixel| {
-        let color = pixel.demultiply();
-        [color.blue(), color.green(), color.red(), color.alpha()]
-    });
+    let pixels = decoded.pixels().flat_map(|p| [p[2], p[1], p[0], p[3]]);
     let bgra = image::RgbaImage::from_raw(side, side, pixels.collect())
         .ok_or_else(|| anyhow::anyhow!("logo buffer does not match its size"))?;
     let image = Arc::new(RenderImage::new(vec![image::Frame::new(bgra)]));

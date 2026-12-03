@@ -149,7 +149,7 @@ impl Section {
     const GROUPS: [&'static [Section]; 3] = [
         &[Section::Discover, Section::YtMusic, Section::Library],
         &[Section::PlayAgain, Section::Downloads, Section::Settings],
-        &[Section::Telegram, Section::Feedback],
+        &[Section::Donate, Section::Telegram, Section::Feedback],
     ];
 
     const ALL: [Section; 9] = [
