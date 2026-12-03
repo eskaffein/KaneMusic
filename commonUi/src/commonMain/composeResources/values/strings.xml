@@ -860,7 +860,7 @@
     <string name="donation_popup_title">Help Medical Expenses</string>
     <string name="donation_popup_subtext">Your sincere support means a lot to help cover my medical treatment costs.</string>
     <string name="donation_action_donate">Donate</string>
-    <string name="donation_methods_title">Donation Methods</string>
+    <string name="donation_methods_title">Nominal Donasi</string>
     <string name="donation_thanks_title">Thank You</string>
     <string name="donation_default_donor">Kind Friend</string>
     <string name="donation_thanks_heading">Thank you very much, %1$s!</string>

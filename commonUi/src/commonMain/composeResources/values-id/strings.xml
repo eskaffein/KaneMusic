@@ -690,7 +690,7 @@
     <string name="donation_popup_title">Bantu Biaya Berobat</string>
     <string name="donation_popup_subtext">Dukungan seikhlasnya darimu sangat berarti untuk membantu biaya pengobatanku.</string>
     <string name="donation_action_donate">Donasi</string>
-    <string name="donation_methods_title">Metode Donasi</string>
+    <string name="donation_methods_title">Nominal Donasi</string>
     <string name="donation_thanks_title">Terima Kasih</string>
     <string name="donation_default_donor">Orang Baik</string>
     <string name="donation_thanks_heading">Terima kasih banyak, %1$s!</string>
