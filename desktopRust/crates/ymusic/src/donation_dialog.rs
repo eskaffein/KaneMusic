@@ -164,7 +164,7 @@ async fn api_create_qris(device_id: String, amount: i64) -> Result<DynamicQrisTr
         .json(&body)
         .send()
         .await
-        .map_err(|_| "Gagal terhubung ke server QRIS. Periksa koneksi internet Anda.".to_owned())?;
+        .map_err(|_| t(Str::DonationErrorQrisConnection).to_owned())?;
 
     let status = resp.status();
     let retry_header = resp
@@ -181,22 +181,22 @@ async fn api_create_qris(device_id: String, amount: i64) -> Result<DynamicQrisTr
             .and_then(|e| e.error.clone().or_else(|| e.message.clone()))
             .unwrap_or_else(|| {
                 if status.as_u16() == 429 {
-                    "Terlalu banyak permintaan QRIS. Coba lagi sebentar.".to_owned()
+                    t(Str::DonationErrorRateLimit).to_owned()
                 } else {
-                    format!("Gagal membuat QRIS dinamis (HTTP {})", status.as_u16())
+                    tf(Str::DonationErrorCreateHttp, &[&status.as_u16()])
                 }
             });
         let wait_sec = retry_header.or_else(|| parsed.and_then(|e| e.retry_after));
         return Err(match wait_sec {
-            Some(sec) if status.as_u16() == 429 => format!("{msg} (Tunggu {sec} detik)"),
+            Some(sec) if status.as_u16() == 429 => tf(Str::DonationErrorRateLimitWait, &[&msg, &sec]),
             _ => msg,
         });
     }
 
     let tx: DynamicQrisTransaction = serde_json::from_str(&raw_text)
-        .map_err(|_| "Respons data QRIS dari server tidak valid.".to_owned())?;
+        .map_err(|_| t(Str::DonationQrisLoadFailed).to_owned())?;
     if tx.id.trim().is_empty() || tx.qr_string.trim().is_empty() {
-        return Err("Data QRIS tidak lengkap dari server.".to_owned());
+        return Err(t(Str::DonationErrorIncompleteData).to_owned());
     }
     Ok(tx)
 }
@@ -355,7 +355,7 @@ impl DonationMethodsDialog {
     fn proceed_to_qris(&mut self, cx: &mut Context<Self>) {
         let parsed = self.amount.chars().filter(|c| c.is_ascii_digit()).collect::<String>().parse::<i64>().ok();
         let Some(amount) = parsed.filter(|&v| (1_000..=1_000_000).contains(&v)) else {
-            self.amount_error = Some("Masukkan nominal antara Rp 1.000 – Rp 1.000.000.".to_owned());
+            self.amount_error = Some(t(Str::DonationErrorInvalidAmount).to_owned());
             cx.notify();
             return;
         };
@@ -382,7 +382,7 @@ impl DonationMethodsDialog {
         let settings = cx.global::<AppGraph>().settings.clone();
         let device_id = crate::telemetry::device_id(settings.as_ref());
         if device_id.trim().is_empty() {
-            self.qris_error = Some("ID perangkat belum tersedia.".to_owned());
+            self.qris_error = Some(t(Str::DonationErrorDeviceNotReady).to_owned());
             cx.notify();
             return;
         }
@@ -569,9 +569,9 @@ impl Render for DonationMethodsDialog {
             }
 
             DonationStep::Amount => {
-                let quick_amounts = [("10rb", "10000"), ("25rb", "25000"), ("50rb", "50000"), ("100rb", "100000")];
+                let quick_amounts = [(10_i32, "10000"), (25_i32, "25000"), (50_i32, "50000"), (100_i32, "100000")];
                 let mut pills = h_flex().w_full().gap(px(8.));
-                for (label, raw) in quick_amounts {
+                for (k, raw) in quick_amounts { let label = tf(Str::DonationQuickAmountK, &[&k]);
                     let selected = self.amount == raw;
                     let raw_owned = raw.to_owned();
                     pills = pills.child(
@@ -677,7 +677,7 @@ impl Render for DonationMethodsDialog {
                     .w_full()
                     .track_focus(&self.focus_handle)
                     .on_key_down(cx.listener(|view, event, _, cx| view.handle_key(event, cx)))
-                    .child(title_bar_with("Nominal Donasi", Some(close), cx))
+                    .child(title_bar_with(t(Str::DonationMethodsTitle), Some(close), cx))
                     .child(scroll_body("donation-amount-body", &self.scroll, body, window, cx))
                     .child(button_bar(donate_btn, cx))
                     .into_any_element()
@@ -716,7 +716,7 @@ impl Render for DonationMethodsDialog {
                                     .text_size(px(12.5))
                                     .font_semibold()
                                     .text_color(rgb(0xc62828))
-                                    .child("Kode QRIS sudah kedaluwarsa."),
+                                    .child(t(Str::DonationQrisExpired)),
                             )
                             .child(
                                 div()
@@ -733,7 +733,7 @@ impl Render for DonationMethodsDialog {
                                     .on_click(cx.listener(move |view, _, _, cx| {
                                         view.request_dynamic_qris(retry_amt, cx);
                                     }))
-                                    .child("Buat Ulang QRIS"),
+                                    .child(t(Str::DonationQrisRegenerate)),
                             );
                     } else {
                         if let Some(qr_data) = &self.qr_grid {
@@ -760,7 +760,7 @@ impl Render for DonationMethodsDialog {
                                         .text_size(px(11.5))
                                         .font_semibold()
                                         .text_color(rgb(0x2e7d32))
-                                        .child("Menunggu konfirmasi pembayaran otomatis..."),
+                                        .child(t(Str::DonationQrisWaitingPayment)),
                                 ),
                         );
 
@@ -769,7 +769,7 @@ impl Render for DonationMethodsDialog {
                                 div()
                                     .text_size(px(11.))
                                     .text_color(rgb(0x555555))
-                                    .child(format!("Batas waktu: {}", tx.expires_at_iso)),
+                                    .child(tf(Str::DonationQrisExpiresAt, &[&tx.expires_at_iso])),
                             );
                         }
 
@@ -807,7 +807,7 @@ impl Render for DonationMethodsDialog {
                                     .line_height(px(16.))
                                     .text_color(rgb(0x444444))
                                     .text_center()
-                                    .child("Scan dari DANA, ShopeePay, GoPay, OVO, atau semua m-Banking"),
+                                    .child(t(Str::DonationQrisHint)),
                             );
                     }
                 } else if self.generating {
@@ -823,7 +823,7 @@ impl Render for DonationMethodsDialog {
                                 div()
                                     .text_size(px(12.5))
                                     .text_color(rgb(0x444444))
-                                    .child("Menyiapkan kode QRIS..."),
+                                    .child(t(Str::DonationQrisPreparing)),
                             ),
                     );
                 } else {
@@ -834,7 +834,7 @@ impl Render for DonationMethodsDialog {
                         .collect::<String>()
                         .parse::<i64>()
                         .unwrap_or(25000);
-                    let err_msg = self.qris_error.clone().unwrap_or_else(|| "Gagal memuat kode QRIS.".to_owned());
+                    let err_msg = self.qris_error.clone().unwrap_or_else(|| t(Str::DonationQrisLoadFailed).to_owned());
                     card = card.child(
                         v_flex()
                             .w_full()
@@ -864,7 +864,7 @@ impl Render for DonationMethodsDialog {
                                     .on_click(cx.listener(move |view, _, _, cx| {
                                         view.request_dynamic_qris(retry_amt, cx);
                                     }))
-                                    .child("Coba Lagi"),
+                                    .child(t(Str::DonationQrisRetry)),
                             ),
                     );
                 }
@@ -874,7 +874,7 @@ impl Render for DonationMethodsDialog {
                 let back_btn = press(
                     &self.focus,
                     0,
-                    text_button("donation-back-amount", "Ubah Nominal", false, true, cx),
+                    text_button("donation-back-amount", t(Str::DonationQrisChangeAmount), false, true, cx),
                     true,
                     cx.listener(|view, _, _, cx| {
                         view.qris_error = None;
@@ -886,7 +886,7 @@ impl Render for DonationMethodsDialog {
 
                 v_flex()
                     .w_full()
-                    .child(title_bar_with("Pembayaran QRIS", Some(close), cx))
+                    .child(title_bar_with(t(Str::DonationQrisPaymentTitle), Some(close), cx))
                     .child(scroll_body("donation-qris-body", &self.scroll, body, window, cx))
                     .child(button_bar(back_btn, cx))
                     .into_any_element()

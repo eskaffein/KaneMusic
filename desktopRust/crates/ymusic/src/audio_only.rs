@@ -497,30 +497,51 @@ impl Render for AudioOnlyArt {
                     Hsla::from(rgb((r << 16) | (g << 8) | b)).opacity(0.95)
                 };
 
-                let segments = 120usize;
-                let dot_r = stroke_w * 0.5;
+                let segments = 72usize;
+                let step = std::f32::consts::TAU / segments as f32;
+                let overlap = 0.008_f32;
                 for i in 0..segments {
-                    let frac = i as f32 / segments as f32;
-                    let theta = rot_rad + frac * std::f32::consts::TAU;
-                    let px_x = cx_pt + px(theta.cos() * radius - dot_r);
-                    let px_y = cy_pt + px(theta.sin() * radius - dot_r);
-                    window.paint_quad(
-                        fill(Bounds::new(point(px_x, px_y), size(px(stroke_w), px(stroke_w))), sweep_color(frac))
-                            .corner_radii(px(dot_r)),
+                    let frac = (i as f32 + 0.5) / segments as f32;
+                    let t0 = rot_rad + i as f32 * step;
+                    let t1 = rot_rad + (i + 1) as f32 * step + overlap;
+                    let mut pb = PathBuilder::stroke(px(stroke_w));
+                    pb.move_to(point(cx_pt + px(t0.cos() * radius), cy_pt + px(t0.sin() * radius)));
+                    pb.arc_to(
+                        point(px(radius), px(radius)),
+                        px(0.),
+                        false,
+                        true,
+                        point(cx_pt + px(t1.cos() * radius), cy_pt + px(t1.sin() * radius)),
                     );
+                    if let Ok(path) = pb.build() {
+                        window.paint_path(path, sweep_color(frac));
+                    }
                 }
 
-                // Kilau putih berputar mengikuti piringan
-                let hl_dot = stroke_w * 0.7;
-                let hl_r = hl_dot * 0.5;
-                for i in 0..18usize {
-                    let deg = -35. + (i as f32 / 17.) * 55.;
-                    let theta = rot_rad + deg.to_radians();
-                    let px_x = cx_pt + px(theta.cos() * radius - hl_r);
-                    let px_y = cy_pt + px(theta.sin() * radius - hl_r);
+                // Kilau putih melengkung mulus berputar mengikuti piringan
+                let hl_w = stroke_w * 0.7;
+                let hl_r = hl_w * 0.5;
+                let hl_start = rot_rad + (-35.0_f32).to_radians();
+                let hl_end = rot_rad + (20.0_f32).to_radians();
+                let mut hl_pb = PathBuilder::stroke(px(hl_w));
+                hl_pb.move_to(point(cx_pt + px(hl_start.cos() * radius), cy_pt + px(hl_start.sin() * radius)));
+                hl_pb.arc_to(
+                    point(px(radius), px(radius)),
+                    px(0.),
+                    false,
+                    true,
+                    point(cx_pt + px(hl_end.cos() * radius), cy_pt + px(hl_end.sin() * radius)),
+                );
+                if let Ok(path) = hl_pb.build() {
+                    window.paint_path(path, white().opacity(0.85));
+                }
+                for theta in [hl_start, hl_end] {
                     window.paint_quad(
                         fill(
-                            Bounds::new(point(px_x, px_y), size(px(hl_dot), px(hl_dot))),
+                            Bounds::new(
+                                point(cx_pt + px(theta.cos() * radius - hl_r), cy_pt + px(theta.sin() * radius - hl_r)),
+                                size(px(hl_w), px(hl_w)),
+                            ),
                             white().opacity(0.85),
                         )
                         .corner_radii(px(hl_r)),
