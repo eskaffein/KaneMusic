@@ -236,4 +236,7 @@ object AppSettings {
 
     /** True setelah pengguna menekan tombol "Sudah Donasi" agar popup otomatis tidak muncul lagi. */
     val donationCompleted = BoolSetting("app.donationCompleted", false)
+
+    /** True setelah perangkat terverifikasi berdonasi (QRIS dinamis / manual / cek server). */
+    val hasDonated = BoolSetting("app.hasDonated", false)
 }

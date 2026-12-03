@@ -123,6 +123,7 @@ import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
 import io.ymusic.player.showsVideo
 import io.ymusic.settings.AppSettings
+import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
@@ -892,15 +893,36 @@ private fun AppRoot(
         val queue by graph.player.queue.collectAsStateWithLifecycle()
         val playbackConfig by graph.player.config.collectAsStateWithLifecycle()
         val quality by graph.player.videoQuality.collectAsStateWithLifecycle()
-        val donationCompleted by graph.settings.flow(AppSettings.donationCompleted).collectAsStateWithLifecycle()
+        val hasDonatedPref by graph.settings.flow(AppSettings.hasDonated).collectAsStateWithLifecycle()
+        val donationCompletedLegacy by graph.settings.flow(AppSettings.donationCompleted).collectAsStateWithLifecycle()
+        val hasDonated = hasDonatedPref || donationCompletedLegacy
         var donationSessionPrompted by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
         var showDonationPrompt by remember { mutableStateOf(false) }
         var showDonationMethods by remember { mutableStateOf(false) }
+
+        // Sinkronkan status lama & cek status donasi perangkat di Cloudflare KV saat aplikasi dibuka
+        LaunchedEffect(graph.settings, hasDonatedPref, donationCompletedLegacy) {
+            if (donationCompletedLegacy && !hasDonatedPref) {
+                graph.settings.put(AppSettings.hasDonated, true)
+                return@LaunchedEffect
+            }
+            if (!hasDonatedPref) {
+                val deviceId = graph.settings.anonymousDeviceId()
+                val alreadyDonatedOnServer = runCatching {
+                    DonationApi.checkDeviceHasDonated(deviceId)
+                }.getOrDefault(false)
+                if (alreadyDonatedOnServer) {
+                    graph.settings.put(AppSettings.hasDonated, true)
+                    graph.settings.put(AppSettings.donationCompleted, true)
+                }
+            }
+        }
+
         val playbackStatus by graph.player.status.collectAsStateWithLifecycle()
-        LaunchedEffect(playbackStatus.playWhenReady, queue.currentItem, donationCompleted) {
+        LaunchedEffect(playbackStatus.playWhenReady, queue.currentItem, hasDonated) {
             if (playbackStatus.playWhenReady &&
                 queue.currentItem != null &&
-                !donationCompleted &&
+                !hasDonated &&
                 !donationSessionPrompted
             ) {
                 donationSessionPrompted = true
@@ -920,8 +942,12 @@ private fun AppRoot(
             DonationMethodsDialog(
                 onDismiss = { showDonationMethods = false },
                 onAlreadyDonated = {
-                    scope.launch { graph.settings.put(AppSettings.donationCompleted, true) }
+                    scope.launch {
+                        graph.settings.put(AppSettings.hasDonated, true)
+                        graph.settings.put(AppSettings.donationCompleted, true)
+                    }
                 },
+                settings = graph.settings,
             )
         }
         val needsSurface = queue.currentItem is PlayableItem.YtMedia ||
