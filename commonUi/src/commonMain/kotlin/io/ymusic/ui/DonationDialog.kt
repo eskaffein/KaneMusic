@@ -67,8 +67,24 @@ import io.ymusic.ui.resources.donation_action_donate
 import io.ymusic.ui.resources.donation_amount_label
 import io.ymusic.ui.resources.donation_close
 import io.ymusic.ui.resources.donation_default_donor
+import io.ymusic.ui.resources.donation_error_device_not_ready
+import io.ymusic.ui.resources.donation_error_invalid_amount
+import io.ymusic.ui.resources.donation_error_qris_connection
+import io.ymusic.ui.resources.donation_error_rate_limit_wait
+import io.ymusic.ui.resources.donation_methods_title
 import io.ymusic.ui.resources.donation_popup_subtext
 import io.ymusic.ui.resources.donation_popup_title
+import io.ymusic.ui.resources.donation_qris_change_amount
+import io.ymusic.ui.resources.donation_qris_expired
+import io.ymusic.ui.resources.donation_qris_expires_at
+import io.ymusic.ui.resources.donation_qris_hint
+import io.ymusic.ui.resources.donation_qris_load_failed
+import io.ymusic.ui.resources.donation_qris_payment_title
+import io.ymusic.ui.resources.donation_qris_preparing
+import io.ymusic.ui.resources.donation_qris_regenerate
+import io.ymusic.ui.resources.donation_qris_retry
+import io.ymusic.ui.resources.donation_qris_waiting_payment
+import io.ymusic.ui.resources.donation_quick_amount_k
 import io.ymusic.ui.resources.donation_qris_download
 import io.ymusic.ui.resources.donation_qris_saved
 import io.ymusic.ui.resources.donation_thanks_body_amount
@@ -80,6 +96,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
 private val SquareCorner = RoundedCornerShape(4.dp)
@@ -245,7 +262,9 @@ internal fun DonationMethodsDialog(
     fun requestDynamicQris(targetAmount: Int) {
         val resolvedDeviceId = deviceId.trim()
         if (resolvedDeviceId.isEmpty()) {
-            qrisError = "ID perangkat belum siap. Silakan coba lagi."
+            scope.launch {
+                qrisError = getString(Res.string.donation_error_device_not_ready)
+            }
             return
         }
 
@@ -266,12 +285,12 @@ internal fun DonationMethodsDialog(
                 throw c
             } catch (e: DonationApiException) {
                 qrisError = if (e.statusCode == 429 && e.retryAfterSeconds != null) {
-                    "${e.message} (Tunggu ${e.retryAfterSeconds} detik)"
+                    getString(Res.string.donation_error_rate_limit_wait, e.message, e.retryAfterSeconds)
                 } else {
                     e.message
                 }
             } catch (_: Throwable) {
-                qrisError = "Gagal terhubung ke server QRIS. Periksa koneksi internet lalu coba lagi."
+                qrisError = getString(Res.string.donation_error_qris_connection)
             } finally {
                 isGeneratingQris = false
             }
@@ -281,7 +300,9 @@ internal fun DonationMethodsDialog(
     fun proceedToQrisPage() {
         val parsedAmount = amountText.filter { it.isDigit() }.toIntOrNull()
         if (parsedAmount == null || parsedAmount !in 1_000..1_000_000) {
-            amountError = "Masukkan nominal antara Rp 1.000 – Rp 1.000.000."
+            scope.launch {
+                amountError = getString(Res.string.donation_error_invalid_amount)
+            }
             return
         }
         amountError = null
@@ -360,8 +381,8 @@ internal fun DonationMethodsDialog(
             ) {
                 Column {
                     val headerTitle = when (step) {
-                        DonationStep.Amount -> "Nominal Donasi"
-                        DonationStep.Qris -> "Pembayaran QRIS"
+                        DonationStep.Amount -> stringResource(Res.string.donation_methods_title)
+                        DonationStep.Qris -> stringResource(Res.string.donation_qris_payment_title)
                         DonationStep.ThankYou -> stringResource(Res.string.donation_thanks_title)
                     }
 
@@ -431,10 +452,10 @@ internal fun DonationMethodsDialog(
                                 )
 
                                 val quickAmounts = listOf(
-                                    "10rb" to "10000",
-                                    "25rb" to "25000",
-                                    "50rb" to "50000",
-                                    "100rb" to "100000",
+                                    stringResource(Res.string.donation_quick_amount_k, 10) to "10000",
+                                    stringResource(Res.string.donation_quick_amount_k, 25) to "25000",
+                                    stringResource(Res.string.donation_quick_amount_k, 50) to "50000",
+                                    stringResource(Res.string.donation_quick_amount_k, 100) to "100000",
                                 )
                                 FlowRow(
                                     modifier = Modifier.fillMaxWidth(),
@@ -549,7 +570,7 @@ internal fun DonationMethodsDialog(
                                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                                 ) {
                                                     Text(
-                                                        text = "Kode QRIS sudah kedaluwarsa.",
+                                                        text = stringResource(Res.string.donation_qris_expired),
                                                         fontSize = 12.5.sp,
                                                         fontWeight = FontWeight.SemiBold,
                                                         color = Color(0xFFC62828),
@@ -569,7 +590,7 @@ internal fun DonationMethodsDialog(
                                                             modifier = Modifier.size(16.dp),
                                                         )
                                                         Spacer(Modifier.width(6.dp))
-                                                        Text("Buat Ulang QRIS", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                                        Text(stringResource(Res.string.donation_qris_regenerate), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                                     }
                                                 }
                                             }
@@ -590,7 +611,7 @@ internal fun DonationMethodsDialog(
                                                     color = DesignColors.Accent,
                                                 )
                                                 Text(
-                                                    text = "Menunggu konfirmasi pembayaran otomatis...",
+                                                    text = stringResource(Res.string.donation_qris_waiting_payment),
                                                     fontSize = 11.5.sp,
                                                     fontWeight = FontWeight.Medium,
                                                     color = Color(0xFF2E7D32),
@@ -598,7 +619,7 @@ internal fun DonationMethodsDialog(
                                             }
                                             if (dynamicTx.expiresAtIso.isNotBlank()) {
                                                 Text(
-                                                    text = "Batas waktu: ${dynamicTx.expiresAtIso}",
+                                                    text = stringResource(Res.string.donation_qris_expires_at, dynamicTx.expiresAtIso),
                                                     fontSize = 11.sp,
                                                     textAlign = TextAlign.Center,
                                                     color = Color(0xFF555555),
@@ -636,7 +657,7 @@ internal fun DonationMethodsDialog(
                                                 }
                                             }
                                             Text(
-                                                text = "Scan dari DANA, ShopeePay, GoPay, OVO, atau semua m-Banking",
+                                                text = stringResource(Res.string.donation_qris_hint),
                                                 fontSize = 11.5.sp,
                                                 lineHeight = 16.sp,
                                                 textAlign = TextAlign.Center,
@@ -660,7 +681,7 @@ internal fun DonationMethodsDialog(
                                                     color = DesignColors.Accent,
                                                 )
                                                 Text(
-                                                    text = "Menyiapkan kode QRIS...",
+                                                    text = stringResource(Res.string.donation_qris_preparing),
                                                     fontSize = 12.5.sp,
                                                     color = Color(0xFF444444),
                                                 )
@@ -678,7 +699,7 @@ internal fun DonationMethodsDialog(
                                                 verticalArrangement = Arrangement.spacedBy(10.dp),
                                             ) {
                                                 Text(
-                                                    text = qrisError ?: "Gagal memuat kode QRIS.",
+                                                    text = qrisError ?: stringResource(Res.string.donation_qris_load_failed),
                                                     fontSize = 12.5.sp,
                                                     lineHeight = 18.sp,
                                                     textAlign = TextAlign.Center,
@@ -701,7 +722,7 @@ internal fun DonationMethodsDialog(
                                                         modifier = Modifier.size(16.dp),
                                                     )
                                                     Spacer(Modifier.width(6.dp))
-                                                    Text("Coba Lagi", fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
+                                                    Text(stringResource(Res.string.donation_qris_retry), fontSize = 12.5.sp, fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         }
@@ -729,7 +750,7 @@ internal fun DonationMethodsDialog(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = "Ubah Nominal",
+                                        text = stringResource(Res.string.donation_qris_change_amount),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
                                     )

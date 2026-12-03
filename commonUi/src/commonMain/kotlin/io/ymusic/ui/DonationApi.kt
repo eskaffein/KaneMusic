@@ -1,6 +1,14 @@
 package io.ymusic.ui
 
+import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.donation_error_create_http
+import io.ymusic.ui.resources.donation_error_empty_response
+import io.ymusic.ui.resources.donation_error_incomplete_data
+import io.ymusic.ui.resources.donation_error_rate_limit
+import io.ymusic.ui.resources.donation_error_status_empty
+import io.ymusic.ui.resources.donation_error_status_http
 import kmpcommon.io.buffer
+import org.jetbrains.compose.resources.getString
 import kmphttp.KmpHttpClient
 import kmphttp.MediaTypeX.toMediaType
 import kmphttp.RequestBodyX.toRequestBody
@@ -90,9 +98,9 @@ internal object DonationApi {
                 val errMsg = obj?.stringOrNull("error")
                     ?: obj?.stringOrNull("message")
                     ?: if (response.code == 429) {
-                        "Terlalu banyak permintaan QRIS. Coba lagi sebentar."
+                        getString(Res.string.donation_error_rate_limit)
                     } else {
-                        "Gagal membuat QRIS dinamis (HTTP ${response.code})"
+                        getString(Res.string.donation_error_create_http, response.code)
                     }
                 val retryAfter = response.header("Retry-After")?.toIntOrNull()
                     ?: obj?.intOrNull("retry_after")
@@ -100,14 +108,14 @@ internal object DonationApi {
             }
 
             val data = obj?.objectOrNull("data") ?: obj
-                ?: throw DonationApiException(502, "Respons server QRIS kosong")
+                ?: throw DonationApiException(502, getString(Res.string.donation_error_empty_response))
 
             val id = data.stringOrNull("id").orEmpty()
             val qrString = data.stringOrNull("qr_string")
                 ?: data.stringOrNull("qris_string")
                 ?: ""
             if (id.isBlank() || qrString.isBlank()) {
-                throw DonationApiException(502, "Data QRIS tidak lengkap dari server")
+                throw DonationApiException(502, getString(Res.string.donation_error_incomplete_data))
             }
 
             DynamicQrisTransaction(
@@ -143,13 +151,13 @@ internal object DonationApi {
 
             if (!response.isSuccessful) {
                 val errMsg = obj?.stringOrNull("error")
-                    ?: "Gagal memeriksa status QRIS (HTTP ${response.code})"
+                    ?: getString(Res.string.donation_error_status_http, response.code)
                 val retryAfter = response.header("Retry-After")?.toIntOrNull()
                 throw DonationApiException(response.code, errMsg, retryAfter)
             }
 
             val data = obj?.objectOrNull("data") ?: obj
-                ?: throw DonationApiException(502, "Respons status QRIS kosong")
+                ?: throw DonationApiException(502, getString(Res.string.donation_error_status_empty))
 
             DynamicQrisPollResult(
                 id = data.stringOrNull("id") ?: transactionId,

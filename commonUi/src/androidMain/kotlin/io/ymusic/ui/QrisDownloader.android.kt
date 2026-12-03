@@ -19,7 +19,11 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
+import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.donation_qris_save_failed
+import io.ymusic.ui.resources.donation_qris_saved_toast
 import kotlinx.coroutines.Dispatchers
+import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -38,9 +42,9 @@ internal actual fun rememberDownloadQrisAction(dynamicQrString: String?): (() ->
                     saveDynamicQrisToGallery(context, payload)
                 }
                 val msg = if (savedLocation != null) {
-                    "QRIS tersimpan di $savedLocation"
+                    getString(Res.string.donation_qris_saved_toast, savedLocation)
                 } else {
-                    "Gagal menyimpan gambar QRIS"
+                    getString(Res.string.donation_qris_save_failed)
                 }
                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
             }
