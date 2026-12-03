@@ -308,7 +308,7 @@ class YMusicApplication : Application() {
         // there; this jar is a wrapper so HTTP sees the same store).
         val cookies = WebViewCookieJar()
         // Chromium/WebView initialization resets Locale.setDefault() to the device locale; restore saved UI language.
-        settings.string(AppSettings.uiLanguage.key, "").value.takeIf { it.isNotBlank() }?.let { savedTag ->
+        PrefsSettingsStore.open(this).string(AppSettings.uiLanguage.key, "").value.takeIf { it.isNotBlank() }?.let { savedTag ->
             java.util.Locale.setDefault(java.util.Locale.forLanguageTag(savedTag))
         }
         // One client stack, one disk cache, shared by the engine and the player's embed fetch.
