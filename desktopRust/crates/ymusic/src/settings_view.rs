@@ -1084,6 +1084,13 @@ impl Render for SettingsView {
                     cx,
                 ),
             ),
+            self.link_row(
+                next(),
+                "special-thanks",
+                t(Str::SettingsSpecialThanks),
+                "https://github.com/eskaffein/KaneMusic".to_owned(),
+                cx,
+            ),
         ]);
         let debug = vec![self.toggle_with(
             next(),
