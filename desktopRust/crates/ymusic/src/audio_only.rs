@@ -453,7 +453,7 @@ impl Render for AudioOnlyArt {
                     for s in (0..steps).rev() {
                         let frac = (s as f32 + 1.) / steps as f32;
                         let seg_half = half_h * frac;
-                        if seg_half <= corner.0 * 0.5 && steps > 1 {
+                        if seg_half <= f32::from(corner) * 0.5 && steps > 1 {
                             continue;
                         }
                         let ratio = (seg_half / half_max).clamp(0., 1.);
