@@ -15,9 +15,6 @@ pub const TELEGRAM_ICON: &str = "brand/telegram.svg";
 /// The JVM cookie guide's pointer (its `drawCursor` path), with the tip 5 across and 1 down in its 20 box.
 pub const GUIDE_CURSOR_ICON: &str = "guide/cursor.svg";
 
-/// Gambar QRIS Merchant ShopeePay untuk dialog donasi.
-pub const QRIS_DONASI_IMAGE: &str = "brand/qris_donasi.png";
-
 macro_rules! material_icons {
     ($($(#[$doc:meta])* $name:ident => $file:literal,)*) => {
         /// The JVM app's Material glyphs (Apache-2.0), path data from Compose's material-icons 1.7.3,

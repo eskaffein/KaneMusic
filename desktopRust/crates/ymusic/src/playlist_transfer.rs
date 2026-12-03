@@ -181,7 +181,7 @@ pub fn read_backup(path: &Path) -> Result<PlaylistBackup, TransferError> {
 }
 
 fn backup_file_name() -> String {
-    format!("YMusic-playlists-{}.json", chrono::Utc::now().format("%Y-%m-%d"))
+    format!("KaneMusic-playlists-{}.json", chrono::Utc::now().format("%Y-%m-%d"))
 }
 
 /// Runs `work` on a blocking worker, keeping its typed error.

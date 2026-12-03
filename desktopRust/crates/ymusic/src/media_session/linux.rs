@@ -143,7 +143,7 @@ impl Root {
 
     #[zbus(property)]
     fn identity(&self) -> &str {
-        "YMusic"
+        "Kane Music 金"
     }
 
     #[zbus(property)]

@@ -73,7 +73,7 @@ data class PlaybackConfig(
     /** 1 = natural stereo; 0 = mono; >1 = wider. */
     val virtualizer: Float = 1.25f,
     /** Level trim into the equalizer, −12..+12 dB, on top of its automatic loudness matching. */
-    val preampDb: Float = 2.5f,
+    val preampDb: Float = 12f,
     /** False bypasses the equalizer/bass/virtualizer/preamp (system audio effects take over); the values are kept. */
     val inAppAudioFx: Boolean = true,
     /** False: no loudness gain ([PlayableItem.loudnessScale], YouTube's), and no YouTube stable-volume track. */

@@ -29,7 +29,7 @@ pub struct Tone {
 
 impl Default for Tone {
     fn default() -> Self {
-        Self { eq_db: [6.0, 5.0, 2.0, -2.0, -2.0, 1.0, 3.0, 5.0, 5.0, 4.0], bass_db: 4.0, virtualizer: 1.25, preamp_db: 2.5 }
+        Self { eq_db: [6.0, 5.0, 2.0, -2.0, -2.0, 1.0, 3.0, 5.0, 5.0, 4.0], bass_db: 4.0, virtualizer: 1.25, preamp_db: 12.0 }
     }
 }
 

@@ -1,4 +1,4 @@
-﻿; The Windows installer, compiled by tools/package-windows.sh (ISCC /D defines: AppVersion,
+; The Windows installer, compiled by tools/package-windows.sh (ISCC /D defines: AppVersion,
 ; AppSourceDir, IconFile, OutputDir, OutputBaseName, Arch; when signing, SignTool: the name of an
 ; ISCC /S sign tool). It installs over the JVM app's Inno Setup install (YMusicV4
 ; desktopApp/installer/windows/ymusic.iss), so the identity below is that script's: the same AppId,
@@ -69,7 +69,7 @@ Source: "{#AppSourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdi
 
 [Registry]
 ; ymusic:// links reach the running app through the single instance.
-Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueData: "URL:YMusic"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueData: "URL:Kane Music 金"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\ymusic\DefaultIcon"; ValueType: string; ValueData: "{app}\{#AppExeName},0"
 Root: HKA; Subkey: "Software\Classes\ymusic\shell\open\command"; ValueType: string; ValueData: """{app}\{#AppExeName}"" ""%1"""

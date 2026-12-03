@@ -19,7 +19,7 @@ use crate::graph::{AppGraph, on_core};
 use crate::settings_view::HOVER_ALPHA;
 use crate::telemetry::{AppLogs, CRASH_REPORTS_KEY, crash_reports_allowed, feedback_available};
 
-const FEEDBACK_EMAIL: &str = "feedback@ymusic.io";
+const FEEDBACK_EMAIL: &str = "feedback@kanemusic.web.app";
 const FEEDBACK_ISSUE_URL: &str = "https://github.com/eskaffein/KaneMusic/issues/new";
 pub const TELEGRAM_URL: &str = "https://t.me/kane_musicplayer";
 const DEVICE_ID_KEY: &str = "telemetry.deviceId";
