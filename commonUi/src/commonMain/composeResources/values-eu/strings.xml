@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Hasi saioa YouTuberekin</string>
-    <string name="signin_preface_subtitle">eta izan YouTuberen eginbide guztiak YMusicen</string>
+    <string name="signin_preface_subtitle">eta izan YouTuberen eginbide guztiak Kane Music 金en</string>
     <string name="signin_enables">Saioa hasita, hauek izango dituzu:</string>
     <string name="signin_feature_home">YouTube hasierako jario pertsonalizatua</string>
     <string name="signin_feature_subscriptions">Harpidetzen jarioa</string>
@@ -383,7 +383,7 @@
     <string name="settings_link_devices">Lotu gailuak</string>
     <string name="settings_link_devices_hint">Hasi saioa ordenagailu batean haren QR kodea eskaneatuta</string>
     <string name="device_link_title">Lotu gailuak</string>
-    <string name="device_link_intro">Eskaneatu ordenagailuko YMusicek erakusten duen QR kodea. Telefono honek saioa hasita izan behar du.</string>
+    <string name="device_link_intro">Eskaneatu ordenagailuko Kane Music 金ek erakusten duen QR kodea. Telefono honek saioa hasita izan behar du.</string>
     <string name="device_link_open_camera">Ireki kamera</string>
     <string name="device_link_scan_hint">Zuzendu kamera ordenagailuko QR kodera</string>
     <string name="device_link_sas_hint">Kode honek ordenagailukoarekin bat etorri behar du. Bestela, sakatu Utzi.</string>

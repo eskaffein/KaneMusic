@@ -260,16 +260,54 @@ internal fun AudioOnlyArtWave(
             Modifier.fillMaxSize().padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // Sudut rotasi bingkai: berputar saat lagu Play, diam di posisi terakhir saat Pause
-            var frameRotation by remember { mutableStateOf(0f) }
+            // Putaran dasar + sentakan maju-mundur mengikuti hentakan bas (bass rotational kick)
+            val latestLevels by rememberUpdatedState(levels)
+            var baseRotation by remember { mutableStateOf(0f) }
+            var kickAngle by remember { mutableStateOf(0f) }
             LaunchedEffect(sampling) {
-                if (!sampling) return@LaunchedEffect
+                if (!sampling) {
+                    // Saat jeda/pause, kembalikan sisa sentakan bas dengan halus tanpa memutar ulang
+                    while (isActive && kotlin.math.abs(kickAngle) > 0.05f) {
+                        withFrameNanos { }
+                        kickAngle *= 0.82f
+                    }
+                    kickAngle = 0f
+                    return@LaunchedEffect
+                }
                 var lastNanos = withFrameNanos { it }
+                var bassAvg = 0f
+                var prevBass = 0f
+                var kickVelocity = 0f
                 while (isActive) {
                     val now = withFrameNanos { it }
-                    val dtSec = (now - lastNanos) / 1_000_000_000f
+                    val dtSec = ((now - lastNanos) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
                     lastNanos = now
-                    frameRotation = (frameRotation + dtSec * 45f) % 360f
+
+                    // Ambil energi frekuensi rendah (bin 0..5) untuk mendeteksi dentuman bas
+                    val cur = latestLevels
+                    val bassEnergy = if (cur.size >= 6) {
+                        (cur[0] * 1.35f +
+                            cur[1] * 1.25f +
+                            cur[2] * 1.05f +
+                            cur[3] * 0.80f +
+                            cur[4] * 0.55f +
+                            cur[5] * 0.35f) / 5.35f
+                    } else {
+                        0f
+                    }
+
+                    bassAvg = bassAvg * 0.86f + bassEnergy * 0.14f
+                    val bassTransient = (bassEnergy - prevBass).coerceAtLeast(0f)
+                    val bassPunch = (bassEnergy - bassAvg * 0.82f).coerceAtLeast(0f)
+                    prevBass = bassEnergy
+
+                    // Dorongan maju cepat saat bas masuk, lalu pegas menarik balik ke jalur putaran
+                    kickVelocity += bassTransient * 920f + bassPunch * 260f * dtSec
+                    val springForce = -185f * kickAngle - 13.5f * kickVelocity
+                    kickVelocity += springForce * dtSec
+                    kickAngle = (kickAngle + kickVelocity * dtSec).coerceIn(-12f, 36f)
+
+                    baseRotation = (baseRotation + dtSec * 32f) % 360f
                 }
             }
 
@@ -277,11 +315,16 @@ internal fun AudioOnlyArtWave(
                 modifier = Modifier.size(side),
                 contentAlignment = Alignment.Center,
             ) {
-                // 1. Bingkai cincin luar yang berputar
+                // 1. Bingkai cincin luar yang berputar & tersentak mengikuti bas
                 Canvas(
                     modifier = Modifier
                         .fillMaxSize()
-                        .graphicsLayer { rotationZ = frameRotation }
+                        .graphicsLayer {
+                            rotationZ = (baseRotation + kickAngle) % 360f
+                            val pulse = 1f + (kickAngle / 36f).coerceIn(0f, 1f) * 0.032f
+                            scaleX = pulse
+                            scaleY = pulse
+                        }
                 ) {
                     val strokeW = 6.dp.toPx()
                     val radius = (size.minDimension - strokeW) / 2f

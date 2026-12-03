@@ -332,7 +332,7 @@ internal class PlaylistTransferState(
 
     private fun backupFileName(): String {
         val date = Clock.System.now().toString().substringBefore('T')
-        return "YMusic-playlists-$date.json"
+        return "KaneMusic-playlists-$date.json"
     }
 }
 

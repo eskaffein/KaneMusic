@@ -957,8 +957,8 @@ private fun FolderPickerIssueDialog(issue: FolderPickerIssue, onOpenSettings: (S
         FolderPickerIssue.Unsupported -> FolderPickDialog(resString(Res.string.folder_picker_missing), onDismiss = onDismiss)
         // English only by choice: only self-built or re-signed copies get here.
         is FolderPickerIssue.ForeignSignature -> FolderPickDialog(
-            message = "YMusic Files is installed, but it isn't signed with the same key as this copy of YMusic, so " +
-                "YMusic can't use it. Install both apps from their official releases, or uninstall YMusic Files.",
+            message = "YMusic Files is installed, but it isn't signed with the same key as this copy of Kane Music 金, so " +
+                "Kane Music 金 can't use it. Install both apps from their official releases, or uninstall YMusic Files.",
             action = resString(Res.string.folder_picker_open_settings),
             onAction = { onOpenSettings(issue.packageName) },
             onDismiss = onDismiss,

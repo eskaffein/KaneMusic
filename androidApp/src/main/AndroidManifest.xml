@@ -116,8 +116,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
-                <data android:host="ymusic.io" />
-                <data android:host="www.ymusic.io" />
+                <data android:host="kanemusic.web.app" />
+                <data android:host="www.kanemusic.web.app" />
                 <data android:pathPrefix="/watch" />
                 <data android:pathPrefix="/shorts/" />
                 <data android:pathPrefix="/live/" />
@@ -144,8 +144,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="http" />
                 <data android:scheme="https" />
-                <data android:host="ymusicapp.com" />
-                <data android:host="www.ymusicapp.com" />
+                <data android:host="kanemusic.web.app" />
+                <data android:host="www.kanemusic.web.app" />
                 <data android:host="kanemusic.web.app" />
             </intent-filter>
         </activity>

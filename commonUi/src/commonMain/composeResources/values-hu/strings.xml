@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Bejelentkezés YouTube-bal</string>
-    <string name="signin_preface_subtitle">és érd el az összes YouTube-funkciót a YMusicban</string>
+    <string name="signin_preface_subtitle">és érd el az összes YouTube-funkciót a Kane Music 金ban</string>
     <string name="signin_enables">A bejelentkezéssel elérhető:</string>
     <string name="signin_feature_home">Személyre szabott YouTube-kezdőlap</string>
     <string name="signin_feature_subscriptions">Feliratkozások hírfolyama</string>
@@ -383,7 +383,7 @@
     <string name="settings_link_devices">Eszközök összekapcsolása</string>
     <string name="settings_link_devices_hint">Jelentkezz be egy számítógépen a QR-kódja beolvasásával</string>
     <string name="device_link_title">Eszközök összekapcsolása</string>
-    <string name="device_link_intro">Olvasd be a számítógépen a YMusicban megjelenő QR-kódot. Ennek a telefonnak már bejelentkezve kell lennie.</string>
+    <string name="device_link_intro">Olvasd be a számítógépen a Kane Music 金ban megjelenő QR-kódot. Ennek a telefonnak már bejelentkezve kell lennie.</string>
     <string name="device_link_open_camera">Kamera megnyitása</string>
     <string name="device_link_scan_hint">Irányítsd a kamerát a számítógép QR-kódjára</string>
     <string name="device_link_sas_hint">Ennek a kódnak egyeznie kell a számítógépen lévővel. Ha nem egyezik, koppints a Mégse gombra.</string>
@@ -669,7 +669,7 @@
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">A Windows letiltotta a Kane Music 金 egy részét.</string>
     <string name="media_engine_unavailable">A zene és a videók itt nem játszhatók le, de továbbra is böngészhetsz és kereshetsz.</string>
-    <string name="native_blocked_help">Munkahelyi vagy iskolai gépen kérd meg a rendszergazdát, hogy engedélyezze a YMusicot. A saját gépeden ellenőrizd a Smart App Control beállítást a Windows biztonságban.</string>
+    <string name="native_blocked_help">Munkahelyi vagy iskolai gépen kérd meg a rendszergazdát, hogy engedélyezze a Kane Music 金ot. A saját gépeden ellenőrizd a Smart App Control beállítást a Windows biztonságban.</string>
     <!-- A feed reloading in place (desktop) -->
     <string name="a11y_refreshing">Frissítés</string>
     <string name="a11y_loading">Betöltés</string>
@@ -697,5 +697,5 @@
     </plurals>
     <string name="downloads_cancel_selected_message">Az eddig letöltött rész törlődik.</string>
     <string name="downloads_cancel_selected_keep">Megtartás</string>
-    <string name="data_dir_unusable">A Kane Music 金 nem tudja megnyitni az adatmappáját (%1$s). Győződj meg róla, hogy olyan mappa, amelybe írhatsz, majd nyisd meg újra a YMusicot. (%2$s)</string>
+    <string name="data_dir_unusable">A Kane Music 金 nem tudja megnyitni az adatmappáját (%1$s). Győződj meg róla, hogy olyan mappa, amelybe írhatsz, majd nyisd meg újra a Kane Music 金ot. (%2$s)</string>
 </resources>

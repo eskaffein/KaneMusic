@@ -353,7 +353,7 @@ class MediaBrowseTree(private val context: Context, private val graph: AppGraph)
             .setMediaId(ROOT)
             .setMediaMetadata(
                 MediaMetadata.Builder()
-                    .setTitle("YMusic")
+                    .setTitle("Kane Music 金")
                     .setIsBrowsable(true)
                     .setIsPlayable(false)
                     .setExtras(Bundle())

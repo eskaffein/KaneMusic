@@ -278,7 +278,7 @@
     <string name="feedback_github_hint">Avalik. Sobib kõige paremini vigade ja ideede jaoks — teised saavad seda jälgida ja täiendada.</string>
     <string name="feedback_email_title">Kirjuta aadressile %1$s</string>
     <string name="feedback_email_hint">Privaatne. Sobib kõige paremini konto- või isiklike küsimuste jaoks.</string>
-    <string name="feedback_email_subject">YMusicu tagasiside</string>
+    <string name="feedback_email_subject">Kane Music 金u tagasiside</string>
     <string name="feedback_prefilled_note">Mõlemad avanevad juba täidetud teabega. Kui see puudub, kleepige see — ilma selleta me aidata ei saa.</string>
     <string name="feedback_reports_off_title">Anonüümsed aruanded on välja lülitatud</string>
     <string name="feedback_reports_off_message">Teie probleemi uurimiseks vajame selle rakenduse logisid. Puudutage Jätka ja Kane Music 金 lülitab anonüümsed aruanded uuesti sisse ning saadab logid.</string>
@@ -339,7 +339,7 @@
 
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Logi sisse YouTube'iga</string>
-    <string name="signin_preface_subtitle">ja saa kõik YouTube'i funktsioonid YMusicus</string>
+    <string name="signin_preface_subtitle">ja saa kõik YouTube'i funktsioonid Kane Music 金us</string>
     <string name="signin_enables">Sisselogimine võimaldab:</string>
     <string name="signin_feature_home">Isikupärastatud YouTube'i avalehe voog</string>
     <string name="signin_feature_subscriptions">Tellimuste voog</string>
@@ -352,7 +352,7 @@
     <string name="signin_screen_title">Sisselogimine</string>
     <string name="signin_loading">Sisselogimise laadimine…</string>
     <string name="signin_unavailable">Sisselogimine pole selles seadmes veel saadaval</string>
-    <string name="signin_qr_title">Skanni YMusicu rakendusega</string>
+    <string name="signin_qr_title">Skanni Kane Music 金u rakendusega</string>
     <string name="signin_qr_hint">Ava telefonis Kane Music 金 → Sätted → Seo seadmed → Ava kaamera ja skanni see kood.</string>
     <string name="signin_qr_waiting">Telefoni ootamine…</string>
     <string name="signin_qr_sas_hint">Telefon näitab sama koodi. Saada ainult siis, kui need ühtivad.</string>
@@ -379,7 +379,7 @@
     <string name="signin_paste_no_cookie_title">Sellel päringul pole küpsiseid</string>
     <string name="signin_paste_no_cookie_body">Kasuta Copy as cURL mõnel teisel päringul, eelistatavalt Fetch/XHR, näiteks:\nwww.youtube.com/generate_204\nwww.youtube.com/getDatasyncIdsEndpoint</string>
     <string name="signin_paste_no_cookie_ok">Selge</string>
-    <string name="cd_device_link_qr">QR-kood YMusicu rakendusega skannimiseks</string>
+    <string name="cd_device_link_qr">QR-kood Kane Music 金u rakendusega skannimiseks</string>
     <string name="settings_link_devices">Seo seadmed</string>
     <string name="settings_link_devices_hint">Logi arvutis sisse, skannides selle QR-koodi</string>
     <string name="device_link_title">Seo seadmed</string>
@@ -550,8 +550,8 @@
     <string name="folder_picker_use_folder">Kasuta seda kausta</string>
     <string name="folder_picker_empty">Siin pole kaustu</string>
     <string name="folder_picker_storage_denied">Kausta valimiseks luba seadetes juurdepääs oma muusikafailidele.</string>
-    <string name="folder_picker_companion_message">Sellel seadmel pole kaustavalijat. Kaustade valimiseks laadi sellelt lingilt alla ja installi Kane Music 金 Files – väike YMusicu abirakendus – ning proovi uuesti.</string>
-    <string name="folder_picker_companion_update">Kane Music 金 Files vajab selle YMusicu versiooniga töötamiseks värskendust. Laadi sellelt lingilt alla ja installi uusim versioon ning proovi uuesti.</string>
+    <string name="folder_picker_companion_message">Sellel seadmel pole kaustavalijat. Kaustade valimiseks laadi sellelt lingilt alla ja installi Kane Music 金 Files – väike Kane Music 金u abirakendus – ning proovi uuesti.</string>
+    <string name="folder_picker_companion_update">Kane Music 金 Files vajab selle Kane Music 金u versiooniga töötamiseks värskendust. Laadi sellelt lingilt alla ja installi uusim versioon ning proovi uuesti.</string>
     <string name="folder_picker_companion_open">Ava link</string>
     <string name="folder_picker_missing">Selles seadmes pole kaustavalijat, seega ei saa kausta valida.</string>
     <string name="error_supervised_account">See Google'i konto on järelevalve all, seega ei saa YouTube'i siin kasutada. Logi välja või vaheta teise konto vastu.</string>
@@ -667,7 +667,7 @@
     <string name="download_kbps">%1$d kbps</string>
 
     <!-- Windows refused a native library (desktop) -->
-    <string name="native_blocked">Windows blokeeris osa YMusicust.</string>
+    <string name="native_blocked">Windows blokeeris osa Kane Music 金ust.</string>
     <string name="media_engine_unavailable">Muusikat ja videoid ei saa siin esitada, kuid saate endiselt sirvida ja otsida.</string>
     <string name="native_blocked_help">Töö- või koolisarvutis paluge administraatoril Kane Music 金 lubada. Oma arvutis kontrollige Smart App Controli jaotises Windowsi turve.</string>
     <!-- A feed reloading in place (desktop) -->

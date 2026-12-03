@@ -4,5 +4,5 @@
     <!-- Shown when there is no artwork to derive the background from (the YMusic accent). -->
     <color name="widget_fallback">#FF8261DD</color>
     <color name="widget_card_fallback">#FF2E2252</color>
-    <string name="widget_brand" translatable="false">YMUSIC</string>
+    <string name="widget_brand" translatable="false">KANE MUSIC 金</string>
 </resources>
