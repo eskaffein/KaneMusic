@@ -10,18 +10,74 @@
 #define AFX_FIR 32
 #define AFX_FFT 2048
 #define AFX_VIS_CAP 65536 /* power of two; > the deepest sink delay (~1.3s at 48k) */
-#define AFX_BASS_HZ 150.f
-#define AFX_LIMIT 32112.f /* -0.18 dBFS on the s16 scale */
-#define AFX_LIMIT_RELEASE_S 0.045f
+#define AFX_BASS_HZ 135.f
+#define AFX_LIMIT 31850.f /* -0.25 dBFS brickwall ceiling on s16 scale */
+#define AFX_LIMIT_RELEASE_S 0.038f
 #define AFX_LIMIT_ABSORB_DB 9.f
 #define AFX_MAKEUP_DB 5.f
 #define AFX_GRID 48
+#define AFX_ADAPT_HOP 256
 #define PI 3.14159265358979323846f
 
 typedef struct {
     float b0, b1, b2, a1, a2;
     float z1[2], z2[2];
 } Biquad;
+
+/* 2-pole Butterworth low-pass state for sidechain & 3-band crossover splitting. */
+typedef struct {
+    float b0, b1, b2, a1, a2;
+    float z1[2], z2[2];
+} Lp2;
+
+typedef struct {
+    int on;
+    /* Sidechain analysis filters (channel 0 = mono sum) */
+    Biquad k_shelf;
+    Biquad k_hp;
+    Lp2 ana_130;
+    Lp2 ana_550;
+    Lp2 ana_3800;
+
+    /* 3-band stereo crossovers (160 Hz and 3200 Hz) */
+    Lp2 xo_low;
+    Lp2 xo_mid;
+
+    /* Hop accumulators */
+    int hop_n;
+    double acc_k_sq;
+    double acc_bass_sq;
+    double acc_lowmid_sq;
+    double acc_vocal_sq;
+    double acc_high_sq;
+    float hop_peak;
+
+    /* Smoothed musical character state */
+    float env_rms_fast;
+    float env_rms_prog;
+    float env_peak;
+    float s_bass;
+    float s_lowmid;
+    float s_vocal;
+    float s_high;
+
+    /* Dynamic EQ & Auto-Gain state */
+    float cur_bands[AFX_BANDS];
+    float target_bands[AFX_BANDS];
+    float cur_bass_shelf;
+    float target_bass_shelf;
+    float cur_agc_db;
+    float target_agc_db;
+    float agc_lin;
+
+    /* 3-band compressor envelopes & time constants */
+    float env_c_low;
+    float env_c_mid;
+    float env_c_high;
+    float att_low, rel_low;
+    float att_mid, rel_mid;
+    float att_high, rel_high;
+} AdaptiveDsp;
 
 struct AudioFx {
     pthread_mutex_t mu;
@@ -39,6 +95,7 @@ struct AudioFx {
     float lim_gain;
     float lim_release;
     int color_on;
+    AdaptiveDsp ad;
     float *inbuf;
     int in_n;
     int in_cap;
@@ -72,6 +129,12 @@ static const float k_hz[AFX_BANDS] = {
     31.f, 62.f, 125.f, 250.f, 500.f, 1000.f, 2000.f, 4000.f, 8000.f, 16000.f,
 };
 
+/* Default Adaptive / TikTok signature curve used to engage real-time Adaptive DSP
+ * while keeping all other presets and manual fader tweaks 100% manual. */
+static const float k_adaptive_sig[AFX_BANDS] = {
+    6.f, 5.f, 2.f, -2.f, -2.f, 1.f, 3.f, 5.f, 5.f, 4.f,
+};
+
 static float clampf(float x, float lo, float hi)
 {
     if (x < lo)
@@ -90,9 +153,56 @@ static int16_t sat16(float x)
     return (int16_t)x;
 }
 
+static int is_adaptive_curve(const float bands[AFX_BANDS])
+{
+    int i;
+    for (i = 0; i < AFX_BANDS; i++) {
+        if (fabsf(bands[i] - k_adaptive_sig[i]) > 0.15f)
+            return 0;
+    }
+    return 1;
+}
+
 static void bq_clear(Biquad *b)
 {
-    b->z1[0] = b->z1[1] = b->z2[0] = b->z2[1] = 0;
+    b->z1[0] = b->z1[1] = b->z2[0] = b->z2[1] = 0.f;
+}
+
+static void lp2_clear(Lp2 *f)
+{
+    f->z1[0] = f->z1[1] = f->z2[0] = f->z2[1] = 0.f;
+}
+
+static void lp2_design(Lp2 *f, float fs, float fc)
+{
+    float w0, c, s, alpha, b0, b1, b2, a0, a1, a2;
+    if (fs < 1.f)
+        fs = 48000.f;
+    if (fc > fs * 0.45f)
+        fc = fs * 0.45f;
+    w0 = 2.f * PI * fc / fs;
+    c = cosf(w0);
+    s = sinf(w0);
+    alpha = s / sqrtf(2.f);
+    b0 = (1.f - c) * 0.5f;
+    b1 = 1.f - c;
+    b2 = (1.f - c) * 0.5f;
+    a0 = 1.f + alpha;
+    a1 = -2.f * c;
+    a2 = 1.f - alpha;
+    f->b0 = b0 / a0;
+    f->b1 = b1 / a0;
+    f->b2 = b2 / a0;
+    f->a1 = a1 / a0;
+    f->a2 = a2 / a0;
+}
+
+static float lp2_tick(Lp2 *f, int ch, float x)
+{
+    float y = f->b0 * x + f->z1[ch];
+    f->z1[ch] = f->b1 * x - f->a1 * y + f->z2[ch];
+    f->z2[ch] = f->b2 * x - f->a2 * y;
+    return y;
 }
 
 /* Designers keep z1/z2: a retune mid-stream must not zero the filter state (that clicks). */
@@ -100,8 +210,8 @@ static void bq_peak(Biquad *b, float fs, float f0, float db, float q)
 {
     float a, w0, c, s, alpha, b0, b1, b2, a0, a1, a2;
     if (fs < 1.f || f0 >= fs * 0.48f || fabsf(db) < 0.05f) {
-        b->b0 = 1;
-        b->b1 = b->b2 = b->a1 = b->a2 = 0;
+        b->b0 = 1.f;
+        b->b1 = b->b2 = b->a1 = b->a2 = 0.f;
         return;
     }
     a = powf(10.f, db / 40.f);
@@ -126,8 +236,8 @@ static void bq_lowshelf(Biquad *b, float fs, float f0, float db)
 {
     float a, w0, c, s, alpha, sq, b0, b1, b2, a0, a1, a2;
     if (fs < 1.f || fabsf(db) < 0.05f) {
-        b->b0 = 1;
-        b->b1 = b->b2 = b->a1 = b->a2 = 0;
+        b->b0 = 1.f;
+        b->b1 = b->b2 = b->a1 = b->a2 = 0.f;
         return;
     }
     a = powf(10.f, db / 40.f);
@@ -142,6 +252,52 @@ static void bq_lowshelf(Biquad *b, float fs, float f0, float db)
     a0 = (a + 1.f) + (a - 1.f) * c + sq;
     a1 = -2.f * ((a - 1.f) + (a + 1.f) * c);
     a2 = (a + 1.f) + (a - 1.f) * c - sq;
+    b->b0 = b0 / a0;
+    b->b1 = b1 / a0;
+    b->b2 = b2 / a0;
+    b->a1 = a1 / a0;
+    b->a2 = a2 / a0;
+}
+
+static void bq_highshelf(Biquad *b, float fs, float f0, float db, float q)
+{
+    float a, w0, c, s, alpha, sq, b0, b1, b2, a0, a1, a2;
+    if (fs < 1.f)
+        fs = 48000.f;
+    a = powf(10.f, db / 40.f);
+    w0 = 2.f * PI * f0 / fs;
+    c = cosf(w0);
+    s = sinf(w0);
+    alpha = s / (2.f * q);
+    sq = 2.f * sqrtf(a) * alpha;
+    b0 = a * ((a + 1.f) + (a - 1.f) * c + sq);
+    b1 = -2.f * a * ((a - 1.f) + (a + 1.f) * c);
+    b2 = a * ((a + 1.f) + (a - 1.f) * c - sq);
+    a0 = (a + 1.f) - (a - 1.f) * c + sq;
+    a1 = 2.f * ((a - 1.f) - (a + 1.f) * c);
+    a2 = (a + 1.f) - (a - 1.f) * c - sq;
+    b->b0 = b0 / a0;
+    b->b1 = b1 / a0;
+    b->b2 = b2 / a0;
+    b->a1 = a1 / a0;
+    b->a2 = a2 / a0;
+}
+
+static void bq_highpass(Biquad *b, float fs, float f0, float q)
+{
+    float w0, c, s, alpha, b0, b1, b2, a0, a1, a2;
+    if (fs < 1.f)
+        fs = 48000.f;
+    w0 = 2.f * PI * f0 / fs;
+    c = cosf(w0);
+    s = sinf(w0);
+    alpha = s / (2.f * q);
+    b0 = (1.f + c) * 0.5f;
+    b1 = -(1.f + c);
+    b2 = (1.f + c) * 0.5f;
+    a0 = 1.f + alpha;
+    a1 = -2.f * c;
+    a2 = 1.f - alpha;
     b->b0 = b0 / a0;
     b->b1 = b1 / a0;
     b->b2 = b2 / a0;
@@ -165,6 +321,172 @@ static float bq_tick(Biquad *b, int ch, float x)
     b->z1[ch] = b->b1 * x - b->a1 * y + b->z2[ch];
     b->z2[ch] = b->b2 * x - b->a2 * y;
     return y;
+}
+
+static void adaptive_design(AdaptiveDsp *ad, float fs)
+{
+    if (fs < 8000.f)
+        fs = 48000.f;
+    /* ITU-R BS.1770 K-weighting approximation valid across all sample rates */
+    bq_highshelf(&ad->k_shelf, fs, 1681.f, 4.0f, 0.707f);
+    bq_highpass(&ad->k_hp, fs, 38.f, 0.50f);
+
+    /* 4-band real-time spectral character splitters */
+    lp2_design(&ad->ana_130, fs, 130.f);
+    lp2_design(&ad->ana_550, fs, 550.f);
+    lp2_design(&ad->ana_3800, fs, 3800.f);
+
+    /* 3-band multiband compressor crossovers */
+    lp2_design(&ad->xo_low, fs, 160.f);
+    lp2_design(&ad->xo_mid, fs, 3200.f);
+
+    /* Multiband compressor attack/release coefficients */
+    ad->att_low = 1.f - expf(-1.f / (0.010f * fs));
+    ad->rel_low = 1.f - expf(-1.f / (0.085f * fs));
+    ad->att_mid = 1.f - expf(-1.f / (0.008f * fs));
+    ad->rel_mid = 1.f - expf(-1.f / (0.110f * fs));
+    ad->att_high = 1.f - expf(-1.f / (0.003f * fs));
+    ad->rel_high = 1.f - expf(-1.f / (0.055f * fs));
+}
+
+static void adaptive_reset_state(AdaptiveDsp *ad)
+{
+    int i;
+    bq_clear(&ad->k_shelf);
+    bq_clear(&ad->k_hp);
+    lp2_clear(&ad->ana_130);
+    lp2_clear(&ad->ana_550);
+    lp2_clear(&ad->ana_3800);
+    lp2_clear(&ad->xo_low);
+    lp2_clear(&ad->xo_mid);
+
+    ad->hop_n = 0;
+    ad->acc_k_sq = 0.0;
+    ad->acc_bass_sq = 0.0;
+    ad->acc_lowmid_sq = 0.0;
+    ad->acc_vocal_sq = 0.0;
+    ad->acc_high_sq = 0.0;
+    ad->hop_peak = 0.f;
+
+    /* Neutral starting priors before the first 300 ms of audio settles */
+    ad->env_rms_fast = 0.14f;
+    ad->env_rms_prog = 0.14f;
+    ad->env_peak = 0.35f;
+    ad->s_bass = 0.34f;
+    ad->s_lowmid = 0.24f;
+    ad->s_vocal = 0.28f;
+    ad->s_high = 0.14f;
+
+    for (i = 0; i < AFX_BANDS; i++) {
+        ad->cur_bands[i] = k_adaptive_sig[i] * 0.65f;
+        ad->target_bands[i] = k_adaptive_sig[i] * 0.65f;
+    }
+    ad->cur_bass_shelf = 2.5f;
+    ad->target_bass_shelf = 2.5f;
+    ad->cur_agc_db = 3.5f;
+    ad->target_agc_db = 3.5f;
+    ad->agc_lin = powf(10.f, 3.5f / 20.f);
+
+    ad->env_c_low = 0.f;
+    ad->env_c_mid = 0.f;
+    ad->env_c_high = 0.f;
+}
+
+/* Given real-time spectral energy distribution & loudness, compute ideal target
+ * EQ curve and loudness compensation gain for the current track. */
+static void adaptive_solve_targets(AudioFx *fx)
+{
+    AdaptiveDsp *ad = &fx->ad;
+    float sum = ad->s_bass + ad->s_lowmid + ad->s_vocal + ad->s_high + 1e-6f;
+    float r_bass = ad->s_bass / sum;
+    float r_lowmid = ad->s_lowmid / sum;
+    float r_vocal = ad->s_vocal / sum;
+    float r_high = ad->s_high / sum;
+
+    /* 1. Bass weight: boost thin/acoustic tracks, tame sub-rumble on heavy EDM/remixes */
+    float bass_need = clampf((0.35f - r_bass) / 0.20f, -1.0f, 1.0f);
+    float sub_31 = clampf(3.2f + bass_need * 3.0f, 0.5f, 6.5f);
+    float punch_62 = clampf(4.8f + bass_need * 2.2f, 2.5f, 7.2f);
+    float body_125 = clampf(2.2f + bass_need * 1.6f, 0.5f, 4.2f);
+
+    /* 2. Mud / boxiness reduction (250 Hz & 500 Hz) */
+    float mud_excess = clampf((r_lowmid - 0.21f) / 0.14f, 0.0f, 1.0f);
+    float cut_250 = -1.5f - mud_excess * 2.7f;
+    float cut_500 = -1.0f - mud_excess * 2.2f;
+
+    /* 3. Vocal clarity & presence lift (1 kHz, 2 kHz, 4 kHz) */
+    float vocal_need = clampf((0.30f - r_vocal) / 0.16f, -0.5f, 1.0f);
+    float lift_1k = clampf(1.2f + vocal_need * 1.4f, 0.5f, 2.8f);
+    float lift_2k = clampf(2.6f + vocal_need * 1.8f, 1.2f, 4.5f);
+    float lift_4k = clampf(3.8f + vocal_need * 1.8f, 2.0f, 5.8f);
+
+    /* 4. Air & sparkle (8 kHz & 16 kHz) */
+    float air_need = clampf((0.13f - r_high) / 0.09f, -0.5f, 1.0f);
+    float air_8k = clampf(3.8f + air_need * 2.0f, 1.8f, 6.0f);
+    float air_16k = clampf(3.4f + air_need * 1.8f, 1.5f, 5.5f);
+
+    ad->target_bands[0] = sub_31;
+    ad->target_bands[1] = punch_62;
+    ad->target_bands[2] = body_125;
+    ad->target_bands[3] = cut_250;
+    ad->target_bands[4] = cut_500;
+    ad->target_bands[5] = lift_1k;
+    ad->target_bands[6] = lift_2k;
+    ad->target_bands[7] = lift_4k;
+    ad->target_bands[8] = air_8k;
+    ad->target_bands[9] = air_16k;
+
+    /* Combine adaptive bass shelf with user's Bass knob trim (-12..+12 dB relative to +4 dB default) */
+    float user_bass_trim = (fx->bass_db - 4.0f) * 0.65f;
+    ad->target_bass_shelf = clampf(2.5f + bass_need * 2.0f + user_bass_trim, -4.0f, 8.5f);
+
+    /* 5. Smart LUFS-style Auto-Gain: bring quiet songs up to -11.0 dBFS K-weighted RMS */
+    float prog_db = 20.0f * log10f(ad->env_rms_prog + 1e-6f);
+    float crest = clampf(ad->env_peak / (ad->env_rms_fast + 1e-6f), 1.4f, 8.0f);
+    /* Dynamic tracks (high crest) get slightly gentler boost so transients stay punchy */
+    float target_lufs = -10.8f - clampf((crest - 3.0f) * 0.35f, 0.0f, 1.5f);
+    float needed_db = clampf(target_lufs - prog_db, 0.0f, 10.5f);
+
+    /* User PRE fader (+12 dB default = 100% adaptive intensity; lower values scale down) */
+    float pre_scale = clampf((fx->preamp_db + 12.0f) / 24.0f, 0.0f, 1.0f);
+    ad->target_agc_db = needed_db * (0.25f + 0.75f * pre_scale);
+}
+
+static void adaptive_retune_filters(AudioFx *fx)
+{
+    AdaptiveDsp *ad = &fx->ad;
+    float fs = (float)(fx->rate > 0 ? fx->rate : 48000);
+    int i;
+    /* Smooth parameter transitions (~220 ms) so EQ curves morph without zipper noise */
+    float alpha = 0.025f;
+    for (i = 0; i < AFX_BANDS; i++) {
+        ad->cur_bands[i] += (ad->target_bands[i] - ad->cur_bands[i]) * alpha;
+        bq_peak(&fx->peak[i], fs, k_hz[i], ad->cur_bands[i], 1.35f);
+    }
+    ad->cur_bass_shelf += (ad->target_bass_shelf - ad->cur_bass_shelf) * alpha;
+    bq_lowshelf(&fx->bass, fs, AFX_BASS_HZ, ad->cur_bass_shelf);
+
+    ad->cur_agc_db += (ad->target_agc_db - ad->cur_agc_db) * 0.018f;
+    ad->agc_lin = powf(10.f, ad->cur_agc_db / 20.f);
+}
+
+/* Soft-knee downward compressor gain for a band envelope `env` above `thresh`. */
+static float band_comp_gain(float env, float thresh, float ratio, float makeup)
+{
+    if (env <= thresh)
+        return makeup;
+    float over = env / thresh;
+    float slope = 1.f - 1.f / ratio;
+    return makeup * powf(over, -slope);
+}
+
+/* Subtle warm harmonic saturation on sub-bass so small speakers reproduce deep bass clearly. */
+static float warm_bass_sat(float x)
+{
+    float n = x / 32768.f;
+    float s = tanhf(n * 1.45f) / 1.45f;
+    /* Blend 85% clean fundamental + 15% warm saturated harmonics */
+    return (0.85f * n + 0.15f * s) * 32768.f;
 }
 
 /* ITU-R BS.1770 K-weighting at 48 kHz (pre-filter shelf + RLB high-pass): a loudness-perception weight. */
@@ -205,6 +527,26 @@ static void rebuild(AudioFx *fx)
     int i;
     float loudness, max_boost, pre_db;
     float fs = (float)(fx->rate > 0 ? fx->rate : 48000);
+    int was_adaptive = fx->ad.on;
+
+    fx->ad.on = is_adaptive_curve(fx->bands);
+    fx->lim_release = 1.f - expf(-1.f / (AFX_LIMIT_RELEASE_S * fs));
+
+    if (fx->ad.on) {
+        fx->color_on = 1;
+        fx->pre = 1.f;
+        if (!was_adaptive) {
+            adaptive_design(&fx->ad, fs);
+            adaptive_reset_state(&fx->ad);
+        }
+        adaptive_solve_targets(fx);
+        for (i = 0; i < AFX_BANDS; i++)
+            bq_peak(&fx->peak[i], fs, k_hz[i], fx->ad.cur_bands[i], 1.35f);
+        bq_lowshelf(&fx->bass, fs, AFX_BASS_HZ, fx->ad.cur_bass_shelf);
+        return;
+    }
+
+    /* Manual EQ / Static Preset Mode */
     fx->color_on = 0;
     for (i = 0; i < AFX_BANDS; i++) {
         bq_peak(&fx->peak[i], fs, k_hz[i], fx->bands[i], 1.4f);
@@ -221,7 +563,6 @@ static void rebuild(AudioFx *fx)
     fx->pre = powf(10.f, (clampf(pre_db, -12.f, AFX_MAKEUP_DB) + fx->preamp_db) / 20.f);
     if (fabsf(fx->preamp_db) >= 0.05f)
         fx->color_on = 1;
-    fx->lim_release = 1.f - expf(-1.f / (AFX_LIMIT_RELEASE_S * fs));
     if (fabsf(fx->width - 1.f) >= 0.02f)
         fx->color_on = 1;
     if (fabsf(fx->volume - 1.f) >= 0.001f)
@@ -243,6 +584,8 @@ AudioFx *audio_fx_create(void)
         free(fx);
         return NULL;
     }
+    adaptive_design(&fx->ad, 48000.f);
+    adaptive_reset_state(&fx->ad);
     rebuild(fx);
     return fx;
 }
@@ -288,6 +631,9 @@ void audio_fx_reset(AudioFx *fx)
         bq_clear(&fx->peak[i]);
     bq_clear(&fx->bass);
     fx->lim_gain = 1.f;
+    adaptive_reset_state(&fx->ad);
+    if (fx->ad.on)
+        rebuild(fx);
     memset(fx->vis, 0, sizeof(fx->vis));
     memset(fx->vis_hold, 0, sizeof(fx->vis_hold));
     fx->vis_w = 0;
@@ -306,6 +652,8 @@ void audio_fx_set_rate(AudioFx *fx, int rate)
         return;
     }
     fx->rate = rate;
+    adaptive_design(&fx->ad, (float)rate);
+    adaptive_reset_state(&fx->ad);
     rebuild(fx);
     for (i = 0; i < AFX_BANDS; i++)
         bq_clear(&fx->peak[i]);
@@ -498,6 +846,154 @@ int audio_fx_levels(AudioFx *fx, float *out, int n, int delay_frames)
     return got;
 }
 
+static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nch)
+{
+    AdaptiveDsp *ad = &fx->ad;
+    int i, c;
+    /* Multiband compressor thresholds on 16-bit PCM scale */
+    const float th_low = 32768.f * 0.21f;  /* -13.5 dBFS */
+    const float th_mid = 32768.f * 0.168f; /* -15.5 dBFS */
+    const float th_high = 32768.f * 0.133f; /* -17.5 dBFS */
+    const float mk_low = 1.24f;  /* +1.9 dB */
+    const float mk_mid = 1.28f;  /* +2.1 dB */
+    const float mk_high = 1.18f; /* +1.4 dB */
+
+    for (i = 0; i < frames; i++) {
+        float raw_l = (float)s16[i * nch];
+        float raw_r = nch > 1 ? (float)s16[i * nch + 1] : raw_l;
+
+        /* 1. Sidechain real-time audio character sensing (normalized -1..+1) */
+        float m = 0.5f * (raw_l + raw_r) * (1.f / 32768.f);
+        float mk = bq_tick(&ad->k_hp, 0, bq_tick(&ad->k_shelf, 0, m));
+        float b1 = lp2_tick(&ad->ana_130, 0, m);
+        float b2 = lp2_tick(&ad->ana_550, 0, m) - b1;
+        float b3 = lp2_tick(&ad->ana_3800, 0, m) - (b1 + b2);
+        float b4 = m - (b1 + b2 + b3);
+        float absm = fabsf(m);
+
+        ad->acc_k_sq += (double)(mk * mk);
+        ad->acc_bass_sq += (double)(b1 * b1);
+        ad->acc_lowmid_sq += (double)(b2 * b2);
+        ad->acc_vocal_sq += (double)(b3 * b3);
+        ad->acc_high_sq += (double)(b4 * b4);
+        if (absm > ad->hop_peak)
+            ad->hop_peak = absm;
+        ad->hop_n++;
+
+        if (ad->hop_n >= AFX_ADAPT_HOP) {
+            float inv_n = 1.f / (float)ad->hop_n;
+            float rms_k = sqrtf((float)(ad->acc_k_sq * (double)inv_n) + 1e-12f);
+            float e_b = (float)(ad->acc_bass_sq * (double)inv_n);
+            float e_lm = (float)(ad->acc_lowmid_sq * (double)inv_n);
+            float e_v = (float)(ad->acc_vocal_sq * (double)inv_n);
+            float e_h = (float)(ad->acc_high_sq * (double)inv_n);
+
+            /* Silence gate (-45.2 dBFS): never amplify background noise during pauses */
+            if (rms_k > 0.0055f) {
+                ad->env_rms_fast += (rms_k - ad->env_rms_fast) * 0.020f;
+                ad->env_rms_prog += (rms_k - ad->env_rms_prog) * 0.0035f;
+                if (ad->hop_peak > ad->env_peak)
+                    ad->env_peak += (ad->hop_peak - ad->env_peak) * 0.35f;
+                else
+                    ad->env_peak += (ad->hop_peak - ad->env_peak) * 0.015f;
+
+                ad->s_bass += (e_b - ad->s_bass) * 0.015f;
+                ad->s_lowmid += (e_lm - ad->s_lowmid) * 0.015f;
+                ad->s_vocal += (e_v - ad->s_vocal) * 0.015f;
+                ad->s_high += (e_h - ad->s_high) * 0.015f;
+                adaptive_solve_targets(fx);
+            } else {
+                /* Gentle relaxation during silence so next track starts cleanly */
+                ad->target_agc_db += (3.5f - ad->target_agc_db) * 0.004f;
+            }
+
+            adaptive_retune_filters(fx);
+
+            ad->hop_n = 0;
+            ad->acc_k_sq = 0.0;
+            ad->acc_bass_sq = 0.0;
+            ad->acc_lowmid_sq = 0.0;
+            ad->acc_vocal_sq = 0.0;
+            ad->acc_high_sq = 0.0;
+            ad->hop_peak = 0.f;
+        }
+
+        /* 2. Apply Adaptive 10-Band EQ + Bass Shelf + Smart LUFS Auto-Gain */
+        float l = raw_l * ad->agc_lin;
+        float r = raw_r * ad->agc_lin;
+        for (c = 0; c < AFX_BANDS; c++) {
+            l = bq_tick(&fx->peak[c], 0, l);
+            if (nch > 1)
+                r = bq_tick(&fx->peak[c], 1, r);
+        }
+        l = bq_tick(&fx->bass, 0, l);
+        if (nch > 1)
+            r = bq_tick(&fx->bass, 1, r);
+
+        /* 3. Split into 3 Phase-Aligned Bands (Low < 160 Hz, Mid 160-3200 Hz, High > 3200 Hz) */
+        float low_l = lp2_tick(&ad->xo_low, 0, l);
+        float mid_l = lp2_tick(&ad->xo_mid, 0, l) - low_l;
+        float high_l = l - (low_l + mid_l);
+
+        float low_r = nch > 1 ? lp2_tick(&ad->xo_low, 1, r) : low_l;
+        float mid_r = nch > 1 ? (lp2_tick(&ad->xo_mid, 1, r) - low_r) : mid_l;
+        float high_r = nch > 1 ? (r - (low_r + mid_r)) : high_l;
+
+        /* Keep sub-bass mono-centered for maximum punch & phase solidity */
+        float low_mono = 0.5f * (low_l + low_r);
+
+        /* 4. Independent 3-Band Dynamic Compression (prevents bass drops from squashing vocals) */
+        float det_low = fabsf(low_mono);
+        float a_low = det_low > ad->env_c_low ? ad->att_low : ad->rel_low;
+        ad->env_c_low += (det_low - ad->env_c_low) * a_low;
+        float g_low = band_comp_gain(ad->env_c_low, th_low, 3.2f, mk_low);
+        low_mono = warm_bass_sat(low_mono * g_low);
+
+        float det_mid = fmaxf(fabsf(mid_l), fabsf(mid_r));
+        float a_mid = det_mid > ad->env_c_mid ? ad->att_mid : ad->rel_mid;
+        ad->env_c_mid += (det_mid - ad->env_c_mid) * a_mid;
+        float g_mid = band_comp_gain(ad->env_c_mid, th_mid, 2.4f, mk_mid);
+        mid_l *= g_mid;
+        mid_r *= g_mid;
+
+        float det_high = fmaxf(fabsf(high_l), fabsf(high_r));
+        float a_high = det_high > ad->env_c_high ? ad->att_high : ad->rel_high;
+        ad->env_c_high += (det_high - ad->env_c_high) * a_high;
+        float g_high = band_comp_gain(ad->env_c_high, th_high, 2.2f, mk_high);
+        high_l *= g_high;
+        high_r *= g_high;
+
+        /* 5. Stereo widening applied only to Mid & High bands (never muddying bass) */
+        if (nch > 1 && fabsf(fx->width - 1.f) >= 0.02f) {
+            float m_mid = 0.5f * (mid_l + mid_r);
+            float s_mid = 0.5f * (mid_l - mid_r) * fx->width;
+            mid_l = m_mid + s_mid;
+            mid_r = m_mid - s_mid;
+
+            float m_hi = 0.5f * (high_l + high_r);
+            float s_hi = 0.5f * (high_l - high_r) * (1.f + (fx->width - 1.f) * 0.85f);
+            high_l = m_hi + s_hi;
+            high_r = m_hi - s_hi;
+        }
+
+        /* 6. Sum 3 bands + Brickwall Peak Limiter */
+        l = low_mono + mid_l + high_l;
+        r = low_mono + mid_r + high_r;
+
+        float peak = fmaxf(fabsf(l), nch > 1 ? fabsf(r) : 0.f);
+        float target = peak > AFX_LIMIT ? AFX_LIMIT / peak : 1.f;
+        if (target < fx->lim_gain)
+            fx->lim_gain = target;
+        else
+            fx->lim_gain += (target - fx->lim_gain) * fx->lim_release;
+
+        float y = fx->lim_gain * fx->volume;
+        s16[i * nch] = sat16(l * y);
+        if (nch > 1)
+            s16[i * nch + 1] = sat16(r * y);
+    }
+}
+
 void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch)
 {
     int i, c, nch;
@@ -505,7 +1001,9 @@ void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch)
         return;
     nch = ch < 1 ? 1 : (ch > 2 ? 2 : ch);
     pthread_mutex_lock(&fx->mu);
-    if (fx->color_on) {
+    if (fx->ad.on) {
+        process_adaptive_block(fx, s16, frames, nch);
+    } else if (fx->color_on) {
         for (i = 0; i < frames; i++) {
             float l, r, mid, side, y, peak, target;
             l = (float)s16[i * nch] * fx->pre;
