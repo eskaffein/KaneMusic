@@ -1,6 +1,6 @@
 # Kane Music 金 Terms of Use & Privacy Policy
 
-_Last updated: October 19, 2026_
+_Last updated: December 5, 2026
 
 ## Terms of use
 
@@ -73,4 +73,4 @@ using Kane Music 金 after a change, you accept the new version.
 ## Contact
 
 Open an issue at [github.com/eskaffein/KaneMusic/issues](https://github.com/eskaffein/KaneMusic/issues)
-or email `contact@kanemusic.web.app`.
+or Telegram `[https://t.me/kane_musicplayer](https://t.me/kane_musicplayer)`.
