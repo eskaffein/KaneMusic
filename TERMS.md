@@ -73,4 +73,4 @@ using Kane Music 金 after a change, you accept the new version.
 ## Contact
 
 Open an issue at [github.com/eskaffein/KaneMusic/issues](https://github.com/eskaffein/KaneMusic/issues)
-or Telegram `[https://t.me/kane_musicplayer](https://t.me/kane_musicplayer)`.
+or Telegram https://t.me/kane_musicplayer.
