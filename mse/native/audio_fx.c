@@ -70,13 +70,14 @@ typedef struct {
     float target_agc_db;
     float agc_lin;
 
-    /* 3-band compressor envelopes & time constants */
+    /* 3-band compressor envelopes, time constants & bass harmonic DC blocker */
     float env_c_low;
     float env_c_mid;
     float env_c_high;
     float att_low, rel_low;
     float att_mid, rel_mid;
     float att_high, rel_high;
+    float bass_dc_z[2];
 } AdaptiveDsp;
 
 struct AudioFx {
@@ -340,9 +341,9 @@ static void adaptive_design(AdaptiveDsp *ad, float fs)
     lp2_design(&ad->xo_low, fs, 160.f);
     lp2_design(&ad->xo_mid, fs, 3200.f);
 
-    /* Multiband compressor attack/release coefficients */
-    ad->att_low = 1.f - expf(-1.f / (0.010f * fs));
-    ad->rel_low = 1.f - expf(-1.f / (0.085f * fs));
+    /* Multiband compressor attack/release coefficients (145 ms low-band release for warm bloom) */
+    ad->att_low = 1.f - expf(-1.f / (0.014f * fs));
+    ad->rel_low = 1.f - expf(-1.f / (0.145f * fs));
     ad->att_mid = 1.f - expf(-1.f / (0.008f * fs));
     ad->rel_mid = 1.f - expf(-1.f / (0.110f * fs));
     ad->att_high = 1.f - expf(-1.f / (0.003f * fs));
@@ -390,6 +391,8 @@ static void adaptive_reset_state(AdaptiveDsp *ad)
     ad->env_c_low = 0.f;
     ad->env_c_mid = 0.f;
     ad->env_c_high = 0.f;
+    ad->bass_dc_z[0] = 0.f;
+    ad->bass_dc_z[1] = 0.f;
 }
 
 /* Given real-time spectral energy distribution & loudness, compute ideal target
@@ -480,13 +483,17 @@ static float band_comp_gain(float env, float thresh, float ratio, float makeup)
     return makeup * powf(over, -slope);
 }
 
-/* Subtle warm harmonic saturation on sub-bass so small speakers reproduce deep bass clearly. */
-static float warm_bass_sat(float x)
+/* Warm sub-bass bloom: asymmetric saturation generating 2nd-order even harmonics + DC blocker. */
+static float warm_bass_sat(AdaptiveDsp *ad, int ch, float x)
 {
-    float n = x / 32768.f;
-    float s = tanhf(n * 1.45f) / 1.45f;
-    /* Blend 85% clean fundamental + 15% warm saturated harmonics */
-    return (0.85f * n + 0.15f * s) * 32768.f;
+    float n = clampf(x / 32768.f, -1.5f, 1.5f);
+    float asym = n + 0.22f * n * n;
+    float s = tanhf(asym * 1.55f) / 1.45f;
+    float dc = s - ad->bass_dc_z[ch];
+    ad->bass_dc_z[ch] += dc * 0.0008f;
+    float warm = s - ad->bass_dc_z[ch];
+    /* Blend 76% clean fundamental + 24% warm harmonic bloom */
+    return (0.76f * n + 0.24f * warm) * 32768.f;
 }
 
 /* ITU-R BS.1770 K-weighting at 48 kHz (pre-filter shelf + RLB high-pass): a loudness-perception weight. */
@@ -851,12 +858,12 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
     AdaptiveDsp *ad = &fx->ad;
     int i, c;
     /* Multiband compressor thresholds on 16-bit PCM scale */
-    const float th_low = 32768.f * 0.21f;  /* -13.5 dBFS */
-    const float th_mid = 32768.f * 0.168f; /* -15.5 dBFS */
+    const float th_low = 32768.f * 0.21f;   /* -13.5 dBFS */
+    const float th_mid = 32768.f * 0.168f;  /* -15.5 dBFS */
     const float th_high = 32768.f * 0.133f; /* -17.5 dBFS */
-    const float mk_low = 1.24f;  /* +1.9 dB */
-    const float mk_mid = 1.28f;  /* +2.1 dB */
-    const float mk_high = 1.18f; /* +1.4 dB */
+    const float mk_low = 1.29f;   /* +2.2 dB for warm sub-bass bloom */
+    const float mk_mid = 1.28f;   /* +2.1 dB */
+    const float mk_high = 1.18f;  /* +1.4 dB */
 
     for (i = 0; i < frames; i++) {
         float raw_l = (float)s16[i * nch];
@@ -939,15 +946,19 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         float mid_r = nch > 1 ? (lp2_tick(&ad->xo_mid, 1, r) - low_r) : mid_l;
         float high_r = nch > 1 ? (r - (low_r + mid_r)) : high_l;
 
-        /* Keep sub-bass mono-centered for maximum punch & phase solidity */
+        /* 80% mono center + 20% upper-bass stereo bloom for warm enveloping resonance */
         float low_mono = 0.5f * (low_l + low_r);
+        float low_side = nch > 1 ? (0.5f * (low_l - low_r) * 0.20f) : 0.f;
+        low_l = low_mono + low_side;
+        low_r = low_mono - low_side;
 
         /* 4. Independent 3-Band Dynamic Compression (prevents bass drops from squashing vocals) */
-        float det_low = fabsf(low_mono);
+        float det_low = fmaxf(fabsf(low_l), fabsf(low_r));
         float a_low = det_low > ad->env_c_low ? ad->att_low : ad->rel_low;
         ad->env_c_low += (det_low - ad->env_c_low) * a_low;
         float g_low = band_comp_gain(ad->env_c_low, th_low, 3.2f, mk_low);
-        low_mono = warm_bass_sat(low_mono * g_low);
+        low_l = warm_bass_sat(ad, 0, low_l * g_low);
+        low_r = nch > 1 ? warm_bass_sat(ad, 1, low_r * g_low) : low_l;
 
         float det_mid = fmaxf(fabsf(mid_l), fabsf(mid_r));
         float a_mid = det_mid > ad->env_c_mid ? ad->att_mid : ad->rel_mid;
@@ -963,7 +974,7 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         high_l *= g_high;
         high_r *= g_high;
 
-        /* 5. Stereo widening applied only to Mid & High bands (never muddying bass) */
+        /* 5. Stereo widening applied to Mid & High bands */
         if (nch > 1 && fabsf(fx->width - 1.f) >= 0.02f) {
             float m_mid = 0.5f * (mid_l + mid_r);
             float s_mid = 0.5f * (mid_l - mid_r) * fx->width;
@@ -977,8 +988,8 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         }
 
         /* 6. Sum 3 bands + Brickwall Peak Limiter */
-        l = low_mono + mid_l + high_l;
-        r = low_mono + mid_r + high_r;
+        l = low_l + mid_l + high_l;
+        r = low_r + mid_r + high_r;
 
         float peak = fmaxf(fabsf(l), nch > 1 ? fabsf(r) : 0.f);
         float target = peak > AFX_LIMIT ? AFX_LIMIT / peak : 1.f;
