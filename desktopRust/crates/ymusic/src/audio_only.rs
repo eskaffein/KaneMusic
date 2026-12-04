@@ -26,11 +26,7 @@ const SILENT: f32 = 0.012;
 const UNCHANGED: f32 = 0.002;
 /// Sampling stops when nothing drew the view for this long (it is not on screen); a render restarts it.
 const UNSEEN: Duration = Duration::from_secs(2);
-/// Compose's `blur(28.dp)` as a Gaussian sigma in logical pixels (Skia: 0.57735 × radius + 0.5).
-const BLUR_SIGMA: f32 = 16.7;
-/// Logical pixels per backdrop pixel: the GPU's linear upscale of the blurred picture is smooth at this.
-const BACKDROP_SPAN: f32 = 4.;
-const BACKDROP_DIM: f32 = 0.36;
+const BACKDROP_DIM: f32 = 0.68;
 /// The backdrop darkens by this much more while the next song's art is on its way.
 const BACKDROP_WAIT_DIM: f32 = 0.3;
 const SQUARE_MAX_PX: u32 = 1024;
@@ -342,14 +338,14 @@ impl AudioOnlyArt {
     }
 }
 
-fn needs_reblur(blurred_for: (f32, f32), box_size: (f32, f32)) -> bool {
-    let ratio = |was: f32, now: f32| now.max(was) / now.min(was).max(1.);
-    ratio(blurred_for.0, box_size.0) > REBLUR_RATIO || ratio(blurred_for.1, box_size.1) > REBLUR_RATIO
+fn needs_reblur(_blurred_for: (f32, f32), _box_size: (f32, f32)) -> bool {
+    let _ = REBLUR_RATIO;
+    false
 }
 
 /// The square crop and the blurred backdrop of `source` (BGRA; YouTube's letterboxed frames arrive
 /// trimmed to 16:9 by the loader).
-fn prepare(source: &RenderImage, box_size: (f32, f32)) -> Option<(RenderImage, RenderImage)> {
+fn prepare(source: &RenderImage, _box_size: (f32, f32)) -> Option<(RenderImage, RenderImage)> {
     let size = source.size(0);
     let (width, content_height) = (u32::try_from(size.width.0).ok()?, u32::try_from(size.height.0).ok()?);
     if width == 0 || content_height == 0 {
@@ -364,14 +360,13 @@ fn prepare(source: &RenderImage, box_size: (f32, f32)) -> Option<(RenderImage, R
         square = imageops::resize(&square, SQUARE_MAX_PX, SQUARE_MAX_PX, FilterType::Triangle);
     }
 
-    // Cover-fit, as the backdrop is drawn: the blur is sized in the box's logical pixels.
-    let scale = (box_size.0 / width as f32).max(box_size.1 / content_height as f32);
-    let shown_width = width as f32 * scale;
-    let small_width = ((shown_width / BACKDROP_SPAN).ceil() as u32).clamp(8, width.max(8));
-    let small_height = ((content_height as f32 * small_width as f32 / width as f32).round() as u32).max(1);
-    let small = imageops::resize(&content, small_width, small_height, FilterType::Triangle);
-    let sigma = BLUR_SIGMA / (shown_width / small_width as f32);
-    let backdrop = imageops::fast_blur(&small, sigma.max(0.5));
+    // Latar belakang tajam tanpa blur (digelapkan via BACKDROP_DIM agar sama seperti Android).
+    let backdrop = if width > SQUARE_MAX_PX {
+        let target_h = ((content_height as f32 * SQUARE_MAX_PX as f32 / width as f32).round() as u32).max(1);
+        imageops::resize(&content, SQUARE_MAX_PX, target_h, FilterType::Triangle)
+    } else {
+        content
+    };
 
     Some((RenderImage::new(vec![Frame::new(square)]), RenderImage::new(vec![Frame::new(backdrop)])))
 }
@@ -407,9 +402,10 @@ impl Render for AudioOnlyArt {
             move |bounds, _, window, _| {
                 let count = levels.len().max(1) as f32;
                 let (width, height) = (f32::from(bounds.size.width), f32::from(bounds.size.height));
-                let gap = width * 0.014;
+                let raw_slot = width / count;
+                let gap = (raw_slot * 0.34).clamp(1.5, 3.2);
                 let slot_w = (width - gap * (count - 1.)) / count;
-                let bar = slot_w.clamp(1.5, 5.2);
+                let bar = slot_w.clamp(2.2, 6.2);
                 let bar_offset = (slot_w - bar) * 0.5;
                 let max_height = (height * 0.92).min(side * 2.);
                 let mid_y = height * 0.5;
@@ -477,7 +473,7 @@ impl Render for AudioOnlyArt {
             move |bounds, _, window, _| {
                 let cx_pt = bounds.origin.x + bounds.size.width * 0.5;
                 let cy_pt = bounds.origin.y + bounds.size.height * 0.5;
-                let stroke_w = (side * 0.062).clamp(9.5, 15.);
+                let stroke_w = (side * 0.046).clamp(5.0, 8.5);
                 let base_r = (f32::from(bounds.size.width).min(f32::from(bounds.size.height)) - stroke_w) * 0.5;
                 let radius = (base_r * disc_pulse).max(4.);
                 let rot_rad = disc_rotation.to_radians();
@@ -554,8 +550,8 @@ impl Render for AudioOnlyArt {
         .absolute()
         .inset_0();
 
-        let ring_stroke = (side * 0.062).clamp(9.5, 15.);
-        let inner_disc = (side - ring_stroke * 2.5).max(0.);
+        let ring_stroke = (side * 0.046).clamp(5.0, 8.5);
+        let inner_disc = (side - ring_stroke * 2.45).max(0.);
         let art = div()
             .size(px(side))
             .flex_shrink_0()
@@ -615,7 +611,7 @@ impl Render for AudioOnlyArt {
                     .pl(px(12.))
                     .pr(px(14.))
                     .py(px(10.))
-                    .gap(px(14.))
+                    .gap(px(6.))
                     .child(art)
                     .child(div().flex_1().h_full().child(wave)),
             )
