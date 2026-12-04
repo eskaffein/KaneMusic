@@ -39,6 +39,9 @@ typedef struct {
     Lp2 ana_550;
     Lp2 ana_3800;
 
+    /* 45 Hz sub-bass high-pass filter to preserve limiter headroom on mobile speakers */
+    Biquad sub_hpf;
+
     /* 3-band stereo crossovers (160 Hz and 3200 Hz) */
     Lp2 xo_low;
     Lp2 xo_mid;
@@ -332,6 +335,9 @@ static void adaptive_design(AdaptiveDsp *ad, float fs)
     bq_highshelf(&ad->k_shelf, fs, 1681.f, 4.0f, 0.707f);
     bq_highpass(&ad->k_hp, fs, 38.f, 0.50f);
 
+    /* 45 Hz Butterworth high-pass filter to trim inaudible infrasonic rumble */
+    bq_highpass(&ad->sub_hpf, fs, 45.f, 0.707f);
+
     /* 4-band real-time spectral character splitters */
     lp2_design(&ad->ana_130, fs, 130.f);
     lp2_design(&ad->ana_550, fs, 550.f);
@@ -355,6 +361,7 @@ static void adaptive_reset_state(AdaptiveDsp *ad)
     int i;
     bq_clear(&ad->k_shelf);
     bq_clear(&ad->k_hp);
+    bq_clear(&ad->sub_hpf);
     lp2_clear(&ad->ana_130);
     lp2_clear(&ad->ana_550);
     lp2_clear(&ad->ana_3800);
@@ -382,6 +389,9 @@ static void adaptive_reset_state(AdaptiveDsp *ad)
         ad->cur_bands[i] = k_adaptive_sig[i] * 0.65f;
         ad->target_bands[i] = k_adaptive_sig[i] * 0.65f;
     }
+    ad->cur_bands[0] = 0.5f;
+    ad->target_bands[0] = 0.5f;
+
     ad->cur_bass_shelf = 2.5f;
     ad->target_bass_shelf = 2.5f;
     ad->cur_agc_db = 3.5f;
@@ -406,11 +416,11 @@ static void adaptive_solve_targets(AudioFx *fx)
     float r_vocal = ad->s_vocal / sum;
     float r_high = ad->s_high / sum;
 
-    /* 1. Bass weight: boost thin/acoustic tracks, tame sub-rumble on heavy EDM/remixes */
+    /* 1. Bass weight: keep 31 Hz gentle above 45 Hz HPF and focus punch into 62-125 Hz */
     float bass_need = clampf((0.35f - r_bass) / 0.20f, -1.0f, 1.0f);
-    float sub_31 = clampf(3.2f + bass_need * 3.0f, 0.5f, 6.5f);
-    float punch_62 = clampf(4.8f + bass_need * 2.2f, 2.5f, 7.2f);
-    float body_125 = clampf(2.2f + bass_need * 1.6f, 0.5f, 4.2f);
+    float sub_31 = clampf(0.5f + bass_need * 1.5f, -1.5f, 2.5f);
+    float punch_62 = clampf(5.0f + bass_need * 2.3f, 2.8f, 7.5f);
+    float body_125 = clampf(2.4f + bass_need * 1.7f, 0.8f, 4.5f);
 
     /* 2. Mud / boxiness reduction (250 Hz & 500 Hz) */
     float mud_excess = clampf((r_lowmid - 0.21f) / 0.14f, 0.0f, 1.0f);
@@ -443,7 +453,7 @@ static void adaptive_solve_targets(AudioFx *fx)
     float user_bass_trim = (fx->bass_db - 4.0f) * 0.65f;
     ad->target_bass_shelf = clampf(2.5f + bass_need * 2.0f + user_bass_trim, -4.0f, 8.5f);
 
-    /* 5. Smart LUFS-style Auto-Gain: bring quiet songs up to -11.0 dBFS K-weighted RMS */
+    /* 5. Smart LUFS-style Auto-Gain: bring quiet songs up to -10.8 dBFS K-weighted RMS */
     float prog_db = 20.0f * log10f(ad->env_rms_prog + 1e-6f);
     float crest = clampf(ad->env_peak / (ad->env_rms_fast + 1e-6f), 1.4f, 8.0f);
     /* Dynamic tracks (high crest) get slightly gentler boost so transients stay punchy */
@@ -925,9 +935,9 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
             ad->hop_peak = 0.f;
         }
 
-        /* 2. Apply Adaptive 10-Band EQ + Bass Shelf + Smart LUFS Auto-Gain */
-        float l = raw_l * ad->agc_lin;
-        float r = raw_r * ad->agc_lin;
+        /* 2. Smart LUFS Auto-Gain + 45 Hz Sub-Bass HPF + Adaptive 10-Band EQ + Bass Shelf */
+        float l = bq_tick(&ad->sub_hpf, 0, raw_l * ad->agc_lin);
+        float r = nch > 1 ? bq_tick(&ad->sub_hpf, 1, raw_r * ad->agc_lin) : l;
         for (c = 0; c < AFX_BANDS; c++) {
             l = bq_tick(&fx->peak[c], 0, l);
             if (nch > 1)
