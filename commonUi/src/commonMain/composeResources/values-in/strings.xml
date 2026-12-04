@@ -688,7 +688,7 @@
     <string name="feedback_telegram_title">Hubungi lewat Telegram</string>
     <string name="feedback_telegram_hint">Chat langsung di t.me/kane_musicplayer untuk pertanyaan atau masukan cepat.</string>
     <string name="donation_popup_title">Bantu Biaya Berobat</string>
-    <string name="donation_popup_subtext">Dukungan tulus Anda sangat berarti untuk membantu biaya pengobatan saya.</string>
+    <string name="donation_popup_subtext">Dukungan seikhlasnya darimu sangat berarti untuk membantu biaya pengobatanku.</string>
     <string name="donation_action_donate">Donasi</string>
     <string name="donation_methods_title">Nominal Donasi</string>
     <string name="donation_thanks_title">Terima Kasih</string>
