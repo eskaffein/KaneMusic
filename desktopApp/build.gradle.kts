@@ -393,14 +393,14 @@ compose.desktop {
                 infoPlist {
                     extraKeysRawXml = """
                         <key>CFBundleIconName</key>
-                        <string>YMusic</string>
+                        <string>Kane Music 金</string>
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
                                 <string>io.ymusic.desktop</string>
                                 <key>CFBundleURLSchemes</key>
-                                <array><string>ymusic</string></array>
+                                <array><string>Kane Music 金</string></array>
                             </dict>
                         </array>
                         <key>CFBundleDocumentTypes</key>
@@ -559,7 +559,7 @@ if (hostOs == "linux") {
             val root = File(temporaryDir, "deb").apply { deleteRecursively() }
             run("dpkg-deb", "-R", deb.path, root.path)
             val control = File(root, "DEBIAN/control")
-            control.writeText(control.readText().trimEnd() + "\nHomepage: https://ymusic.io\n")
+            control.writeText(control.readText().trimEnd() + "\nHomepage: https://kanemusic.web.app\n")
             root.walk().filter { it.isFile && it.name.endsWith(".desktop") }.forEach {
                 val lines = it.readLines().map { line -> if (line.startsWith("Exec=")) "$line %F" else line }
                 it.writeText((lines + "StartupWMClass=io-ymusic-desktop-MainKt" + "MimeType=$linuxMimeTypes").joinToString("\n", postfix = "\n"))
@@ -633,7 +633,7 @@ tasks.register<Copy>("releaseInstaller") {
     dependsOn(task)
     from(layout.buildDirectory.dir("compose/binaries/main-release/$dir"))
     include("*.$ext")
-    rename { "YMusic-$desktopVersion-$hostPlatform.$ext" }
+    rename { "KaneMusic-$desktopVersion-$hostPlatform.$ext" }
     into(layout.buildDirectory.dir("release"))
 }
 
@@ -673,13 +673,13 @@ val packageReleaseInnoSetup by tasks.registering(Exec::class) {
             isccPath.get().absolutePath,
             "/Qp",
             "/DAppVersion=$desktopVersion",
-            "/DAppPublisher=YMusic",
-            "/DAppURL=https://ymusic.io",
+            "/DAppPublisher=Kane Music 金",
+            "/DAppURL=https://kanemusic.web.app",
             "/DAppSourceDir=${appDir.get().asFile.absolutePath}",
             "/DIconFile=${iconFile.absolutePath}",
             "/DOutputDir=${out.absolutePath}",
             "/DArch=${if (hostArm64) "arm64" else "x64compatible"}",
-            "/DOutputBaseName=YMusic-Setup-$desktopVersion-$hostPlatform",
+            "/DOutputBaseName=KaneMusic-Setup-$desktopVersion-$hostPlatform",
             script.absolutePath,
         )
     }

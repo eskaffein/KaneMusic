@@ -1,4 +1,4 @@
-﻿name: Build Kane Music (Android & Windows)
+name: Build Kane Music (Android & Windows)
 
 on:
   push:

@@ -103,6 +103,7 @@ internal class PlayerImpl(
         set(value) { _config.value = value }
 
     private var ducked = false
+    private var sleepFade = 1f
     private var voiceDucked = false
     private var videoHidden = false
 
@@ -120,7 +121,7 @@ internal class PlayerImpl(
                 it.copy(eqBands = List(10) { 0f }, bassBoostDb = 0f, virtualizer = 1f, preampDb = 0f)
             }
         }.let {
-            val duck = minOf(if (ducked) DUCK_VOLUME else 1f, if (voiceDucked) VOICE_DUCK_VOLUME else 1f)
+            val duck = minOf(if (ducked) DUCK_VOLUME else 1f, if (voiceDucked) VOICE_DUCK_VOLUME else 1f) * sleepFade
             it.copy(volume = it.volume * duck)
         }
             .let { it.copy(volume = it.volume * (if (it.stableVolume) loudnessScale else 1f), videoHidden = videoHidden) }
@@ -447,17 +448,35 @@ internal class PlayerImpl(
             syncEngineLoop()
         }
         _sleepTimerMs.value = durationMs
+        if (sleepFade != 1f) {
+            sleepFade = 1f
+            pushConfig(currentConfig)
+        }
         if (durationMs == null) return
         sleepJob = scope.launch {
             var remaining = durationMs
+            val fadeWindowMs = 20_000L
             while (remaining > 0) {
-                val step = minOf(1000L, remaining)
+                val step = minOf(250L, remaining)
                 delay(step)
                 remaining -= step
                 _sleepTimerMs.value = remaining
+                val targetFade = if (remaining <= fadeWindowMs) {
+                    val ratio = (remaining.toFloat() / fadeWindowMs.toFloat()).coerceIn(0f, 1f)
+                    ratio * ratio
+                } else {
+                    1f
+                }
+                if (kotlin.math.abs(targetFade - sleepFade) >= 0.01f) {
+                    sleepFade = targetFade
+                    pushConfig(currentConfig)
+                }
             }
             _sleepTimerMs.value = null
             pause()
+            delay(150L)
+            sleepFade = 1f
+            pushConfig(currentConfig)
         }
     }
 
