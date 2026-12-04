@@ -223,7 +223,7 @@ fun SettingsScreen(graph: AppGraph, signedIn: Boolean = false, onLogin: () -> Un
             LinkRow(Res.string.settings_source_code, links.sourceCode)
             LinkRow(Res.string.settings_terms, links.terms)
             LicensesRow()
-            LinkRow(Res.string.settings_special_thanks, "https://github.com/eskaffein/KaneMusic")
+            LinkRow(Res.string.settings_special_thanks, "https://github.com/ymusic-io/YMusicV4")
         }
         SettingsSection(Res.string.settings_debug) {
             ToggleRow(graph, AppSettings.showFps, Res.string.settings_show_fps, Res.string.settings_show_fps_hint)

@@ -1088,7 +1088,7 @@ impl Render for SettingsView {
                 next(),
                 "special-thanks",
                 t(Str::SettingsSpecialThanks),
-                "https://github.com/eskaffein/KaneMusic".to_owned(),
+                "https://github.com/ymusic-io/YMusicV4".to_owned(),
                 cx,
             ),
         ]);
