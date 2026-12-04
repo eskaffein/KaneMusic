@@ -694,8 +694,8 @@
     <string name="donation_thanks_title">Terima Kasih</string>
     <string name="donation_default_donor">Sahabat Baik</string>
     <string name="donation_thanks_heading">Terima kasih banyak, %1$s!</string>
-    <string name="donation_thanks_body_amount">Kebaikan Anda sebesar Rp %1$s sangat membantu biaya pengobatan saya. Semoga kesehatan dan rezeki Anda selalu melimpah.</string>
-    <string name="donation_thanks_body_plain">Kebaikan Anda sangat membantu biaya pengobatan saya. Semoga kesehatan dan rezeki Anda selalu melimpah.</string>
+    <string name="donation_thanks_body_amount">Dukunganmu sebesar Rp %1$s sangat berarti untuk membantu biaya pengobatanku. Semoga kesehatan dan rezekimu selalu melimpah.</string>
+    <string name="donation_thanks_body_plain">Dukunganmu sangat berarti untuk membantu biaya pengobatanku. Semoga kesehatan dan rezekimu selalu melimpah.</string>
     <string name="donation_name_label">Nama Anda (Opsional)</string>
     <string name="donation_name_placeholder">Hamba Allah</string>
     <string name="donation_amount_label">Nominal Donasi (Rp)</string>
