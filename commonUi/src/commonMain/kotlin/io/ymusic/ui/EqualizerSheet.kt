@@ -220,7 +220,7 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(DesignColors.Accent.copy(alpha = 0.12f))
                                 .border(1.dp, DesignColors.Accent.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
-                                .padding(horizontal = DesignSpacing.Space12, vertical = DesignSpacing.Space4 + DesignSpacing.Space2),
+                                .padding(horizontal = DesignSpacing.Space8 + DesignSpacing.Space4, vertical = DesignSpacing.Space4 + DesignSpacing.Space2),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.Center,
                         ) {

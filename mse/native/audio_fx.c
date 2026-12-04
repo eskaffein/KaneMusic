@@ -135,7 +135,7 @@ static const float k_hz[AFX_BANDS] = {
     31.f, 62.f, 125.f, 250.f, 500.f, 1000.f, 2000.f, 4000.f, 8000.f, 16000.f,
 };
 
-/* Default Adaptive / TikTok signature curve used to engage real-time Adaptive DSP
+/* Default Kane Adaptive signature curve used to engage real-time Adaptive DSP
  * while keeping all other presets and manual fader tweaks 100% manual. */
 static const float k_adaptive_sig[AFX_BANDS] = {
     6.f, 5.f, 2.f, -2.f, -2.f, 1.f, 3.f, 5.f, 5.f, 4.f,
