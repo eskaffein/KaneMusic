@@ -211,6 +211,26 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                     modifier = controls,
                 )
                 if (enabled) {
+                    val isAdaptive = bands.indices.all { abs(bands[it] - listOf(6f, 5f, 2f, -2f, -2f, 1f, 3f, 5f, 5f, 4f)[it]) <= 2.55f }
+                    if (isAdaptive) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = DesignSpacing.Space8)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(DesignColors.Accent.copy(alpha = 0.12f))
+                                .border(1.dp, DesignColors.Accent.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = DesignSpacing.Space12, vertical = DesignSpacing.Space4 + DesignSpacing.Space2),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                "Adaptive DSP Active · Auto-LUFS + 3-Band + 45 Hz HPF",
+                                style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
                     Text(
                         stringResource(Res.string.sound_eq_hint),
                         style = TextStyle(fontSize = 11.sp, color = DesignColors.InkSecondary),

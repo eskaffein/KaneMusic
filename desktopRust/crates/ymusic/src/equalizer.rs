@@ -618,6 +618,30 @@ impl Render for EqualizerDialog {
                     .w_full()
                     .px(px(16.))
                     .child(self.fader_bank(&tone, lit, cx).layout_direction(LayoutDirection::Ltr))
+                    .when(
+                        tone.eq_db
+                            .iter()
+                            .zip([6.0f32, 5.0, 2.0, -2.0, -2.0, 1.0, 3.0, 5.0, 5.0, 4.0])
+                            .all(|(a, b)| (a - b).abs() <= 2.55),
+                        |col| {
+                            col.child(
+                                div()
+                                    .w_full()
+                                    .mt(px(8.))
+                                    .py(px(5.))
+                                    .px(px(10.))
+                                    .rounded(px(8.))
+                                    .bg(theme.primary.opacity(0.12))
+                                    .border_1()
+                                    .border_color(theme.primary.opacity(0.35))
+                                    .text_size(px(11.))
+                                    .font_semibold()
+                                    .text_center()
+                                    .text_color(theme.primary)
+                                    .child("Adaptive DSP Active · Auto-LUFS + 3-Band + 45 Hz HPF"),
+                            )
+                        },
+                    )
                     .child(
                         div()
                             .w_full()

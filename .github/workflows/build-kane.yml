@@ -2,7 +2,7 @@ name: Build Kane Music (Android & Windows)
 
 on:
   push:
-    branches: [main, master, 'exp/**']
+    branches: [main, master]
     tags: ['v*']
   workflow_dispatch:
 

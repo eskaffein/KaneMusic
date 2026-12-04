@@ -99,6 +99,8 @@ struct AudioFx {
     float lim_gain;
     float lim_release;
     int color_on;
+    int fade_in_rem;
+    int fade_in_total;
     AdaptiveDsp ad;
     float *inbuf;
     int in_n;
@@ -161,7 +163,7 @@ static int is_adaptive_curve(const float bands[AFX_BANDS])
 {
     int i;
     for (i = 0; i < AFX_BANDS; i++) {
-        if (fabsf(bands[i] - k_adaptive_sig[i]) > 0.15f)
+        if (fabsf(bands[i] - k_adaptive_sig[i]) > 2.55f)
             return 0;
     }
     return 1;
@@ -394,9 +396,9 @@ static void adaptive_reset_state(AdaptiveDsp *ad)
 
     ad->cur_bass_shelf = 2.5f;
     ad->target_bass_shelf = 2.5f;
-    ad->cur_agc_db = 3.5f;
-    ad->target_agc_db = 3.5f;
-    ad->agc_lin = powf(10.f, 3.5f / 20.f);
+    ad->cur_agc_db = 0.0f;
+    ad->target_agc_db = 2.5f;
+    ad->agc_lin = 1.0f;
 
     ad->env_c_low = 0.f;
     ad->env_c_mid = 0.f;
@@ -597,6 +599,8 @@ AudioFx *audio_fx_create(void)
     fx->speed = 1.f;
     fx->pitch = 1.f;
     fx->lim_gain = 1.f;
+    fx->fade_in_total = (fx->rate > 0 ? fx->rate : 48000) / 80;
+    fx->fade_in_rem = fx->fade_in_total;
     if (pthread_mutex_init(&fx->mu, NULL) != 0) {
         free(fx);
         return NULL;
@@ -648,6 +652,8 @@ void audio_fx_reset(AudioFx *fx)
         bq_clear(&fx->peak[i]);
     bq_clear(&fx->bass);
     fx->lim_gain = 1.f;
+    fx->fade_in_total = (fx->rate > 0 ? fx->rate : 48000) / 80;
+    fx->fade_in_rem = fx->fade_in_total;
     adaptive_reset_state(&fx->ad);
     if (fx->ad.on)
         rebuild(fx);
@@ -1057,6 +1063,16 @@ void audio_fx_color(AudioFx *fx, int16_t *s16, int frames, int ch)
         }
     }
     pthread_mutex_unlock(&fx->mu);
+    if (fx->fade_in_rem > 0 && fx->fade_in_total > 0) {
+        int f;
+        for (f = 0; f < frames && fx->fade_in_rem > 0; f++) {
+            float g = 1.f - (float)fx->fade_in_rem / (float)fx->fade_in_total;
+            s16[f * nch] = sat16((float)s16[f * nch] * g);
+            if (nch > 1)
+                s16[f * nch + 1] = sat16((float)s16[f * nch + 1] * g);
+            fx->fade_in_rem--;
+        }
+    }
     feed_levels(fx, s16, frames, nch);
 }
 

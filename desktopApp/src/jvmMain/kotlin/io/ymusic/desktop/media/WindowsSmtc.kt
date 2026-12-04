@@ -137,7 +137,7 @@ internal class WindowsSmtcSession(
         registerWindowClass(className, module)
         windowClass = className
         val hwnd = user32.fn("CreateWindowExW").invokePointer(
-            arrayOf(WS_EX_TOOLWINDOW, className, WString("YMusic"), WS_POPUP, 0, 0, 0, 0, null, null, module, null),
+            arrayOf(WS_EX_TOOLWINDOW, className, WString("Kane Music 金"), WS_POPUP, 0, 0, 0, 0, null, null, module, null),
         ) ?: error("CreateWindowExW failed")
         window = hwnd
         setWindowAppId(hwnd, WindowsAppId.id)
