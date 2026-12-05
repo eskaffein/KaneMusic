@@ -118,13 +118,25 @@ impl Request {
     }
 
     fn add_url(&mut self, url: String) {
-        match url::Url::parse(&url) {
+        let trimmed = url.trim();
+        let lower = trimmed.to_ascii_lowercase();
+        if matches!(lower.as_str(), "kanemusic://" | "kanemusic://open" | "kanemusic://open/") {
+            return;
+        }
+        let normalized = if lower.starts_with("kanemusic://kanemusic.web.app/") {
+            format!("https://{}", &trimmed["kanemusic://".len()..])
+        } else if lower.starts_with("kanemusic://") {
+            format!("https://kanemusic.web.app/{}", &trimmed["kanemusic://".len()..])
+        } else {
+            trimmed.to_owned()
+        };
+        match url::Url::parse(&normalized) {
             Ok(parsed) if parsed.scheme() == "file" => {
                 if let Ok(path) = parsed.to_file_path() {
                     self.files.push(path);
                 }
             }
-            Ok(_) => self.links.push(url),
+            Ok(_) => self.links.push(normalized),
             Err(_) => {}
         }
     }
@@ -167,7 +179,8 @@ impl Request {
 
 /// An app link or a web link (what the engine's `resolve-link` takes); never a bare path.
 fn is_link(arg: &str) -> bool {
-    url::Url::parse(arg).is_ok_and(|url| matches!(url.scheme(), "ymusic" | "http" | "https" | "file"))
+    url::Url::parse(arg)
+        .is_ok_and(|url| matches!(url.scheme(), "kanemusic" | "ymusic" | "http" | "https" | "file"))
 }
 
 /// Requests from later launches and OS open events, held until the shell takes them.
