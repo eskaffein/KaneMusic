@@ -40,9 +40,7 @@ Get the latest version from the **[Releases page](https://github.com/eskaffein/K
 | Platform                                  | Requires | File |
 |-------------------------------------------|---|---|
 | Android (phone, tablet, TV, Android Auto) | Android 7.0 | `.apk` |
-| macOS (Apple silicon, Intel)              | macOS 11 | `.dmg` |
-| Windows (x64, ARM64)                      | Windows 10 | `.exe` installer |
-| Linux (x64, ARM64)                        | Ubuntu 22.04, Debian 12 (glibc 2.35) | `.deb` or `.AppImage` |
+| Windows (x64)                      | Windows 10 | `.exe` installer |
 | iOS, iPadOS                               | iOS 15 | build from source |
 
 The desktop app is a native app written in Rust ([`desktopRust/`](desktopRust/README.md)), built from the same
