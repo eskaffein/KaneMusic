@@ -157,8 +157,22 @@ jobs:
           path: /usr/local/lib/android/sdk/ndk/${{ env.NDK_VERSION }}
           key: ${{ steps.ndk.outputs.cache-primary-key }}
 
+      - name: Decode Android Release Keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.YMUSIC_ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/kane-release.jks"
+            echo "YMUSIC_ANDROID_STORE_FILE=$RUNNER_TEMP/kane-release.jks" >> "$GITHUB_ENV"
+          fi
+
       - name: Build Android APKs
         working-directory: YMusicV4
+        env:
+          YMUSIC_ANDROID_STORE_PASSWORD: ${{ secrets.YMUSIC_ANDROID_STORE_PASSWORD }}
+          YMUSIC_ANDROID_KEY_ALIAS: ${{ secrets.YMUSIC_ANDROID_KEY_ALIAS }}
+          YMUSIC_ANDROID_KEY_PASSWORD: ${{ secrets.YMUSIC_ANDROID_KEY_PASSWORD }}
         run: ./gradlew :androidApp:assembleRelease
 
       - name: Collect & Rename APKs
