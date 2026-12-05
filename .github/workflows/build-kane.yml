@@ -18,6 +18,7 @@ env:
   ORG_GRADLE_PROJECT_sentryEnvironment: beta
   YMUSIC_SENTRY_ENVIRONMENT: beta
   YMUSIC_REQUIRE_SECRETS: '0'
+  YMUSIC_REMOTE_CONFIG_URL: https://kanemusic-config.eskawidodo-id.workers.dev
   FFMPEG_BUILD_REPO: ymusic-io/ffmpeg-build
   FFMPEG_BUILD_REF: 4d2dc9ae0c73dc5f01733f18af070412013a6a93
   NDK_VERSION: 28.2.13676358
