@@ -67,13 +67,13 @@ data class PlaybackConfig(
     val volume: Float = 1f,
     val speed: Float = 1f,
     val pitchFactor: Float = 1f,
-    val eqBands: List<Float> = listOf(6f, 5f, 2f, -2f, -2f, 1f, 3f, 5f, 5f, 4f),
+    val eqBands: List<Float> = listOf(6f, 5f, 2f, -1f, 2f, 1f, 3f, 4f, 3f, 3f),
     /** Low-shelf gain below ~90 Hz, −12..+12 dB; negative cuts. */
     val bassBoostDb: Float = 4f,
     /** 1 = natural stereo; 0 = mono; >1 = wider. */
     val virtualizer: Float = 1.25f,
     /** Level trim into the equalizer, −12..+12 dB, on top of its automatic loudness matching. */
-    val preampDb: Float = 12f,
+    val preampDb: Float = 9f,
     /** False bypasses the equalizer/bass/virtualizer/preamp (system audio effects take over); the values are kept. */
     val inAppAudioFx: Boolean = true,
     /** False: no loudness gain ([PlayableItem.loudnessScale], YouTube's), and no YouTube stable-volume track. */

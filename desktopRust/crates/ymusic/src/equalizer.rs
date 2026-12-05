@@ -621,7 +621,7 @@ impl Render for EqualizerDialog {
                     .when(
                         tone.eq_db
                             .iter()
-                            .zip([6.0f32, 5.0, 2.0, -2.0, -2.0, 1.0, 3.0, 5.0, 5.0, 4.0])
+                            .zip([6.0f32, 5.0, 2.0, -1.0, 2.0, 1.0, 3.0, 4.0, 3.0, 3.0])
                             .all(|(a, b)| (a - b).abs() <= 2.55),
                         |col| {
                             col.child(
