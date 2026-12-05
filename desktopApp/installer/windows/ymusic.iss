@@ -9,7 +9,7 @@
 ;   OutputDir/OutputBaseFilename.exe (self-contained installer, LZMA2)
 
 #define AppName "Kane Music 金"
-#define AppExeName "YMusic.exe"
+#define AppExeName "KaneMusic.exe"
 #define MediaProgId "KaneMusic.Media"
 ; The app's AppUserModelID (WindowsAppId.ID): the media flyout and taskbar find the app's name and
 ; icon through the shortcut carrying it, and a pin only merges with the running window when they match.

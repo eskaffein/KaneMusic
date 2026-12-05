@@ -7,7 +7,7 @@
 ; Build input: AppSourceDir holds YMusic.exe, ffmpeg.exe and the libav / MinGW runtime DLLs.
 
 #define AppName "Kane Music"
-#define AppExeName "YMusic.exe"
+#define AppExeName "KaneMusic.exe"
 #define AppPublisher "Kane Music"
 #define AppURL "https://kanemusic.web.app"
 #define MediaProgId "KaneMusic.Media"
@@ -63,13 +63,18 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
+Type: files; Name: "{app}\YMusic.exe"
 
 [Files]
 Source: "{#AppSourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
-; ymusic:// links reach the running app through the single instance.
-Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueData: "URL:Kane Music 金"; Flags: uninsdeletekey
+; kanemusic:// links reach the running app through the single instance.
+Root: HKA; Subkey: "Software\Classes\kanemusic"; ValueType: string; ValueData: "URL:Kane Music Protocol"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\kanemusic"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\kanemusic\DefaultIcon"; ValueType: string; ValueData: "{app}\{#AppExeName},0"
+Root: HKA; Subkey: "Software\Classes\kanemusic\shell\open\command"; ValueType: string; ValueData: """{app}\{#AppExeName}"" ""%1"""
+; ymusic:// links reach the running app through the single instance.Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueData: "URL:Kane Music 金"; Flags: uninsdeletekey
 Root: HKA; Subkey: "Software\Classes\ymusic"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\ymusic\DefaultIcon"; ValueType: string; ValueData: "{app}\{#AppExeName},0"
 Root: HKA; Subkey: "Software\Classes\ymusic\shell\open\command"; ValueType: string; ValueData: """{app}\{#AppExeName}"" ""%1"""
