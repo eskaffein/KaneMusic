@@ -87,8 +87,12 @@ Root: HKA; Subkey: "Software\Classes\.mov\OpenWithProgids"; ValueType: string; V
 Root: HKA; Subkey: "Software\Classes\.webm\OpenWithProgids"; ValueType: string; ValueName: "{#MediaProgId}"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.mkv\OpenWithProgids"; ValueType: string; ValueName: "{#MediaProgId}"; ValueData: ""; Flags: uninsdeletevalue
 
-[Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; AppUserModelID: "{#AppUserModelId}"
+Root: HKA; Subkey: "Software\Classes\kanemusic"; ValueType: string; ValueData: "URL:Kane Music Protocol"; Flags: uninsdeletekey
+Root: HKA; Subkey: "Software\Classes\kanemusic"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKA; Subkey: "Software\Classes\kanemusic\DefaultIcon"; ValueType: string; ValueData: "{app}\{#AppExeName},0"
+Root: HKA; Subkey: "Software\Classes\kanemusic\shell\open\command"; ValueType: string; ValueData: """{app}\{#AppExeName}"" ""%1"""
+
+[Icons]Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; AppUserModelID: "{#AppUserModelId}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; AppUserModelID: "{#AppUserModelId}"; Tasks: desktopicon
 
 [Run]

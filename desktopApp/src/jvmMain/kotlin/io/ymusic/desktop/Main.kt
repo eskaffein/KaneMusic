@@ -305,8 +305,16 @@ private var mseViewportPlayer: io.ymusic.player.mse.MsePlayer? = null
 @Volatile
 private var mainWindow: Frame? = null
 
-fun main(args: Array<String>) {
-    if (isWindows) WindowsAppId.claim(rootLogger.fork("app-id"))
+private fun isDeepLinkArg(arg: String): Boolean {
+    val lower = arg.trim().lowercase()
+    if (lower == "kanemusic://open" || lower == "kanemusic://") return false
+    return lower.startsWith("kanemusic://") ||
+        lower.startsWith("ymusic://") ||
+        lower.startsWith("https://kanemusic.web.app/") ||
+        lower.startsWith("http://kanemusic.web.app/")
+}
+
+fun main(args: Array<String>) {    if (isWindows) WindowsAppId.claim(rootLogger.fork("app-id"))
     defaultLinuxSoftwareRendering()
     dataDirSetup
         .onSuccess { it.report(ymusicDataDir(), rootLogger.fork("data-dir")) }
@@ -317,6 +325,7 @@ fun main(args: Array<String>) {
         }
     // The log moved to logs.db: the text log files of older builds go.
     File(ymusicDataDir(), "logs").listFiles { file -> file.name.startsWith("ymusic.log") }?.forEach { it.delete() }
+    val launchLinks = args.map { it.trim() }.filter(::isDeepLinkArg)
     val launchFiles = launchFileUris(args.toList())
     // macOS LaunchServices already keeps one app process; Windows and Linux start one per launch, and
     // so does a dev workspace's `gradlew run` on any OS.
@@ -324,7 +333,7 @@ fun main(args: Array<String>) {
         val command = InstanceCommand.of(args.toList())
         val log = rootLogger.fork("instance")
         val claim = try {
-            SingleInstance.claim(ymusicDataDir(), command, launchFiles, log)
+            SingleInstance.claim(ymusicDataDir(), command, launchFiles + launchLinks, log)
         } catch (e: InstanceHandoffException) {
             log.log(Logger.Level.ERROR, "another instance holds the lock but did not answer", e)
             flushLogBeforeExit()
@@ -351,6 +360,7 @@ fun main(args: Array<String>) {
         }
     }
     IncomingFiles.open(launchFiles)
+    launchLinks.forEach { IncomingLinks.open(it) }
     useBundledMseNatives()
     QuickJsRuntime.hostVersions = hostVersions()
     // macOS delivers ymusic:// opens (Info.plist CFBundleURLTypes) as Apple Events to the running
@@ -808,7 +818,9 @@ fun main(args: Array<String>) {
         LaunchedEffect(instance) {
             instance?.requests?.collect { request ->
                 if (quitting) return@collect
-                IncomingFiles.open(request.fileUris)
+                val (handedLinks, handedFiles) = request.fileUris.partition(::isDeepLinkArg)
+                IncomingFiles.open(handedFiles)
+                handedLinks.forEach { IncomingLinks.open(it) }
                 when (request.command) {
                     InstanceCommand.Show -> showWindowRequests.tryEmit(Unit)
                     InstanceCommand.TogglePlay -> graph?.player?.togglePlay()

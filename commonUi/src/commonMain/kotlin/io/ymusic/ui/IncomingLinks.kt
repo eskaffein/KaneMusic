@@ -59,7 +59,9 @@ internal fun normalizeIncomingShareUrl(url: String): String {
     val prefix = when {
         lower.startsWith("https://kanemusic.web.app/") -> "https://kanemusic.web.app/"
         lower.startsWith("http://kanemusic.web.app/") -> "http://kanemusic.web.app/"
-        lower == "https://kanemusic.web.app" || lower == "http://kanemusic.web.app" -> return "https://www.youtube.com"
+        lower.startsWith("kanemusic://kanemusic.web.app/") -> "kanemusic://kanemusic.web.app/"
+        lower.startsWith("kanemusic://") -> "kanemusic://"
+        lower == "https://kanemusic.web.app" || lower == "http://kanemusic.web.app" || lower == "kanemusic://open" -> return "https://www.youtube.com"
         else -> return trimmed
     }
     val rest = trimmed.substring(prefix.length)
