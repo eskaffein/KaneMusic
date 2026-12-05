@@ -1,6 +1,6 @@
 # Kane Music 金 Terms of Use & Privacy Policy
 
-_Last updated: December 5, 2026
+Last updated: December 5, 2026
 
 ## Terms of use
 
