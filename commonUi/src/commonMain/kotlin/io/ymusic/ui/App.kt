@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.PlayCircleOutline
@@ -127,6 +129,9 @@ import io.ymusic.settings.anonymousDeviceId
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.cd_account
+import io.ymusic.ui.resources.cd_back
+import io.ymusic.ui.resources.tab_playlists
 import io.ymusic.ui.resources.captcha_verify
 import io.ymusic.ui.resources.coming_soon
 import io.ymusic.ui.resources.discover_needs_account
@@ -318,6 +323,9 @@ private sealed interface AppLayer {
     /** The in-app browser on YouTube where the user clears a "captcha" bot challenge. No cookie gate:
      *  closing it is completion — popLayer refreshes the session, then runs every caller's [retries]. */
     class Verify(val state: LoginWebViewState, val retries: MutableList<() -> Unit>) : AppLayer
+
+    /** The YouTube account / sign-in page opened from the top-bar profile icon. */
+    data object Account : AppLayer
 }
 
 /** The layer's scope logger, the parent for anything opened on top of it (null = the root). */
@@ -328,7 +336,7 @@ private val AppLayer.log: kmpcommon.log.Logger?
         is AppLayer.Channel -> session.log
         is AppLayer.Feed -> session.log
         is AppLayer.MusicBrowse -> session.log
-        is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> null
+        is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload, AppLayer.Account -> null
     }
 
 /** Tells the player whether the picture is on screen. */
@@ -437,6 +445,7 @@ private fun AppRoot(
         // Add-to-playlist / save-queue entry points (video menus, Now Playing) set this; the host below
         // shows the dialog. Hoisted to the root for the same reason as the download launcher.
         var ytPlaylistRequest by remember { mutableStateOf<YtPlaylistRequest?>(null) }
+        var localPlaylistRequest by remember { mutableStateOf<LocalPlaylistRequest?>(null) }
         val ytPlaylistSignIn = stringResource(Res.string.yt_playlist_sign_in)
         val ytPlaylistActions = remember(signedIn, ytPlaylistSignIn) {
             YtPlaylistActions(
@@ -451,6 +460,22 @@ private fun AppRoot(
                     }
                 },
             )
+        }
+        val localPlaylistActions = remember(graph, signedIn) {
+            graph.mediaStore?.let {
+                LocalPlaylistActions(
+                    addVideo = { video ->
+                        localPlaylistRequest = if (signedIn) {
+                            LocalPlaylistRequest.ChooseSource(video)
+                        } else {
+                            LocalPlaylistRequest.PickLocalForVideo(video)
+                        }
+                    },
+                    saveQueueAsLocalPlaylist = { items ->
+                        localPlaylistRequest = LocalPlaylistRequest.SaveQueue(items)
+                    },
+                )
+            }
         }
         // Scan results are notification-class: shown on whatever screen is open — collected at the root,
         // since the shell (and anything inside it) is torn down while desktop Now Playing covers it.
@@ -621,7 +646,7 @@ private fun AppRoot(
                 is AppLayer.Channel -> top.session.close()
                 is AppLayer.Feed -> top.session.close()
                 is AppLayer.MusicBrowse -> top.session.close()
-                is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload -> Unit
+                is AppLayer.LibrarySearch, is AppLayer.Login, is AppLayer.Verify, is AppLayer.PlaylistDownload, AppLayer.Account -> Unit
             }
             if (top is AppLayer.Login) afterSignIn = null
             // Closing the account-switcher browser IS its completion (no cookie gate flips while
@@ -649,6 +674,14 @@ private fun AppRoot(
                 existing >= 0 && existing == layers.lastIndex -> Unit
                 existing >= 0 -> layers.add(layers.removeAt(existing))
                 else -> layers.add(AppLayer.Login(LoginWebViewState(), switchAccount = true))
+            }
+        }
+        val openAccount: () -> Unit = {
+            val existing = layers.indexOfFirst { it is AppLayer.Account }
+            when {
+                existing >= 0 && existing == layers.lastIndex -> Unit
+                existing >= 0 -> layers.add(layers.removeAt(existing))
+                else -> layers.add(AppLayer.Account)
             }
         }
         val signInResolver = SignInResolver(signedIn) { onSignedIn ->
@@ -1125,6 +1158,7 @@ private fun AppRoot(
                             LocalOpenNavDrawer provides if (railWindow) null else { { scope.launch { drawer.open() } } },
                             LocalDownloadLauncher provides downloadLauncher,
                             LocalYtPlaylistActions provides ytPlaylistActions,
+                            LocalLocalPlaylistActions provides localPlaylistActions,
                             LocalAvailableOffline provides availableOffline,
                             LocalNavigateToSection provides { openSection(it) },
                             LocalLibraryFolderReveal provides libraryReveal,
@@ -1165,6 +1199,7 @@ private fun AppRoot(
                                                     ),
                                                     onMenu = if (railWindow) null else { { scope.launch { drawer.open() } } },
                                                     onSearch = sectionSearch,
+                                                    onProfile = openAccount,
                                                     // Inline tabs sit right after the title, so the slot
                                                     // reserves the widest tab label — the tabs must not
                                                     // shift when switching tabs re-titles the bar.
@@ -1270,6 +1305,25 @@ private fun AppRoot(
                                         }
                                         is AppLayer.Verify -> key(top) {
                                             YtVerifyScreen(graph, top.state, onDone = popLayer)
+                                        }
+                                        AppLayer.Account -> key(top) {
+                                            AccountLayerScreen(
+                                                graph = graph,
+                                                coordinator = coordinator,
+                                                localeEpoch = localeEpoch,
+                                                loginEpoch = loginEpoch,
+                                                sessions = discoverSessions,
+                                                scope = scope,
+                                                signedIn = signedIn,
+                                                profileReady = profileReady,
+                                                account = account,
+                                                onBack = popLayer,
+                                                onLogin = openLogin,
+                                                onSignOut = { accountController.signOut() },
+                                                onSwitchAccount = openSwitchAccount,
+                                                onOpen = openItem,
+                                                onDeeplink = openDeeplink,
+                                            )
                                         }
                                         // Saveable state (tab picks, folder crumbs, scroll positions) is
                                         // kept per section while its content is out of composition —
@@ -1394,6 +1448,7 @@ private fun AppRoot(
                 LocalDownloadLauncher provides downloadLauncher,
                 LocalAvailableOffline provides availableOffline,
                 LocalYtPlaylistActions provides ytPlaylistActions,
+                LocalLocalPlaylistActions provides localPlaylistActions,
                 LocalCaptchaResolver provides captchaResolver,
                 LocalSignInResolver provides signInResolver,
                 *songActions.provided(),
@@ -1432,6 +1487,12 @@ private fun AppRoot(
                 QuickDownloadHost(graph, pendingQuickDownload) { pendingQuickDownload = null }
                 QuickDownloadHost(graph, pendingFormatDownload?.first, pendingFormatDownload?.second) { pendingFormatDownload = null }
                 YtPlaylistHost(graph, ytPlaylistRequest) { ytPlaylistRequest = null }
+                LocalPlaylistHost(
+                    graph = graph,
+                    request = localPlaylistRequest,
+                    onChooseYoutube = { videoId -> ytPlaylistActions.addToPlaylist(videoId) },
+                    onDone = { localPlaylistRequest = null },
+                )
             }
             // Last, so messages land over everything — the shell, Now Playing — whichever screen is up.
             Box(Modifier.fillMaxSize()) {
@@ -1457,6 +1518,59 @@ private fun SwipeableSnackbar(data: SnackbarData) {
     }
 }
 
+@Composable
+private fun AccountLayerScreen(
+    graph: AppGraph,
+    coordinator: PlaybackCoordinator,
+    localeEpoch: Int,
+    loginEpoch: Int,
+    sessions: MutableMap<String, FeedSession>,
+    scope: kotlinx.coroutines.CoroutineScope,
+    signedIn: Boolean,
+    profileReady: Boolean,
+    account: io.ymusic.dynamicengine.yt.YtAccountInfo?,
+    onBack: () -> Unit,
+    onLogin: () -> Unit,
+    onSignOut: () -> Unit,
+    onSwitchAccount: () -> Unit,
+    onOpen: ((io.ymusic.dynamicengine.yt.YtFeedItem) -> Unit)?,
+    onDeeplink: ((link: String, title: String?) -> Unit)?,
+) {
+    Column(Modifier.fillMaxSize().background(DesignColors.Surface)) {
+        ElevatedBarColumn {
+            AppBarRow {
+                ActionIcon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.cd_back), onClick = onBack)
+                AppBarTitle(stringResource(Res.string.cd_account))
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if (!profileReady) {
+                CenteredBox { CircularProgressIndicator() }
+            } else if (signedIn) {
+                val session = remember(localeEpoch, loginEpoch) {
+                    sessions.getOrPut("AccountLayer") {
+                        val log = graph.logger?.fork("AccountLibrary")
+                        FeedSession(scope, log) { continuation ->
+                            graph.engines.extractAccountLibrary(continuation = continuation, logger = log)
+                        }.also { it.pager.refresh() }
+                    }
+                }
+                AccountLibraryScreen(
+                    session,
+                    coordinator,
+                    account,
+                    onSignOut = onSignOut,
+                    onSwitchAccount = onSwitchAccount,
+                    onOpen = onOpen,
+                    onDeeplink = onDeeplink,
+                )
+            } else {
+                LoginPreface(onLogin)
+            }
+        }
+    }
+}
+
 /** Discover's five feed tabs (design §1). Home and Music have anonymous backing feeds;
  *  Recommended and Top tracks are built from local play; Account is the signed-in library. [id] is
  *  persisted (the tab a restart resumes): stable, never reused, independent of entry order. */
@@ -1466,12 +1580,12 @@ enum class DiscoverTab(val key: String, val label: StringResource, val icon: Ima
     Music("music", Res.string.tab_music, Icons.Outlined.MusicNote, hasFeed = true),
     Recommended("recommended", Res.string.tab_recommended, Icons.Default.StarBorder, hasFeed = true),
     TopTracks("top_tracks", Res.string.tab_top_tracks, Icons.AutoMirrored.Outlined.TrendingUp, hasFeed = true),
-    Account("account", Res.string.tab_account_library, Icons.Outlined.Person, hasFeed = false),
+    Playlists("playlists", Res.string.tab_playlists, Icons.AutoMirrored.Filled.PlaylistPlay, hasFeed = false),
 }
 
-/** A guest has no account and keeps no YouTube play history: no Account, no Top tracks. */
+/** A guest keeps no YouTube play history (no Top tracks), while local Playlists stay available. */
 internal fun discoverTabsFor(graph: AppGraph): List<DiscoverTab> =
-    DiscoverTab.entries.filter { !graph.guest || (it != DiscoverTab.Account && it != DiscoverTab.TopTracks) }
+    DiscoverTab.entries.filter { !graph.guest || it != DiscoverTab.TopTracks }
 
 /** Icon tabs with the 2dp underline indicator spanning the tab; [inline] is the app-bar form (capped-width
  *  icon tabs), otherwise the tabs split the row's width evenly. A single
@@ -1575,33 +1689,8 @@ private fun DiscoverFeed(
     onDeeplink: ((link: String, title: String?) -> Unit)? = null,
     onSearch: (() -> Unit)? = null,
 ) {
-    if (tab == DiscoverTab.Account) {
-        // The user/library tab: spinner until the profile probe finishes, then the sign-in
-        // preface when logged out or the account library when in.
-        if (!profileReady) {
-            CenteredBox { CircularProgressIndicator() }
-        } else if (signedIn) {
-            // Cached like the other tabs (cleared with them on a locale/login epoch change).
-            val session = remember(tab, localeEpoch, loginEpoch) {
-                sessions.getOrPut(tab.name) {
-                    val log = graph.logger?.fork("AccountLibrary")
-                    FeedSession(scope, log) { continuation ->
-                        graph.engines.extractAccountLibrary(continuation = continuation, logger = log)
-                    }.also { it.pager.refresh() }
-                }
-            }
-            AccountLibraryScreen(
-                session,
-                coordinator,
-                account,
-                onSignOut = onSignOut,
-                onSwitchAccount = onSwitchAccount,
-                onOpen = onOpen,
-                onDeeplink = onDeeplink,
-            )
-        } else {
-            LoginPreface(onLogin)
-        }
+    if (tab == DiscoverTab.Playlists) {
+        LocalPlaylistsStandaloneScreen(graph, coordinator)
     } else if (!tab.hasFeed) {
         CenteredBox {
             Text(

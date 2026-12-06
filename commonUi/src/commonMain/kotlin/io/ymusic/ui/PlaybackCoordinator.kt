@@ -310,6 +310,24 @@ class PlaybackCoordinator(
         lastRequestQueueId = player.queue.value.queueId
     }
 
+    /** Play a mixed list of [PlayableItem]s (such as a local playlist containing both local and online tracks). */
+    fun playMixed(items: List<PlayableItem>, startIndex: Int = 0) {
+        if (items.isEmpty()) return
+        val index = startIndex.coerceIn(0, items.lastIndex)
+        startOnce(queueRequest(QueueOrigin.Library, items, index, null)) {
+            player.setQueue(items, playIndex = index, origin = QueueOrigin.Library)
+        }
+    }
+
+    /** Shuffle and play a mixed list of [PlayableItem]s. */
+    fun shuffleMixed(items: List<PlayableItem>) {
+        if (items.isEmpty()) return
+        val shuffled = items.shuffled()
+        startOnce(queueRequest(QueueOrigin.Library, shuffled, 0, null, shuffle = true)) {
+            player.setQueue(shuffled, playIndex = 0, origin = QueueOrigin.Library)
+        }
+    }
+
     /** Queue [songs], in order, right after the current item. */
     fun queueLocalNext(songs: List<MediaStoreItem>) {
         player.addToPlayNext(songs.map { it.toLocalMedia() })

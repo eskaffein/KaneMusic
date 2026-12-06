@@ -9,6 +9,7 @@ import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.mediastore.model.Playlist
 import io.ymusic.mediastore.model.PlaylistItem
 import io.ymusic.mediastore.model.PlaylistItemDetail
+import io.ymusic.mediastore.model.OnlinePlaylistMeta
 import io.ymusic.mediastore.model.PlaylistSnapshot
 import kmpcommon.uri.Uri
 import kotlinx.coroutines.flow.Flow
@@ -110,6 +111,12 @@ interface BetterMediaStore {
     /** Append by raw [MediaStoreItem.playlistCode]s — a YouTube video id joins before its file exists and
      *  resolves (shows up) once a Library item carries that id. */
     suspend fun addCodesToPlaylist(playlistId: Long, codes: List<String>)
+
+    /** Cache metadata for online YouTube videos stored in local playlists. */
+    suspend fun upsertOnlinePlaylistMeta(items: List<OnlinePlaylistMeta>)
+
+    /** Look up cached online metadata for playlist codes not yet downloaded as local files. */
+    suspend fun onlinePlaylistMeta(codes: Collection<String>): Map<String, OnlinePlaylistMeta>
 
     /** Drops the rows of [codes] in one transaction (one [playlistChanges] emission). */
     suspend fun removeCodesFromPlaylist(playlistId: Long, codes: Collection<String>)

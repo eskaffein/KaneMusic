@@ -83,6 +83,9 @@ object AppSettings {
     /** URI file gambar custom untuk piringan bulat Now Playing; kosong = pakai thumbnail lagu. */
     val customDiscImageUri = StringSetting("ui.customDiscImageUri", "")
 
+    /** ID daftar putar lokal bawaan "Lagu Favorit" (kosong = belum dibuat). */
+    val likedSongsPlaylistId = StringSetting("playlist.likedSongsId", "")
+
     /**
      * Whether the media SESSION metadata carries artwork — what the lock screen / system media
      * controls show (the app's own notification always carries the art). The v4 form of legacy's

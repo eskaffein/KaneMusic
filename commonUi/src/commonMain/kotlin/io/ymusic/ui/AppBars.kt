@@ -54,6 +54,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -119,6 +120,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import io.ymusic.dynamicengine.yt.YtPageTab
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.cd_account
 import io.ymusic.ui.resources.cd_back
 import io.ymusic.ui.resources.cd_clear
 import io.ymusic.ui.resources.cd_filter
@@ -412,6 +414,7 @@ internal fun DesignAppBar(
     title: String,
     onMenu: (() -> Unit)?,
     onSearch: (() -> Unit)?,
+    onProfile: (() -> Unit)? = null,
     titleReserveWidthOf: List<String> = emptyList(),
     inlineContent: (@Composable () -> Unit)? = null,
 ) {
@@ -426,6 +429,9 @@ internal fun DesignAppBar(
             Box(Modifier.weight(1f).padding(start = 16.dp)) { inlineContent() }
         } else {
             Box(Modifier.weight(1f))
+        }
+        if (onProfile != null) {
+            ActionIcon(Icons.Outlined.AccountCircle, stringResource(Res.string.cd_account), onClick = onProfile)
         }
         if (onSearch != null) {
             ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)

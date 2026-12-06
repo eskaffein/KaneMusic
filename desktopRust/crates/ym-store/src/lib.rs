@@ -14,7 +14,7 @@ pub use scan::{DescribedFile, ScanError, ScanReport, describe_file, is_media_fil
 
 /// `:media-store`'s schema (SQLDelight version 6): the `.sq` files for a new file, the five
 /// `migrations/n.sqm` for an older one from the JVM app.
-const SCHEMA_VERSION: i32 = 6;
+const SCHEMA_VERSION: i32 = 7;
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS bucket (
     id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,9 +74,18 @@ CREATE TABLE IF NOT EXISTS playlistItem (
     PRIMARY KEY (playlistId, code)
 );
 CREATE INDEX IF NOT EXISTS playlistItem_order ON playlistItem(playlistId, sortKey);
+CREATE TABLE IF NOT EXISTS playlistOnlineMeta (
+    code         TEXT    NOT NULL PRIMARY KEY,
+    title        TEXT    NOT NULL,
+    artist       TEXT,
+    thumbnailUrl TEXT,
+    durationMs   INTEGER,
+    live         INTEGER NOT NULL DEFAULT 0,
+    updatedAt    INTEGER NOT NULL
+);
 ";
 
-const MIGRATIONS: [&str; 5] = [
+const MIGRATIONS: [&str; 6] = [
     "ALTER TABLE mediaItem ADD COLUMN genre TEXT;",
     "ALTER TABLE bucket ADD COLUMN excluded INTEGER NOT NULL DEFAULT 0;",
     "
@@ -132,6 +141,15 @@ CREATE INDEX mediaItem_updatedAt    ON mediaItem(updatedAt);
 CREATE INDEX mediaItem_youtubeVid   ON mediaItem(youtubeVid);
 ",
     "ALTER TABLE mediaItem ADD COLUMN loudnessGainDb REAL;",
+    "CREATE TABLE IF NOT EXISTS playlistOnlineMeta (
+        code         TEXT    NOT NULL PRIMARY KEY,
+        title        TEXT    NOT NULL,
+        artist       TEXT,
+        thumbnailUrl TEXT,
+        durationMs   INTEGER,
+        live         INTEGER NOT NULL DEFAULT 0,
+        updatedAt    INTEGER NOT NULL
+    );",
 ];
 
 #[derive(Debug, thiserror::Error)]
@@ -229,6 +247,16 @@ pub struct PlaylistSnapshotItem {
 
 /// A playlist membership row with the media item its code resolves to now.
 #[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
+pub struct OnlinePlaylistMeta {
+    pub code: String,
+    pub title: String,
+    pub artist: Option<String>,
+    pub thumbnail_url: Option<String>,
+    pub duration_ms: Option<i64>,
+    pub live: bool,
+}
+
 pub struct PlaylistItemDetail {
     pub code: String,
     pub added_at: i64,

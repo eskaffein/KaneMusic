@@ -13,6 +13,7 @@ import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.mediastore.model.Playlist
 import io.ymusic.mediastore.model.PlaylistItem
 import io.ymusic.mediastore.model.PlaylistItemDetail
+import io.ymusic.mediastore.model.OnlinePlaylistMeta
 import io.ymusic.mediastore.model.PlaylistSnapshot
 import kmpcommon.uri.Uri
 import kmpcommon.uri.canonicalString
@@ -309,6 +310,43 @@ internal class BetterMediaStoreImpl(
             }
         }
 
+    override suspend fun upsertOnlinePlaylistMeta(items: List<OnlinePlaylistMeta>): Unit =
+        withContext(io) {
+            if (items.isEmpty()) return@withContext
+            db.transaction {
+                val ts = now()
+                for (item in items) {
+                    plItemQ.upsertOnlineMeta(
+                        code = item.code,
+                        title = item.title,
+                        artist = item.artist,
+                        thumbnailUrl = item.thumbnailUrl,
+                        durationMs = item.durationMs,
+                        live = if (item.live) 1L else 0L,
+                        updatedAt = ts,
+                    )
+                }
+            }
+        }
+
+    override suspend fun onlinePlaylistMeta(codes: Collection<String>): Map<String, OnlinePlaylistMeta> =
+        withContext(io) {
+            if (codes.isEmpty()) return@withContext emptyMap()
+            val wanted = codes.toSet()
+            plItemQ.allOnlineMeta().executeAsList()
+                .filter { it.code in wanted }
+                .associate { row ->
+                    row.code to OnlinePlaylistMeta(
+                        code = row.code,
+                        title = row.title,
+                        artist = row.artist,
+                        thumbnailUrl = row.thumbnailUrl,
+                        durationMs = row.durationMs,
+                        live = row.live != 0L,
+                    )
+                }
+        }
+
     override suspend fun removeCodesFromPlaylist(playlistId: Long, codes: Collection<String>): Unit =
         withContext(io) {
             if (codes.isEmpty()) return@withContext
@@ -365,14 +403,27 @@ internal class BetterMediaStoreImpl(
 
     override suspend fun playlistItemDetails(playlistId: Long): List<PlaylistItemDetail> =
         withContext(io) {
-            plItemQ.playlistItemsOrdered(playlistId).executeAsList().mapNotNull { row ->
-                val item = resolveCode(row.code) ?: return@mapNotNull null
-                PlaylistItemDetail(
-                    playlistId = row.playlistId,
-                    code = row.code,
-                    addedAt = row.addedAt,
-                    mediaItem = item,
-                )
+            val rows = plItemQ.playlistItemsOrdered(playlistId).executeAsList()
+            val metaByCode = onlinePlaylistMeta(rows.map { it.code })
+            rows.mapNotNull { row ->
+                val local = resolveCode(row.code)
+                if (local != null) {
+                    PlaylistItemDetail(
+                        playlistId = row.playlistId,
+                        code = row.code,
+                        addedAt = row.addedAt,
+                        mediaItem = local,
+                    )
+                } else {
+                    val meta = metaByCode[row.code] ?: return@mapNotNull null
+                    PlaylistItemDetail(
+                        playlistId = row.playlistId,
+                        code = row.code,
+                        addedAt = row.addedAt,
+                        mediaItem = meta.toSyntheticMediaItem(row.addedAt),
+                        onlineMeta = meta,
+                    )
+                }
             }
         }
 
@@ -405,4 +456,30 @@ internal class BetterMediaStoreImpl(
         driver.addListener(table, listener = listener)
         awaitClose { driver.removeListener(table, listener = listener) }
     }
+
+    private fun OnlinePlaylistMeta.toSyntheticMediaItem(addedAt: Long): MediaStoreItem = MediaStoreItem(
+        id = -(code.hashCode().toLong() and 0x7FFFFFFFL).coerceAtLeast(1L),
+        bucketId = null,
+        uri = Uri.parse("yt://video/$code"),
+        title = title,
+        mimeType = "audio/webm",
+        artist = artist,
+        album = null,
+        genre = null,
+        trackNumber = null,
+        year = null,
+        durationMs = durationMs,
+        audioCodec = null,
+        videoCodec = if (live) "live" else null,
+        subtitleCodec = null,
+        bitrate = null,
+        width = null,
+        height = null,
+        thumbnailStreamIndex = null,
+        youtubeVid = code,
+        youtubeItags = null,
+        fileSize = 0L,
+        lastModified = addedAt,
+        createdAt = addedAt,
+    )
 }

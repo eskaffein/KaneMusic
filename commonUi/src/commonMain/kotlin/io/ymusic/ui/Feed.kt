@@ -836,6 +836,7 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
     val quickPreset = downloadLauncher?.quickPreset?.collectAsStateWithLifecycle()?.value
     val removeFromTopTracks = LocalRemoveFromTopTracks.current
     val ytPlaylists = LocalYtPlaylistActions.current
+    val localPlaylists = LocalLocalPlaylistActions.current
     val removeFromYtPlaylist = LocalRemoveFromYtPlaylist.current
     val share = LocalShareYoutube.current
     val subscribe = if (item.kind == YtFeedItem.KIND_CHANNEL) rememberChannelSubscriber(coordinator) else null
@@ -846,7 +847,9 @@ private fun itemActions(item: YtFeedItem, coordinator: PlaybackCoordinator): Ite
                 add(stringResource(Res.string.menu_start_radio) to { coordinator.playNow(item) })
                 add(stringResource(Res.string.queue_next) to { coordinator.playNext(item) })
                 add(stringResource(Res.string.queue_last) to { coordinator.playLater(item) })
-                if (ytPlaylists != null) {
+                if (localPlaylists != null) {
+                    add(stringResource(Res.string.menu_add_to_playlist) to { localPlaylists.addVideo(item) })
+                } else if (ytPlaylists != null) {
                     add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(item.id) })
                 }
                 if (downloadLauncher != null && !item.live) {

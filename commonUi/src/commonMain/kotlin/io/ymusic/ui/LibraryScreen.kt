@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.MusicNote
@@ -134,6 +135,7 @@ import io.ymusic.ui.resources.library_tab_genres
 import io.ymusic.ui.resources.library_tab_playlists
 import io.ymusic.ui.resources.library_tab_songs
 import io.ymusic.ui.resources.library_unavailable
+import io.ymusic.ui.resources.liked_songs_playlist_name
 import io.ymusic.ui.resources.menu_delete_playlist
 import io.ymusic.ui.resources.menu_download_location
 import io.ymusic.ui.resources.menu_exclude_folder
@@ -1109,7 +1111,12 @@ private data class SmartEntry(
     val icon: ImageVector,
 ) : PlaylistEntry
 
-private data class UserEntry(val playlist: Playlist, val count: Int, val artUrl: String?) : PlaylistEntry {
+private data class UserEntry(
+    val playlist: Playlist,
+    val count: Int,
+    val artUrl: String?,
+    val isLikedSongs: Boolean = false,
+) : PlaylistEntry {
     override val id get() = playlist.id
 }
 
@@ -1135,6 +1142,8 @@ private fun PlaylistsTab(
     NestedBackHandler(enabled = selected != null) { selected = null }
     val playlistSelection = remember(selected?.first) { MultiSelection<Long>() }
     var userLists by remember { mutableStateOf<List<Pair<Playlist, Int>>?>(null) }
+    var likedSongsId by remember { mutableStateOf<Long?>(null) }
+    val likedSongsDefaultName = stringResource(Res.string.liked_songs_playlist_name)
     // Each user playlist's thumbnail: the art of its most recently added song that has artwork.
     var userArt by remember { mutableStateOf<Map<Long, String?>>(emptyMap()) }
     // A system playlist's songs (intrinsic order, no sort); a user playlist's ordered membership,
@@ -1153,6 +1162,8 @@ private fun PlaylistsTab(
     val gridState = rememberLazyGridState()
 
     LaunchedEffect(content, refreshTick) {
+        val liked = ensureLikedSongsPlaylist(store, graph.settings, likedSongsDefaultName)
+        likedSongsId = liked.id
         val loaded = store.playlists().map { it to store.playlistItemDetails(it.id) }
         userArt = loaded.associate { (playlist, details) ->
             playlist.id to details.sortedByDescending { it.addedAt }.firstOrNull { hasArtSource(it.mediaItem) }?.let { localArtUrl(it.mediaItem) }
@@ -1237,12 +1248,30 @@ private fun PlaylistsTab(
         if (open != null) {
             emptyList()
         } else {
-            smartPlaylists + (userLists?.let { sort.sort(it, playlistSortOptions).map { p -> UserEntry(p.first, p.second, userArt[p.first.id]) } } ?: emptyList())
+            val likedPair = userLists?.firstOrNull { it.first.id == likedSongsId }
+            val pinnedLiked = likedPair?.let {
+                listOf(UserEntry(it.first, it.second, userArt[it.first.id], isLikedSongs = true))
+            } ?: emptyList()
+            val otherUserEntries = userLists
+                ?.filter { it.first.id != likedSongsId }
+                ?.let { sort.sort(it, playlistSortOptions).map { p -> UserEntry(p.first, p.second, userArt[p.first.id]) } }
+                ?: emptyList()
+            pinnedLiked + smartPlaylists + otherUserEntries
         }
+    val sortedUserDetails: List<PlaylistItemDetail> = if (open != null && isUser) {
+        playlistSongSort.sort(userItems.orEmpty(), playlistSongSortOptions)
+    } else {
+        emptyList()
+    }
     val songs: List<MediaStoreItem> = when {
         open == null -> emptyList()
-        isUser -> playlistSongSort.sort(userItems.orEmpty(), playlistSongSortOptions).map { it.mediaItem }
+        isUser -> sortedUserDetails.map { it.mediaItem }
         else -> systemSongs.orEmpty()
+    }
+    val mixedPlayables: List<io.ymusic.player.PlayableItem> = when {
+        open == null -> emptyList()
+        isUser -> sortedUserDetails.map { it.toPlayableItem() }
+        else -> systemSongs.orEmpty().map { it.toLocalMedia() }
     }
     // The first item is always the header — the list-level toolbar, or the drill-down back-row. Both
     // use the same row padding/height, so it stays put across the drill-in. A user playlist carries a
@@ -1255,7 +1284,11 @@ private fun PlaylistsTab(
                 open.second,
                 onBack = { selected = null },
                 trailing = {
-                    if (songs.isNotEmpty()) ShuffleAllButton(songs, coordinator)
+                    if (mixedPlayables.isNotEmpty()) {
+                        ActionIcon(Icons.Default.Shuffle, stringResource(Res.string.shuffle_all)) {
+                            coordinator.shuffleMixed(mixedPlayables)
+                        }
+                    }
                     if (isUser) {
                         SortControl(
                             playlistSongSortOptions.map { it.label },
@@ -1377,7 +1410,7 @@ private fun PlaylistsTab(
                             span = { GridItemSpan(maxLineSpan) },
                         ) { group ->
                             Row(Modifier.bleedGridPadding()) {
-                                group.forEach { i -> Box(Modifier.weight(1f)) { SongRow(songs[i], coordinator, selection) { coordinator.playLocal(songs, i) } } }
+                                group.forEach { i -> Box(Modifier.weight(1f)) { SongRow(songs[i], coordinator, selection) { coordinator.playMixed(mixedPlayables, i) } } }
                                 repeat(perRow - group.size) { Spacer(Modifier.weight(1f)) }
                             }
                         }
@@ -1393,7 +1426,7 @@ private fun PlaylistsTab(
                         if (showEmptyHint) item("empty") { NoPlaylistsHint(transfer) }
                     } else {
                         itemsIndexed(songs, key = { _, s -> s.id }) { i, song ->
-                            SongRow(song, coordinator, selection) { coordinator.playLocal(songs, i) }
+                            SongRow(song, coordinator, selection) { coordinator.playMixed(mixedPlayables, i) }
                         }
                     }
                 }
@@ -1432,7 +1465,7 @@ private fun PlaylistRow(
     onDelete: (Playlist) -> Unit,
 ) {
     val (title, sub, icon) = playlistDisplay(entry)
-    val actions = (entry as? UserEntry)?.let {
+    val actions = (entry as? UserEntry)?.takeIf { !it.isLikedSongs }?.let {
         playlistActions(it.playlist, onRename = { onRename(it.playlist) }, onDelete = { onDelete(it.playlist) })
     }
     Row(
@@ -1466,7 +1499,7 @@ private fun PlaylistCard(
     onDelete: (Playlist) -> Unit,
 ) {
     val (title, sub, icon) = playlistDisplay(entry)
-    val actions = (entry as? UserEntry)?.let {
+    val actions = (entry as? UserEntry)?.takeIf { !it.isLikedSongs }?.let {
         playlistActions(it.playlist, onRename = { onRename(it.playlist) }, onDelete = { onDelete(it.playlist) })
     }?.takeIf { it.entries.isNotEmpty() }
     LibraryGridCard(icon = icon, artUrl = (entry as? UserEntry)?.artUrl, title = title, subtitle = sub, menu = actions) { onOpen(entry.id to title) }
@@ -1480,7 +1513,7 @@ private fun playlistDisplay(entry: PlaylistEntry): Triple<String, String, ImageV
     is UserEntry -> Triple(
         entry.playlist.name,
         pluralText(Res.plurals.n_songs, entry.count, entry.count),
-        Icons.AutoMirrored.Filled.PlaylistPlay,
+        if (entry.isLikedSongs) Icons.Default.Favorite else Icons.AutoMirrored.Filled.PlaylistPlay,
     )
 }
 
@@ -1614,8 +1647,19 @@ internal fun AddToPlaylistDialog(
 ) {
     val scope = rememberCoroutineScope()
     var lists by remember { mutableStateOf<List<Playlist>?>(null) }
+    var likedId by remember { mutableStateOf<Long?>(null) }
     var creating by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { lists = store.playlists() }
+    val likedDefaultName = stringResource(Res.string.liked_songs_playlist_name)
+    LaunchedEffect(Unit) {
+        val all = store.playlists()
+        val liked = all.firstOrNull {
+            it.name.equals("Lagu Favorit", ignoreCase = true) ||
+                it.name.equals("Liked songs", ignoreCase = true) ||
+                it.name.equals(likedDefaultName, ignoreCase = true)
+        } ?: store.createPlaylist(likedDefaultName)
+        likedId = liked.id
+        lists = listOf(liked) + all.filter { it.id != liked.id }
+    }
 
     if (creating) {
         PlaylistNameDialog(
@@ -1652,7 +1696,12 @@ internal fun AddToPlaylistDialog(
                     PlaylistPickRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Accent) { creating = true }
                 }
                 items(loaded, key = { it.id }) { pl ->
-                    PlaylistPickRow(Icons.AutoMirrored.Filled.PlaylistPlay, pl.name, DesignColors.Ink) {
+                    val isLiked = pl.id == likedId
+                    PlaylistPickRow(
+                        if (isLiked) Icons.Default.Favorite else Icons.AutoMirrored.Filled.PlaylistPlay,
+                        pl.name,
+                        if (isLiked) DesignColors.Accent else DesignColors.Ink,
+                    ) {
                         scope.launch {
                             store.addToPlaylist(pl.id, songs)
                             onAdded()
@@ -2321,4 +2370,56 @@ private fun formatDuration(ms: Long?): String? {
     val min = totalSec / 60
     val sec = totalSec % 60
     return "$min:${sec.toString().padStart(2, '0')}"
+}
+
+/** Standalone local Playlists view hosted inside Discover's 5th tab ("Playlists"), available without sign-in. */
+@Composable
+internal fun LocalPlaylistsStandaloneScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
+    val store = graph.mediaStore
+    if (store == null) {
+        CenteredBox {
+            Text(stringResource(Res.string.library_unavailable), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        return
+    }
+    val content by remember(store) {
+        merge(store.itemsChanges(), store.bucketsChanges())
+            .onStart { emit(Unit) }
+            .conflate()
+            .map {
+                delay(200)
+                LibraryContent(songs = store.allItems(), hasBuckets = store.childBuckets(null).isNotEmpty())
+            }
+    }.collectAsStateWithLifecycle(initialValue = null)
+
+    var selectionDialog by remember { mutableStateOf<SongSelectionDialog?>(null) }
+    val slot = remember { AppBarSlot() }
+    Column(Modifier.fillMaxSize()) {
+        slot.replacement?.invoke()
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val loaded = content
+            if (loaded == null) {
+                CenteredBox { CircularProgressIndicator() }
+            } else {
+                CompositionLocalProvider(LocalLibraryTabRowSlot provides slot) {
+                    PlaylistsTab(
+                        store = store,
+                        graph = graph,
+                        content = loaded,
+                        coordinator = coordinator,
+                        playHistory = graph.playHistory,
+                        openSelectionDialog = { selectionDialog = it },
+                    )
+                }
+            }
+        }
+    }
+    selectionDialog?.let { dialog ->
+        val dismiss = { selectionDialog = null }
+        when (dialog) {
+            is SongSelectionDialog.AddToPlaylist ->
+                AddToPlaylistDialog(store, dialog.songs, onDismiss = dismiss, onAdded = dialog.onDone)
+            is SongSelectionDialog.Delete -> Unit
+        }
+    }
 }

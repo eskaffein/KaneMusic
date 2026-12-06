@@ -729,4 +729,19 @@
     <string name="donation_error_status_empty">Respons status QRIS kosong</string>
     <string name="donation_qris_saved_toast">QRIS tersimpan di %1$s</string>
     <string name="donation_qris_save_failed">Gagal menyimpan gambar QRIS</string>
+    <string name="tab_playlists">Daftar putar</string>
+    <string name="cd_account">Akun</string>
+    <string name="add_to_playlist_source_title">Tambahkan ke daftar putar</string>
+    <string name="add_to_playlist_local">Daftar putar lokal</string>
+    <string name="add_to_playlist_local_desc">Tersimpan di perangkat ini · tanpa perlu masuk</string>
+    <string name="add_to_playlist_youtube">Daftar putar YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Tersinkronisasi dengan akun YouTube Anda</string>
+    <string name="local_playlist_added">Ditambahkan ke %1$s</string>
+    <string name="local_playlist_created">Daftar putar %1$s dibuat</string>
+    <string name="queue_save_as_local_playlist">Simpan antrean sebagai daftar putar lokal</string>
+    <string name="local_playlist_queue_empty">Antrean kosong</string>
+    <string name="liked_songs_playlist_name">Lagu Favorit</string>
+    <string name="cd_favorite">Favorit</string>
+    <string name="liked_songs_added">Ditambahkan ke Lagu Favorit</string>
+    <string name="liked_songs_removed">Dihapus dari Lagu Favorit</string>
 </resources>

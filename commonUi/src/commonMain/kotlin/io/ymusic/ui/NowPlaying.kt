@@ -40,6 +40,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
 import androidx.compose.material.icons.automirrored.outlined.QueueMusic
@@ -49,6 +51,7 @@ import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FastForward
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FastRewind
 import androidx.compose.material.icons.filled.FitScreen
 import androidx.compose.material.icons.filled.Fullscreen
@@ -70,6 +73,7 @@ import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.compose.material.icons.outlined.ClosedCaptionOff
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Equalizer
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.GraphicEq
 import androidx.compose.material.icons.outlined.Image
@@ -167,6 +171,12 @@ import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
 import io.ymusic.settings.put
 import io.ymusic.ui.resources.Res
+import io.ymusic.ui.resources.cd_favorite
+import io.ymusic.ui.resources.liked_songs_added
+import io.ymusic.ui.resources.liked_songs_playlist_name
+import io.ymusic.ui.resources.liked_songs_removed
+import io.ymusic.ui.resources.local_playlist_queue_empty
+import io.ymusic.ui.resources.queue_save_as_local_playlist
 import io.ymusic.ui.resources.a11y_behind_live
 import io.ymusic.ui.resources.a11y_downloaded
 import io.ymusic.ui.resources.a11y_now_playing
@@ -178,6 +188,12 @@ import io.ymusic.ui.resources.captions_auto_translate
 import io.ymusic.ui.resources.captions_off
 import io.ymusic.ui.resources.cd_captions
 import io.ymusic.ui.resources.cd_close
+import io.ymusic.ui.resources.cd_favorite
+import io.ymusic.ui.resources.liked_songs_added
+import io.ymusic.ui.resources.liked_songs_playlist_name
+import io.ymusic.ui.resources.liked_songs_removed
+import io.ymusic.ui.resources.local_playlist_queue_empty
+import io.ymusic.ui.resources.queue_save_as_local_playlist
 import io.ymusic.ui.resources.cd_download
 import io.ymusic.ui.resources.cd_exit_fullscreen
 import io.ymusic.ui.resources.cd_fill_video
@@ -753,23 +769,31 @@ private fun PortraitNowPlaying(
         ) {
             item {
                 Column(Modifier.fillMaxWidth()) {
-                    Column(
-                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                    Row(
+                        Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Text(
-                            current?.displayTitle.orEmpty(),
-                            style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            textAlign = TextAlign.Center,
-                        )
-                        ArtistLine(
-                            current,
-                            status,
-                            TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
-                            Modifier.padding(top = 5.dp),
-                        )
+                        Spacer(Modifier.width(32.dp))
+                        Column(
+                            Modifier.weight(1f),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Text(
+                                current?.displayTitle.orEmpty(),
+                                style = TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold, color = DesignColors.InkStrong),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                            )
+                            ArtistLine(
+                                current,
+                                status,
+                                TextStyle(fontSize = 13.sp, color = DesignColors.InkSecondary),
+                                Modifier.padding(top = 5.dp),
+                            )
+                        }
+                        FavoriteTrackButton(graph, current)
                     }
                     SeekBar(player, progress)
                     TransportRow(coordinator, status.showsPause())
@@ -1917,9 +1941,11 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     val shareVideoId = current?.videoId
     val uriHandler = LocalUriHandler.current
     val ytPlaylists = LocalYtPlaylistActions.current
+    val localPlaylists = LocalLocalPlaylistActions.current
     val shareYoutube = LocalShareYoutube.current
     val snackbar = LocalSnackbar.current
     val noVideos = stringResource(Res.string.yt_playlist_queue_empty)
+    val emptyQueueMsg = stringResource(Res.string.local_playlist_queue_empty)
     val scope = rememberCoroutineScope()
     var tracksOpen by remember { mutableStateOf(false) }
     val config by player.config.collectAsStateWithLifecycle()
@@ -1933,7 +1959,23 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     detailsOpen = true
                     open = false
                 }
-                if (ytPlaylists != null) {
+                if (localPlaylists != null) {
+                    MoreMenuItem(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.menu_add_to_playlist)) {
+                        localPlaylists.addVideo(
+                            YtFeedItem(
+                                kind = YtFeedItem.KIND_VIDEO,
+                                id = video.videoId,
+                                title = video.title ?: video.videoId,
+                                subtitleLine1 = video.artist,
+                                channelTitle = video.artist,
+                                thumbs = video.thumbnailUrl?.let { listOf(io.ymusic.dynamicengine.yt.YtThumb(it)) } ?: emptyList(),
+                                duration = video.duration,
+                                live = video.live,
+                            ),
+                        )
+                        open = false
+                    }
+                } else if (ytPlaylists != null) {
                     MoreMenuItem(Icons.AutoMirrored.Outlined.PlaylistAdd, stringResource(Res.string.menu_add_to_playlist)) {
                         ytPlaylists.addToPlaylist(video.videoId)
                         open = false
@@ -1947,8 +1989,15 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                     open = false
                 }
             }
+            if (localPlaylists != null) {
+                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_local_playlist)) {
+                    open = false
+                    val items = player.queue.value.items
+                    if (items.isEmpty()) snackbar(emptyQueueMsg) else localPlaylists.saveQueueAsLocalPlaylist(items)
+                }
+            }
             if (ytPlaylists != null) {
-                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_yt_playlist)) {
+                MoreMenuItem(PlaylistYoutubeIcon, stringResource(Res.string.queue_save_as_yt_playlist)) {
                     open = false
                     scope.launch {
                         val videoIds = player.queue.value.items.mapNotNull { it.videoId }.distinct()
@@ -2505,6 +2554,7 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
     val goToAlbum = stringResource(Res.string.menu_go_to_album)
     val shareYoutube = LocalShareYoutube.current
     val ytPlaylists = LocalYtPlaylistActions.current
+    val localPlaylists = LocalLocalPlaylistActions.current
     val downloadLauncher = LocalDownloadLauncher.current
     val startRadio = stringResource(Res.string.menu_start_radio)
     val download = stringResource(Res.string.cd_download)
@@ -2526,12 +2576,80 @@ private fun queueItemActions(coordinator: PlaybackCoordinator, index: Int, item:
                     }
                 }
                 is PlayableItem.YtMedia -> {
-                    if (ytPlaylists != null) add(addToPlaylistLabel to { ytPlaylists.addToPlaylist(item.videoId) })
+                    if (localPlaylists != null) {
+                        add(
+                            addToPlaylistLabel to {
+                                localPlaylists.addVideo(
+                                    YtFeedItem(
+                                        kind = YtFeedItem.KIND_VIDEO,
+                                        id = item.videoId,
+                                        title = item.title ?: item.videoId,
+                                        subtitleLine1 = item.artist,
+                                        channelTitle = item.artist,
+                                        thumbs = item.thumbnailUrl?.let { listOf(io.ymusic.dynamicengine.yt.YtThumb(it)) } ?: emptyList(),
+                                        duration = item.duration,
+                                        live = item.live,
+                                    ),
+                                )
+                            },
+                        )
+                    } else if (ytPlaylists != null) {
+                        add(addToPlaylistLabel to { ytPlaylists.addToPlaylist(item.videoId) })
+                    }
                     if (video != null && downloadLauncher != null) add(download to { downloadLauncher.launch(video) })
                     if (shareYoutube != null) add(shareLabel to { shareYoutube(YtFeedItem.KIND_VIDEO, item.videoId) })
                 }
             }
             add(removeFromQueue to { player.removeAt(index) })
+        },
+    )
+}
+
+/** Quick heart button in Now Playing that toggles membership in the built-in "Liked songs" local playlist. */
+@Composable
+private fun FavoriteTrackButton(
+    graph: AppGraph,
+    current: PlayableItem?,
+    tint: Color = DesignColors.InkMuted,
+) {
+    val store = graph.mediaStore ?: return
+    val item = current ?: return
+    val scope = rememberCoroutineScope()
+    val snackbar = LocalSnackbar.current
+    val likedName = stringResource(Res.string.liked_songs_playlist_name)
+    val addedMsg = stringResource(Res.string.liked_songs_added)
+    val removedMsg = stringResource(Res.string.liked_songs_removed)
+    var liked by remember(item) { mutableStateOf(false) }
+    var playlistId by remember { mutableStateOf<Long?>(null) }
+
+    LaunchedEffect(item, store) {
+        val pl = ensureLikedSongsPlaylist(store, graph.settings, likedName)
+        playlistId = pl.id
+        val resolved = resolvePlayableForLocalPlaylist(store, item)
+        liked = resolved != null && store.playlistItems(pl.id).any { it.code == resolved.first }
+    }
+
+    ActionIcon(
+        icon = if (liked) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+        contentDescription = stringResource(Res.string.cd_favorite),
+        tint = if (liked) DesignColors.Accent else tint,
+        onClick = {
+            scope.launch {
+                val pl = playlistId?.let { id -> store.playlists().firstOrNull { it.id == id } }
+                    ?: ensureLikedSongsPlaylist(store, graph.settings, likedName).also { playlistId = it.id }
+                val resolved = resolvePlayableForLocalPlaylist(store, item) ?: return@launch
+                val (code, meta) = resolved
+                if (liked) {
+                    store.removeCodesFromPlaylist(pl.id, listOf(code))
+                    liked = false
+                    snackbar(removedMsg)
+                } else {
+                    if (meta != null) store.upsertOnlinePlaylistMeta(listOf(meta))
+                    store.addCodesToPlaylist(pl.id, listOf(code))
+                    liked = true
+                    snackbar(addedMsg)
+                }
+            }
         },
     )
 }
