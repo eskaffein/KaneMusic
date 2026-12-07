@@ -28,7 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.automirrored.outlined.Chat
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.filled.PlayCircleOutline
@@ -461,15 +461,11 @@ private fun AppRoot(
                 },
             )
         }
-        val localPlaylistActions = remember(graph, signedIn) {
+        val localPlaylistActions = remember(graph) {
             graph.mediaStore?.let {
                 LocalPlaylistActions(
                     addVideo = { video ->
-                        localPlaylistRequest = if (signedIn) {
-                            LocalPlaylistRequest.ChooseSource(video)
-                        } else {
-                            LocalPlaylistRequest.PickLocalForVideo(video)
-                        }
+                        localPlaylistRequest = LocalPlaylistRequest.PickLocalForVideo(video)
                     },
                     saveQueueAsLocalPlaylist = { items ->
                         localPlaylistRequest = LocalPlaylistRequest.SaveQueue(items)
@@ -1580,7 +1576,7 @@ enum class DiscoverTab(val key: String, val label: StringResource, val icon: Ima
     Music("music", Res.string.tab_music, Icons.Outlined.MusicNote, hasFeed = true),
     Recommended("recommended", Res.string.tab_recommended, Icons.Default.StarBorder, hasFeed = true),
     TopTracks("top_tracks", Res.string.tab_top_tracks, Icons.AutoMirrored.Outlined.TrendingUp, hasFeed = true),
-    Playlists("playlists", Res.string.tab_playlists, Icons.AutoMirrored.Filled.PlaylistPlay, hasFeed = false),
+    Playlists("playlists", Res.string.tab_playlists, Icons.AutoMirrored.Outlined.QueueMusic, hasFeed = false),
 }
 
 /** A guest keeps no YouTube play history (no Top tracks), while local Playlists stay available. */

@@ -1,6 +1,9 @@
 package io.ymusic.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
@@ -15,6 +18,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.imageloader.AsyncImage
 import io.ymusic.imageloader.ImageLoader
@@ -36,9 +40,17 @@ internal fun BoxScope.ThumbPlaceholder(
     icon: ImageVector,
     iconSize: Dp,
     color: Color = DesignColors.Placeholder,
+    iconTint: Color = DesignColors.PlaceholderIcon,
+    border: BorderStroke? = null,
+    shape: Shape = RoundedCornerShape(0.dp),
 ) {
-    Box(Modifier.matchParentSize().background(color))
-    Icon(icon, null, Modifier.size(iconSize), tint = DesignColors.PlaceholderIcon)
+    Box(
+        Modifier
+            .matchParentSize()
+            .background(color, shape)
+            .then(if (border != null) Modifier.border(border, shape) else Modifier),
+    )
+    Icon(icon, null, Modifier.size(iconSize), tint = iconTint)
 }
 
 /**

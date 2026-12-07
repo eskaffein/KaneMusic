@@ -44,7 +44,6 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.CropFree
@@ -175,8 +174,6 @@ import io.ymusic.ui.resources.cd_favorite
 import io.ymusic.ui.resources.liked_songs_added
 import io.ymusic.ui.resources.liked_songs_playlist_name
 import io.ymusic.ui.resources.liked_songs_removed
-import io.ymusic.ui.resources.local_playlist_queue_empty
-import io.ymusic.ui.resources.queue_save_as_local_playlist
 import io.ymusic.ui.resources.a11y_behind_live
 import io.ymusic.ui.resources.a11y_downloaded
 import io.ymusic.ui.resources.a11y_now_playing
@@ -192,8 +189,6 @@ import io.ymusic.ui.resources.cd_favorite
 import io.ymusic.ui.resources.liked_songs_added
 import io.ymusic.ui.resources.liked_songs_playlist_name
 import io.ymusic.ui.resources.liked_songs_removed
-import io.ymusic.ui.resources.local_playlist_queue_empty
-import io.ymusic.ui.resources.queue_save_as_local_playlist
 import io.ymusic.ui.resources.cd_download
 import io.ymusic.ui.resources.cd_exit_fullscreen
 import io.ymusic.ui.resources.cd_fill_video
@@ -1945,7 +1940,6 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
     val shareYoutube = LocalShareYoutube.current
     val snackbar = LocalSnackbar.current
     val noVideos = stringResource(Res.string.yt_playlist_queue_empty)
-    val emptyQueueMsg = stringResource(Res.string.local_playlist_queue_empty)
     val scope = rememberCoroutineScope()
     var tracksOpen by remember { mutableStateOf(false) }
     val config by player.config.collectAsStateWithLifecycle()
@@ -1987,13 +1981,6 @@ private fun PlayerMoreMenu(coordinator: PlaybackCoordinator) {
                 MoreMenuItem(Icons.Outlined.Share, stringResource(Res.string.cd_share)) {
                     shareYoutube(YtFeedItem.KIND_VIDEO, shareId)
                     open = false
-                }
-            }
-            if (localPlaylists != null) {
-                MoreMenuItem(Icons.AutoMirrored.Outlined.QueueMusic, stringResource(Res.string.queue_save_as_local_playlist)) {
-                    open = false
-                    val items = player.queue.value.items
-                    if (items.isEmpty()) snackbar(emptyQueueMsg) else localPlaylists.saveQueueAsLocalPlaylist(items)
                 }
             }
             if (ytPlaylists != null) {
