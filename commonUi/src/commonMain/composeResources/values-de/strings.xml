@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">Noch keine Playlists</string>
     <string name="playlists_empty_desc">Übertrage deine Playlists aus einer anderen Musik-App oder stelle eine Sicherung wieder her.</string>
     <string name="playlists_empty_restore">Sicherung wiederherstellen</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="cd_account">Konto</string>
+    <string name="add_to_playlist_source_title">Zur Playlist hinzufügen</string>
+    <string name="add_to_playlist_local">Lokale Playlist</string>
+    <string name="add_to_playlist_local_desc">Auf diesem Gerät gespeichert · keine Anmeldung erforderlich</string>
+    <string name="add_to_playlist_youtube">YouTube-Playlist</string>
+    <string name="add_to_playlist_youtube_desc">Mit deinem YouTube-Konto synchronisiert</string>
+    <string name="local_playlist_added">Zu %1$s hinzugefügt</string>
+    <string name="local_playlist_created">Playlist %1$s erstellt</string>
+    <string name="liked_songs_playlist_name">Songs mit „Mag ich“</string>
+    <string name="cd_favorite">Favorit</string>
+    <string name="liked_songs_added">Zu Songs mit „Mag ich“ hinzugefügt</string>
+    <string name="liked_songs_removed">Aus Songs mit „Mag ich“ entfernt</string>
 </resources>

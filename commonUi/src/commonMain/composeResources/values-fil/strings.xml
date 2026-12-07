@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Mga Playlist</string>
+    <string name="cd_account">Account</string>
+    <string name="add_to_playlist_source_title">Idagdag sa playlist</string>
+    <string name="add_to_playlist_local">Lokal na playlist</string>
+    <string name="add_to_playlist_local_desc">Naka-save sa device na ito · hindi kailangang mag-sign in</string>
+    <string name="add_to_playlist_youtube">Playlist sa YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Naka-sync sa iyong YouTube account</string>
+    <string name="local_playlist_added">Idinagdag sa %1$s</string>
+    <string name="local_playlist_created">Nagawa ang playlist na %1$s</string>
+    <string name="liked_songs_playlist_name">Mga na-like na kanta</string>
+    <string name="cd_favorite">Paborito</string>
+    <string name="liked_songs_added">Idinagdag sa Mga na-like na kanta</string>
+    <string name="liked_songs_removed">Inalis sa Mga na-like na kanta</string>
 </resources>

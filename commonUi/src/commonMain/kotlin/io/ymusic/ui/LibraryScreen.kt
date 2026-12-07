@@ -1250,7 +1250,7 @@ private fun PlaylistsTab(
             PlaylistsToolbar(sort, transferMenu) { showCreate = true }
         } else {
             DrillDownHeader(
-                open.second,
+                if (open.first == likedSongsId) likedSongsDefaultName else open.second,
                 onBack = { selected = null },
                 trailing = {
                     if (mixedPlayables.isNotEmpty()) {
@@ -1574,7 +1574,7 @@ private fun PlaylistRow(
             icon,
             badge = userEntry?.count?.toString(),
             artUrl = null,
-            iconTint = DesignColors.Accent,
+            iconTint = DesignColors.Ink,
             placeholderColor = DesignColors.Surface,
             placeholderBorder = BorderStroke(1.dp, DesignColors.OutlineSoft),
             modifier = Modifier.a11ySilent(),
@@ -1606,7 +1606,7 @@ private fun PlaylistCard(
         title = title,
         subtitle = sub,
         menu = actions,
-        iconTint = DesignColors.Accent,
+        iconTint = DesignColors.Ink,
         placeholderColor = DesignColors.Surface,
         placeholderBorder = BorderStroke(1.dp, DesignColors.OutlineSoft),
     ) { onOpen(entry.id to title) }

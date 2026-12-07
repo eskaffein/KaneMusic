@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">Nog geen afspeellijsten</string>
     <string name="playlists_empty_desc">Zet je afspeellijsten over vanuit een andere muziek-app of herstel een back-up.</string>
     <string name="playlists_empty_restore">Back-up herstellen</string>
+    <string name="tab_playlists">Afspeellijsten</string>
+    <string name="cd_account">Account</string>
+    <string name="add_to_playlist_source_title">Toevoegen aan afspeellijst</string>
+    <string name="add_to_playlist_local">Lokale afspeellijst</string>
+    <string name="add_to_playlist_local_desc">Opgeslagen op dit apparaat · inloggen niet nodig</string>
+    <string name="add_to_playlist_youtube">YouTube-afspeellijst</string>
+    <string name="add_to_playlist_youtube_desc">Gesynchroniseerd met je YouTube-account</string>
+    <string name="local_playlist_added">Toegevoegd aan %1$s</string>
+    <string name="local_playlist_created">Afspeellijst %1$s gemaakt</string>
+    <string name="liked_songs_playlist_name">Leuk gevonden nummers</string>
+    <string name="cd_favorite">Favoriet</string>
+    <string name="liked_songs_added">Toegevoegd aan Leuk gevonden nummers</string>
+    <string name="liked_songs_removed">Verwijderd uit Leuk gevonden nummers</string>
 </resources>

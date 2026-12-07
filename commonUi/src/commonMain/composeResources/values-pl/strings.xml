@@ -803,4 +803,17 @@
     <string name="playlists_empty_title">Brak playlist</string>
     <string name="playlists_empty_desc">Przenieś swoje playlisty z innej aplikacji muzycznej lub przywróć kopię zapasową.</string>
     <string name="playlists_empty_restore">Przywróć kopię</string>
+    <string name="tab_playlists">Playlisty</string>
+    <string name="cd_account">Konto</string>
+    <string name="add_to_playlist_source_title">Dodaj do playlisty</string>
+    <string name="add_to_playlist_local">Lokalna playlista</string>
+    <string name="add_to_playlist_local_desc">Zapisana na tym urządzeniu · bez logowania</string>
+    <string name="add_to_playlist_youtube">Playlista YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Zsynchronizowana z kontem YouTube</string>
+    <string name="local_playlist_added">Dodano do %1$s</string>
+    <string name="local_playlist_created">Utworzono playlistę %1$s</string>
+    <string name="liked_songs_playlist_name">Polubione utwory</string>
+    <string name="cd_favorite">Ulubione</string>
+    <string name="liked_songs_added">Dodano do Polubionych utworów</string>
+    <string name="liked_songs_removed">Usunięto z Polubionych utworów</string>
 </resources>

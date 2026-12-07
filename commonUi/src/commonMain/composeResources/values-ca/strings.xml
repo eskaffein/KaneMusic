@@ -790,4 +790,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Llistes de reproducció</string>
+    <string name="cd_account">Compte</string>
+    <string name="add_to_playlist_source_title">Afegeix a la llista</string>
+    <string name="add_to_playlist_local">Llista de reproducció local</string>
+    <string name="add_to_playlist_local_desc">Desada en aquest dispositiu · no cal iniciar sessió</string>
+    <string name="add_to_playlist_youtube">Llista de reproducció de YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Sincronitzada amb el teu compte de YouTube</string>
+    <string name="local_playlist_added">S’ha afegit a %1$s</string>
+    <string name="local_playlist_created">S’ha creat la llista %1$s</string>
+    <string name="liked_songs_playlist_name">Cançons que m’agraden</string>
+    <string name="cd_favorite">Preferit</string>
+    <string name="liked_songs_added">S’ha afegit a Cançons que m’agraden</string>
+    <string name="liked_songs_removed">S’ha suprimit de Cançons que m’agraden</string>
 </resources>

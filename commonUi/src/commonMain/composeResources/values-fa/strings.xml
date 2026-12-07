@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">فهرست‌های پخش</string>
+    <string name="cd_account">حساب کاربری</string>
+    <string name="add_to_playlist_source_title">افزودن به فهرست پخش</string>
+    <string name="add_to_playlist_local">فهرست پخش محلی</string>
+    <string name="add_to_playlist_local_desc">ذخیره شده در این دستگاه · بدون نیاز به ورود</string>
+    <string name="add_to_playlist_youtube">فهرست پخش YouTube</string>
+    <string name="add_to_playlist_youtube_desc">همگام‌سازی شده با حساب YouTube شما</string>
+    <string name="local_playlist_added">به %1$s اضافه شد</string>
+    <string name="local_playlist_created">فهرست پخش %1$s ایجاد شد</string>
+    <string name="liked_songs_playlist_name">آهنگ‌های پسندیده</string>
+    <string name="cd_favorite">موردعلاقه</string>
+    <string name="liked_songs_added">به آهنگ‌های پسندیده اضافه شد</string>
+    <string name="liked_songs_removed">از آهنگ‌های پسندیده حذف شد</string>
 </resources>

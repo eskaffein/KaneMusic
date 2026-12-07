@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Liisaska ciyaarista</string>
+    <string name="cd_account">Akoonka</string>
+    <string name="add_to_playlist_source_title">Ku dar liiska ciyaarista</string>
+    <string name="add_to_playlist_local">Liiska ciyaarista maxalliga ah</string>
+    <string name="add_to_playlist_local_desc">Waxaa lagu kaydiyay qalabkan · looma baahna gelitaan</string>
+    <string name="add_to_playlist_youtube">Liiska ciyaarista YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Waxaa lala waafajiyay akoonkaaga YouTube</string>
+    <string name="local_playlist_added">Waxaa lagu daray %1$s</string>
+    <string name="local_playlist_created">Waxaa la sameeyay liiska %1$s</string>
+    <string name="liked_songs_playlist_name">Heesaha la helay</string>
+    <string name="cd_favorite">Ugu jecel</string>
+    <string name="liked_songs_added">Waxaa lagu daray Heesaha la helay</string>
+    <string name="liked_songs_removed">Waxaa laga saaray Heesaha la helay</string>
 </resources>

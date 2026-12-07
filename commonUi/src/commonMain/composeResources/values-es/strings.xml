@@ -790,4 +790,17 @@
     <string name="playlists_empty_title">Aún no hay listas</string>
     <string name="playlists_empty_desc">Trae tus listas desde otra aplicación de música o restaura una copia de seguridad.</string>
     <string name="playlists_empty_restore">Restaurar copia</string>
+    <string name="tab_playlists">Listas de reproducción</string>
+    <string name="cd_account">Cuenta</string>
+    <string name="add_to_playlist_source_title">Añadir a lista de reproducción</string>
+    <string name="add_to_playlist_local">Lista de reproducción local</string>
+    <string name="add_to_playlist_local_desc">Guardada en este dispositivo · sin iniciar sesión</string>
+    <string name="add_to_playlist_youtube">Lista de reproducción de YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Sincronizada con tu cuenta de YouTube</string>
+    <string name="local_playlist_added">Añadido a %1$s</string>
+    <string name="local_playlist_created">Lista %1$s creada</string>
+    <string name="liked_songs_playlist_name">Canciones que me gustan</string>
+    <string name="cd_favorite">Favorito</string>
+    <string name="liked_songs_added">Añadido a Canciones que me gustan</string>
+    <string name="liked_songs_removed">Eliminado de Canciones que me gustan</string>
 </resources>

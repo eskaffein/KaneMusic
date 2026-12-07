@@ -764,4 +764,17 @@
     <string name="playlists_empty_title">尚無播放清單</string>
     <string name="playlists_empty_desc">從其他音樂應用程式匯入播放清單，或還原備份。</string>
     <string name="playlists_empty_restore">還原備份</string>
+    <string name="tab_playlists">播放清單</string>
+    <string name="cd_account">帳戶</string>
+    <string name="add_to_playlist_source_title">新增至播放清單</string>
+    <string name="add_to_playlist_local">本機播放清單</string>
+    <string name="add_to_playlist_local_desc">儲存在此裝置上 · 無需登入</string>
+    <string name="add_to_playlist_youtube">YouTube 播放清單</string>
+    <string name="add_to_playlist_youtube_desc">與您的 YouTube 帳戶同步</string>
+    <string name="local_playlist_added">已新增至 %1$s</string>
+    <string name="local_playlist_created">已建立播放清單 %1$s</string>
+    <string name="liked_songs_playlist_name">喜歡的歌曲</string>
+    <string name="cd_favorite">最愛</string>
+    <string name="liked_songs_added">已新增至喜歡的歌曲</string>
+    <string name="liked_songs_removed">已從喜歡的歌曲移除</string>
 </resources>

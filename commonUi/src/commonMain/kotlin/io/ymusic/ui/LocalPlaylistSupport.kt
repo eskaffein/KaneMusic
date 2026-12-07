@@ -74,8 +74,6 @@ import org.jetbrains.compose.resources.stringResource
 class LocalPlaylistActions(
     /** Add [video] to a local playlist (shows source choice when signed in to YouTube, else opens local picker). */
     val addVideo: (video: YtFeedItem) -> Unit,
-    /** Save the current queue (local files + YouTube videos) as a new local playlist. */
-    val saveQueueAsLocalPlaylist: (items: List<PlayableItem>) -> Unit,
 )
 
 val LocalLocalPlaylistActions = staticCompositionLocalOf<LocalPlaylistActions?> { null }
@@ -84,7 +82,6 @@ val LocalLocalPlaylistActions = staticCompositionLocalOf<LocalPlaylistActions?> 
 sealed interface LocalPlaylistRequest {
     data class ChooseSource(val video: YtFeedItem) : LocalPlaylistRequest
     data class PickLocalForVideo(val video: YtFeedItem) : LocalPlaylistRequest
-    data class SaveQueue(val items: List<PlayableItem>) : LocalPlaylistRequest
 }
 
 /** Returns true if [playlist] is the built-in "Liked songs" ("Lagu Favorit") system playlist. */
@@ -212,33 +209,6 @@ internal fun LocalPlaylistHost(
                 video = current.video,
                 onDismiss = onDone,
                 onNotify = snackbar,
-            )
-        }
-        is LocalPlaylistRequest.SaveQueue -> {
-            var existingNames by remember { mutableStateOf<List<String>>(emptyList()) }
-            LaunchedEffect(Unit) {
-                ensureLikedSongsPlaylist(store, graph.settings, likedDefaultName)
-                existingNames = store.playlists().map { it.name }
-            }
-            PlaylistNameDialog(
-                title = stringResource(Res.string.playlist_create_title),
-                confirmLabel = stringResource(Res.string.playlist_create_confirm),
-                initial = "",
-                existingNames = existingNames,
-                onDismiss = onDone,
-                onConfirm = { name ->
-                    val pl = store.createPlaylist(name)
-                    val codes = mutableListOf<String>()
-                    val metas = mutableListOf<OnlinePlaylistMeta>()
-                    for (entry in current.items) {
-                        val resolved = resolvePlayableForLocalPlaylist(store, entry) ?: continue
-                        codes += resolved.first
-                        resolved.second?.let { metas += it }
-                    }
-                    if (metas.isNotEmpty()) store.upsertOnlinePlaylistMeta(metas)
-                    if (codes.isNotEmpty()) store.addCodesToPlaylist(pl.id, codes.distinct())
-                    snackbar(getString(Res.string.local_playlist_created, pl.name))
-                },
             )
         }
     }

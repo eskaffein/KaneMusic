@@ -790,4 +790,17 @@
     <string name="playlists_empty_title">Nenhuma playlist ainda</string>
     <string name="playlists_empty_desc">Traga suas playlists de outro aplicativo de música ou restaure um backup.</string>
     <string name="playlists_empty_restore">Restaurar backup</string>
+    <string name="tab_playlists">Playlists</string>
+    <string name="cd_account">Conta</string>
+    <string name="add_to_playlist_source_title">Adicionar à playlist</string>
+    <string name="add_to_playlist_local">Playlist local</string>
+    <string name="add_to_playlist_local_desc">Salva neste dispositivo · sem necessidade de login</string>
+    <string name="add_to_playlist_youtube">Playlist do YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Sincronizada com sua conta do YouTube</string>
+    <string name="local_playlist_added">Adicionado a %1$s</string>
+    <string name="local_playlist_created">Playlist %1$s criada</string>
+    <string name="liked_songs_playlist_name">Músicas marcadas como Gostei</string>
+    <string name="cd_favorite">Favorito</string>
+    <string name="liked_songs_added">Adicionado às Músicas marcadas como Gostei</string>
+    <string name="liked_songs_removed">Removido das Músicas marcadas como Gostei</string>
 </resources>

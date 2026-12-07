@@ -848,4 +848,17 @@
     <string name="donation_error_status_empty">Phản hồi trạng thái QRIS trống</string>
     <string name="donation_qris_saved_toast">Đã lưu QRIS vào %1$s</string>
     <string name="donation_qris_save_failed">Không thể lưu hình ảnh QRIS</string>
+    <string name="tab_playlists">Danh sách phát</string>
+    <string name="cd_account">Tài khoản</string>
+    <string name="add_to_playlist_source_title">Thêm vào danh sách phát</string>
+    <string name="add_to_playlist_local">Danh sách phát cục bộ</string>
+    <string name="add_to_playlist_local_desc">Lưu trên thiết bị này · không cần đăng nhập</string>
+    <string name="add_to_playlist_youtube">Danh sách phát YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Đồng bộ hóa với tài khoản YouTube của bạn</string>
+    <string name="local_playlist_added">Đã thêm vào %1$s</string>
+    <string name="local_playlist_created">Đã tạo danh sách phát %1$s</string>
+    <string name="liked_songs_playlist_name">Bài hát đã thích</string>
+    <string name="cd_favorite">Yêu thích</string>
+    <string name="liked_songs_added">Đã thêm vào Bài hát đã thích</string>
+    <string name="liked_songs_removed">Đã xóa khỏi Bài hát đã thích</string>
 </resources>

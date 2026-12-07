@@ -790,4 +790,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">פלייליסטים</string>
+    <string name="cd_account">חשבון</string>
+    <string name="add_to_playlist_source_title">הוספה לפלייליסט</string>
+    <string name="add_to_playlist_local">פלייליסט מקומי</string>
+    <string name="add_to_playlist_local_desc">נשמר במכשיר זה · ללא צורך בהתחברות</string>
+    <string name="add_to_playlist_youtube">פלייליסט ב-YouTube</string>
+    <string name="add_to_playlist_youtube_desc">מסונכרן עם חשבון YouTube שלך</string>
+    <string name="local_playlist_added">נוסף אל %1$s</string>
+    <string name="local_playlist_created">הפלייליסט %1$s נוצר</string>
+    <string name="liked_songs_playlist_name">שירים שאהבתי</string>
+    <string name="cd_favorite">מועדף</string>
+    <string name="liked_songs_added">נוסף לשירים שאהבתי</string>
+    <string name="liked_songs_removed">הוסר משירים שאהבתי</string>
 </resources>

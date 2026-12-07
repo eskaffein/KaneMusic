@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Erreprodukzio-zerrendak</string>
+    <string name="cd_account">Kontua</string>
+    <string name="add_to_playlist_source_title">Gehitu erreprodukzio-zerrendan</string>
+    <string name="add_to_playlist_local">Erreprodukzio-zerrenda lokala</string>
+    <string name="add_to_playlist_local_desc">Gailu honetan gordeta · ez da saioa hasi behar</string>
+    <string name="add_to_playlist_youtube">YouTube-ko erreprodukzio-zerrenda</string>
+    <string name="add_to_playlist_youtube_desc">Zure YouTube kontuarekin sinkronizatuta</string>
+    <string name="local_playlist_added">%1$s zerrendan gehitu da</string>
+    <string name="local_playlist_created">%1$s erreprodukzio-zerrenda sortu da</string>
+    <string name="liked_songs_playlist_name">Atsegin ditudan abestiak</string>
+    <string name="cd_favorite">Gogokoa</string>
+    <string name="liked_songs_added">Atsegin ditudan abestietan gehitu da</string>
+    <string name="liked_songs_removed">Atsegin ditudan abestietatik kendu da</string>
 </resources>

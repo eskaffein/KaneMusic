@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">Henüz oynatma listesi yok</string>
     <string name="playlists_empty_desc">Oynatma listelerinizi başka bir müzik uygulamasından getirin veya bir yedeği geri yükleyin.</string>
     <string name="playlists_empty_restore">Yedeği geri yükle</string>
+    <string name="tab_playlists">Oynatma listeleri</string>
+    <string name="cd_account">Hesap</string>
+    <string name="add_to_playlist_source_title">Oynatma listesine ekle</string>
+    <string name="add_to_playlist_local">Yerel oynatma listesi</string>
+    <string name="add_to_playlist_local_desc">Bu cihaza kaydedildi · oturum açma gerekmez</string>
+    <string name="add_to_playlist_youtube">YouTube oynatma listesi</string>
+    <string name="add_to_playlist_youtube_desc">YouTube hesabınızla senkronize edildi</string>
+    <string name="local_playlist_added">%1$s listesine eklendi</string>
+    <string name="local_playlist_created">%1$s oynatma listesi oluşturuldu</string>
+    <string name="liked_songs_playlist_name">Beğenilen şarkılar</string>
+    <string name="cd_favorite">Favori</string>
+    <string name="liked_songs_added">Beğenilen şarkılara eklendi</string>
+    <string name="liked_songs_removed">Beğenilen şarkılardan kaldırıldı</string>
 </resources>

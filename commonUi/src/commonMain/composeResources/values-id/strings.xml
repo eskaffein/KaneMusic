@@ -724,8 +724,6 @@
     <string name="add_to_playlist_youtube_desc">Tersinkronisasi dengan akun YouTube Anda</string>
     <string name="local_playlist_added">Ditambahkan ke %1$s</string>
     <string name="local_playlist_created">Daftar putar %1$s dibuat</string>
-    <string name="queue_save_as_local_playlist">Simpan antrean sebagai daftar putar lokal</string>
-    <string name="local_playlist_queue_empty">Antrean kosong</string>
     <string name="liked_songs_playlist_name">Lagu Favorit</string>
     <string name="cd_favorite">Favorit</string>
     <string name="liked_songs_added">Ditambahkan ke Lagu Favorit</string>

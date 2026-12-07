@@ -764,4 +764,17 @@
     <string name="playlists_empty_title">暂无播放列表</string>
     <string name="playlists_empty_desc">从其他音乐应用导入播放列表，或恢复备份。</string>
     <string name="playlists_empty_restore">恢复备份</string>
+    <string name="tab_playlists">播放列表</string>
+    <string name="cd_account">账号</string>
+    <string name="add_to_playlist_source_title">添加到播放列表</string>
+    <string name="add_to_playlist_local">本地播放列表</string>
+    <string name="add_to_playlist_local_desc">保存在此设备上 · 无需登录</string>
+    <string name="add_to_playlist_youtube">YouTube 播放列表</string>
+    <string name="add_to_playlist_youtube_desc">与您的 YouTube 账号同步</string>
+    <string name="local_playlist_added">已添加到 %1$s</string>
+    <string name="local_playlist_created">已创建播放列表 %1$s</string>
+    <string name="liked_songs_playlist_name">顶过的歌曲</string>
+    <string name="cd_favorite">收藏</string>
+    <string name="liked_songs_added">已添加到顶过的歌曲</string>
+    <string name="liked_songs_removed">已从顶过的歌曲中移除</string>
 </resources>

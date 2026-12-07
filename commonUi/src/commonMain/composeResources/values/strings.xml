@@ -908,8 +908,6 @@
     <string name="add_to_playlist_youtube_desc">Synced with your YouTube account</string>
     <string name="local_playlist_added">Added to %1$s</string>
     <string name="local_playlist_created">Created playlist %1$s</string>
-    <string name="queue_save_as_local_playlist">Save queue as local playlist</string>
-    <string name="local_playlist_queue_empty">The queue is empty</string>
     <string name="liked_songs_playlist_name">Liked songs</string>
     <string name="cd_favorite">Favorite</string>
     <string name="liked_songs_added">Added to Liked songs</string>

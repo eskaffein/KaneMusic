@@ -764,4 +764,17 @@
     <string name="playlists_empty_title">Belum ada senarai main</string>
     <string name="playlists_empty_desc">Bawa senarai main anda daripada apl muzik lain, atau pulihkan sandaran.</string>
     <string name="playlists_empty_restore">Pulihkan sandaran</string>
+    <string name="tab_playlists">Senarai main</string>
+    <string name="cd_account">Akaun</string>
+    <string name="add_to_playlist_source_title">Tambahkan ke senarai main</string>
+    <string name="add_to_playlist_local">Senarai main tempatan</string>
+    <string name="add_to_playlist_local_desc">Disimpan pada peranti ini · tidak perlu log masuk</string>
+    <string name="add_to_playlist_youtube">Senarai main YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Disegerakkan dengan akaun YouTube anda</string>
+    <string name="local_playlist_added">Ditambahkan ke %1$s</string>
+    <string name="local_playlist_created">Senarai main %1$s dicipta</string>
+    <string name="liked_songs_playlist_name">Lagu yang disukai</string>
+    <string name="cd_favorite">Kegemaran</string>
+    <string name="liked_songs_added">Ditambahkan ke Lagu yang disukai</string>
+    <string name="liked_songs_removed">Dialih keluar daripada Lagu yang disukai</string>
 </resources>

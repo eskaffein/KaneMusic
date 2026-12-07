@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Pleylistlər</string>
+    <string name="cd_account">Hesab</string>
+    <string name="add_to_playlist_source_title">Pleylistə əlavə et</string>
+    <string name="add_to_playlist_local">Yerli pleylist</string>
+    <string name="add_to_playlist_local_desc">Bu cihazda saxlanılır · giriş tələb olunmur</string>
+    <string name="add_to_playlist_youtube">YouTube pleylisti</string>
+    <string name="add_to_playlist_youtube_desc">YouTube hesabınızla sinxronlaşdırılıb</string>
+    <string name="local_playlist_added">%1$s pleylistinə əlavə edildi</string>
+    <string name="local_playlist_created">%1$s pleylisti yaradıldı</string>
+    <string name="liked_songs_playlist_name">Bəyənilən mahnılar</string>
+    <string name="cd_favorite">Sevimli</string>
+    <string name="liked_songs_added">Bəyənilən mahnılara əlavə edildi</string>
+    <string name="liked_songs_removed">Bəyənilən mahnılardan silindi</string>
 </resources>

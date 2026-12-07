@@ -922,4 +922,17 @@
     <string name="donation_error_status_empty">Порожня відповідь статусу QRIS</string>
     <string name="donation_qris_saved_toast">QRIS збережено в %1$s</string>
     <string name="donation_qris_save_failed">Не вдалося зберегти зображення QRIS</string>
+    <string name="tab_playlists">Списки відтворення</string>
+    <string name="cd_account">Обліковий запис</string>
+    <string name="add_to_playlist_source_title">Додати до списку відтворення</string>
+    <string name="add_to_playlist_local">Локальний список відтворення</string>
+    <string name="add_to_playlist_local_desc">Збережено на цьому пристрої · вхід не потрібен</string>
+    <string name="add_to_playlist_youtube">Список відтворення YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Синхронізовано з вашим обліковим записом YouTube</string>
+    <string name="local_playlist_added">Додано до %1$s</string>
+    <string name="local_playlist_created">Створено список відтворення %1$s</string>
+    <string name="liked_songs_playlist_name">Пісні, які сподобалися</string>
+    <string name="cd_favorite">Вибране</string>
+    <string name="liked_songs_added">Додано до пісень, які сподобалися</string>
+    <string name="liked_songs_removed">Вилучено з пісень, які сподобалися</string>
 </resources>

@@ -467,9 +467,6 @@ private fun AppRoot(
                     addVideo = { video ->
                         localPlaylistRequest = LocalPlaylistRequest.PickLocalForVideo(video)
                     },
-                    saveQueueAsLocalPlaylist = { items ->
-                        localPlaylistRequest = LocalPlaylistRequest.SaveQueue(items)
-                    },
                 )
             }
         }

@@ -764,4 +764,17 @@
     <string name="playlists_empty_title">ยังไม่มีเพลย์ลิสต์</string>
     <string name="playlists_empty_desc">นำเพลย์ลิสต์ของคุณมาจากแอปเพลงอื่น หรือกู้คืนข้อมูลสำรอง</string>
     <string name="playlists_empty_restore">กู้คืนข้อมูลสำรอง</string>
+    <string name="tab_playlists">เพลย์ลิสต์</string>
+    <string name="cd_account">บัญชี</string>
+    <string name="add_to_playlist_source_title">เพิ่มลงในเพลย์ลิสต์</string>
+    <string name="add_to_playlist_local">เพลย์ลิสต์ในเครื่อง</string>
+    <string name="add_to_playlist_local_desc">บันทึกไว้ในอุปกรณ์นี้ · ไม่ต้องลงชื่อเข้าใช้</string>
+    <string name="add_to_playlist_youtube">เพลย์ลิสต์ YouTube</string>
+    <string name="add_to_playlist_youtube_desc">ซิงค์กับบัญชี YouTube ของคุณ</string>
+    <string name="local_playlist_added">เพิ่มลงใน %1$s แล้ว</string>
+    <string name="local_playlist_created">สร้างเพลย์ลิสต์ %1$s แล้ว</string>
+    <string name="liked_songs_playlist_name">เพลงที่ชอบ</string>
+    <string name="cd_favorite">รายการโปรด</string>
+    <string name="liked_songs_added">เพิ่มลงในเพลงที่ชอบแล้ว</string>
+    <string name="liked_songs_removed">นำออกจากเพลงที่ชอบแล้ว</string>
 </resources>

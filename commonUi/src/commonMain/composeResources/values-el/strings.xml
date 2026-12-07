@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Λίστες αναπαραγωγής</string>
+    <string name="cd_account">Λογαριασμός</string>
+    <string name="add_to_playlist_source_title">Προσθήκη σε λίστα αναπαραγωγής</string>
+    <string name="add_to_playlist_local">Τοπική λίστα αναπαραγωγής</string>
+    <string name="add_to_playlist_local_desc">Αποθηκεύεται σε αυτήν τη συσκευή · δεν απαιτείται σύνδεση</string>
+    <string name="add_to_playlist_youtube">Λίστα αναπαραγωγής YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Συγχρονίζεται με τον λογαριασμό σας στο YouTube</string>
+    <string name="local_playlist_added">Προστέθηκε στη λίστα %1$s</string>
+    <string name="local_playlist_created">Δημιουργήθηκε η λίστα %1$s</string>
+    <string name="liked_songs_playlist_name">Τραγούδια που σας αρέσουν</string>
+    <string name="cd_favorite">Αγαπημένο</string>
+    <string name="liked_songs_added">Προστέθηκε στα Τραγούδια που σας αρέσουν</string>
+    <string name="liked_songs_removed">Αφαιρέθηκε από τα Τραγούδια που σας αρέσουν</string>
 </resources>

@@ -924,4 +924,17 @@
     <string name="donation_error_status_empty">استجابة حالة QRIS فارغة</string>
     <string name="donation_qris_saved_toast">تم حفظ QRIS في %1$s</string>
     <string name="donation_qris_save_failed">فشل حفظ صورة QRIS</string>
+    <string name="tab_playlists">قوائم التشغيل</string>
+    <string name="cd_account">الحساب</string>
+    <string name="add_to_playlist_source_title">إضافة إلى قائمة تشغيل</string>
+    <string name="add_to_playlist_local">قائمة تشغيل محلية</string>
+    <string name="add_to_playlist_local_desc">محفوظة على هذا الجهاز · لا يلزم تسجيل الدخول</string>
+    <string name="add_to_playlist_youtube">قائمة تشغيل YouTube</string>
+    <string name="add_to_playlist_youtube_desc">تتم مزامنتها مع حسابك على YouTube</string>
+    <string name="local_playlist_added">تمت الإضافة إلى %1$s</string>
+    <string name="local_playlist_created">تم إنشاء قائمة التشغيل %1$s</string>
+    <string name="liked_songs_playlist_name">الأغاني المعجب بها</string>
+    <string name="cd_favorite">المفضلة</string>
+    <string name="liked_songs_added">تمت الإضافة إلى الأغاني المعجب بها</string>
+    <string name="liked_songs_removed">تمت الإزالة من الأغاني المعجب بها</string>
 </resources>

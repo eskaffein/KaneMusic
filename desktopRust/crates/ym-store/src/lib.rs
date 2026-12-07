@@ -247,7 +247,6 @@ pub struct PlaylistSnapshotItem {
 
 /// A playlist membership row with the media item its code resolves to now.
 #[derive(Debug, Clone, PartialEq)]
-#[derive(Debug, Clone, PartialEq)]
 pub struct OnlinePlaylistMeta {
     pub code: String,
     pub title: String,

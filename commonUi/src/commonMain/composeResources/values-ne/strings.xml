@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">प्लेलिस्टहरू</string>
+    <string name="cd_account">खाता</string>
+    <string name="add_to_playlist_source_title">प्लेलिस्टमा थप्नुहोस्</string>
+    <string name="add_to_playlist_local">स्थानीय प्लेलिस्ट</string>
+    <string name="add_to_playlist_local_desc">यस यन्त्रमा सुरक्षित गरिएको · साइन इन आवश्यक पर्दैन</string>
+    <string name="add_to_playlist_youtube">YouTube प्लेलिस्ट</string>
+    <string name="add_to_playlist_youtube_desc">तपाईंको YouTube खातासँग सिंक गरिएको</string>
+    <string name="local_playlist_added">%1$s मा थपियो</string>
+    <string name="local_playlist_created">प्लेलिस्ट %1$s सिर्जना गरियो</string>
+    <string name="liked_songs_playlist_name">मन परेका गीतहरू</string>
+    <string name="cd_favorite">मनपर्ने</string>
+    <string name="liked_songs_added">मन परेका गीतहरूमा थपियो</string>
+    <string name="liked_songs_removed">मन परेका गीतहरूबाट हटाइयो</string>
 </resources>

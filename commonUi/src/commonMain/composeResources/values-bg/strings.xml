@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Плейлисти</string>
+    <string name="cd_account">Профил</string>
+    <string name="add_to_playlist_source_title">Добавяне към плейлист</string>
+    <string name="add_to_playlist_local">Локален плейлист</string>
+    <string name="add_to_playlist_local_desc">Запазено на това устройство · не се изисква вход</string>
+    <string name="add_to_playlist_youtube">Плейлист в YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Синхронизирано с профила ви в YouTube</string>
+    <string name="local_playlist_added">Добавено към %1$s</string>
+    <string name="local_playlist_created">Създаден е плейлист %1$s</string>
+    <string name="liked_songs_playlist_name">Харесани песни</string>
+    <string name="cd_favorite">Любими</string>
+    <string name="liked_songs_added">Добавено към Харесани песни</string>
+    <string name="liked_songs_removed">Премахнато от Харесани песни</string>
 </resources>

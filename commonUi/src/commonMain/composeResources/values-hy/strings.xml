@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Տեսացանկեր</string>
+    <string name="cd_account">Հաշիվ</string>
+    <string name="add_to_playlist_source_title">Ավելացնել երգացանկում</string>
+    <string name="add_to_playlist_local">Տեղական երգացանկ</string>
+    <string name="add_to_playlist_local_desc">Պահված է այս սարքում · մուտք գործել պետք չէ</string>
+    <string name="add_to_playlist_youtube">YouTube երգացանկ</string>
+    <string name="add_to_playlist_youtube_desc">Համաժամեցված է ձեր YouTube հաշվի հետ</string>
+    <string name="local_playlist_added">Ավելացվեց %1$s-ում</string>
+    <string name="local_playlist_created">%1$s երգացանկը ստեղծվեց</string>
+    <string name="liked_songs_playlist_name">Հավանած երգեր</string>
+    <string name="cd_favorite">Ընտրյալ</string>
+    <string name="liked_songs_added">Ավելացվեց Հավանած երգերում</string>
+    <string name="liked_songs_removed">Հեռացվեց Հավանած երգերից</string>
 </resources>

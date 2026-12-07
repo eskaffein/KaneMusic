@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Orodha za kucheza</string>
+    <string name="cd_account">Akaunti</string>
+    <string name="add_to_playlist_source_title">Ongeza kwenye orodha ya kucheza</string>
+    <string name="add_to_playlist_local">Orodha ya kucheza ya kifaa</string>
+    <string name="add_to_playlist_local_desc">Imehifadhiwa kwenye kifaa hiki · huhitaji kuingia</string>
+    <string name="add_to_playlist_youtube">Orodha ya kucheza ya YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Imesawazishwa na akaunti yako ya YouTube</string>
+    <string name="local_playlist_added">Imeongezwa kwenye %1$s</string>
+    <string name="local_playlist_created">Orodha ya kucheza %1$s imeundwa</string>
+    <string name="liked_songs_playlist_name">Nyimbo ulizopenda</string>
+    <string name="cd_favorite">Kipendwa</string>
+    <string name="liked_songs_added">Imeongezwa kwenye Nyimbo ulizopenda</string>
+    <string name="liked_songs_removed">Imeondolewa kwenye Nyimbo ulizopenda</string>
 </resources>

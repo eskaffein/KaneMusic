@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Snitlyste</string>
+    <string name="cd_account">Rekening</string>
+    <string name="add_to_playlist_source_title">Voeg by snitlys</string>
+    <string name="add_to_playlist_local">Plaaslike snitlys</string>
+    <string name="add_to_playlist_local_desc">Op hierdie toestel gestoor · geen aanmelding nodig nie</string>
+    <string name="add_to_playlist_youtube">YouTube-snitlys</string>
+    <string name="add_to_playlist_youtube_desc">Met jou YouTube-rekening gesinkroniseer</string>
+    <string name="local_playlist_added">By %1$s gevoeg</string>
+    <string name="local_playlist_created">Snitlys %1$s geskep</string>
+    <string name="liked_songs_playlist_name">Gelaaikte liedjies</string>
+    <string name="cd_favorite">Gunsteling</string>
+    <string name="liked_songs_added">By Gelaaikte liedjies gevoeg</string>
+    <string name="liked_songs_removed">Uit Gelaaikte liedjies verwyder</string>
 </resources>

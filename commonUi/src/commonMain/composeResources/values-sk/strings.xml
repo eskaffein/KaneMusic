@@ -803,4 +803,17 @@
     <string name="playlists_empty_title">No playlists yet</string>
     <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
     <string name="playlists_empty_restore">Restore backup</string>
+    <string name="tab_playlists">Zoznamy skladieb</string>
+    <string name="cd_account">Účet</string>
+    <string name="add_to_playlist_source_title">Pridať do zoznamu skladieb</string>
+    <string name="add_to_playlist_local">Miestny zoznam skladieb</string>
+    <string name="add_to_playlist_local_desc">Uložené v tomto zariadení · bez prihlásenia</string>
+    <string name="add_to_playlist_youtube">Zoznam skladieb YouTube</string>
+    <string name="add_to_playlist_youtube_desc">Synchronizované s vaším účtom YouTube</string>
+    <string name="local_playlist_added">Pridané do %1$s</string>
+    <string name="local_playlist_created">Zoznam skladieb %1$s bol vytvorený</string>
+    <string name="liked_songs_playlist_name">Obľúbené skladby</string>
+    <string name="cd_favorite">Obľúbené</string>
+    <string name="liked_songs_added">Pridané do Obľúbených skladieb</string>
+    <string name="liked_songs_removed">Odstránené z Obľúbených skladieb</string>
 </resources>

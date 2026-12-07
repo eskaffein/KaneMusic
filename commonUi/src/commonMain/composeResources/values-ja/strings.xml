@@ -764,4 +764,17 @@
     <string name="playlists_empty_title">プレイリストはまだありません</string>
     <string name="playlists_empty_desc">他の音楽アプリからプレイリストを取り込むか、バックアップを復元してください。</string>
     <string name="playlists_empty_restore">バックアップを復元</string>
+    <string name="tab_playlists">プレイリスト</string>
+    <string name="cd_account">アカウント</string>
+    <string name="add_to_playlist_source_title">プレイリストに追加</string>
+    <string name="add_to_playlist_local">ローカルプレイリスト</string>
+    <string name="add_to_playlist_local_desc">このデバイスに保存 · ログイン不要</string>
+    <string name="add_to_playlist_youtube">YouTube プレイリスト</string>
+    <string name="add_to_playlist_youtube_desc">YouTube アカウントと同期</string>
+    <string name="local_playlist_added">%1$s に追加しました</string>
+    <string name="local_playlist_created">プレイリスト %1$s を作成しました</string>
+    <string name="liked_songs_playlist_name">高く評価した曲</string>
+    <string name="cd_favorite">お気に入り</string>
+    <string name="liked_songs_added">高く評価した曲に追加しました</string>
+    <string name="liked_songs_removed">高く評価した曲から削除しました</string>
 </resources>

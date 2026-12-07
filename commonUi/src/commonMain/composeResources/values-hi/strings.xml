@@ -777,4 +777,17 @@
     <string name="playlists_empty_title">अभी तक कोई प्लेलिस्ट नहीं</string>
     <string name="playlists_empty_desc">किसी अन्य संगीत ऐप से अपनी प्लेलिस्ट लाएं, या बैकअप पुनर्स्थापित करें।</string>
     <string name="playlists_empty_restore">बैकअप पुनर्स्थापित करें</string>
+    <string name="tab_playlists">प्लेलिस्ट</string>
+    <string name="cd_account">खाता</string>
+    <string name="add_to_playlist_source_title">प्लेलिस्ट में जोड़ें</string>
+    <string name="add_to_playlist_local">लोकल प्लेलिस्ट</string>
+    <string name="add_to_playlist_local_desc">इस डिवाइस पर सहेजी गई · साइन इन की आवश्यकता नहीं</string>
+    <string name="add_to_playlist_youtube">YouTube प्लेलिस्ट</string>
+    <string name="add_to_playlist_youtube_desc">आपके YouTube खाते से सिंक की गई</string>
+    <string name="local_playlist_added">%1$s में जोड़ा गया</string>
+    <string name="local_playlist_created">प्लेलिस्ट %1$s बनाई गई</string>
+    <string name="liked_songs_playlist_name">पसंद किए गए गाने</string>
+    <string name="cd_favorite">पसंदीदा</string>
+    <string name="liked_songs_added">पसंद किए गए गानों में जोड़ा गया</string>
+    <string name="liked_songs_removed">पसंद किए गए गानों से हटाया गया</string>
 </resources>
