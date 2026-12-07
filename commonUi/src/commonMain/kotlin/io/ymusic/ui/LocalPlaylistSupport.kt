@@ -1,6 +1,8 @@
 package io.ymusic.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.PhoneAndroid
@@ -85,6 +87,16 @@ sealed interface LocalPlaylistRequest {
     data class SaveQueue(val items: List<PlayableItem>) : LocalPlaylistRequest
 }
 
+/** Returns true if [playlist] is the built-in "Liked songs" ("Lagu Favorit") system playlist. */
+internal fun isBuiltInLikedPlaylist(
+    playlist: Playlist,
+    savedLikedId: Long?,
+    likedDefaultName: String,
+): Boolean =
+    (savedLikedId != null && playlist.id == savedLikedId) ||
+        playlist.name.equals("Lagu Favorit", ignoreCase = true) ||
+        playlist.name.equals("Liked songs", ignoreCase = true) ||
+        playlist.name.equals(likedDefaultName, ignoreCase = true)
 /** Ensures the built-in "Liked songs" ("Lagu Favorit") local playlist exists and returns its ID. */
 internal suspend fun ensureLikedSongsPlaylist(
     store: BetterMediaStore,
@@ -181,26 +193,13 @@ internal fun LocalPlaylistHost(
 
     when (current) {
         is LocalPlaylistRequest.ChooseSource -> {
-            AddToPlaylistSourceDialog(
+            LocalVideoPlaylistPicker(
+                store = store,
+                settings = graph.settings,
+                likedDefaultName = likedDefaultName,
+                video = current.video,
                 onDismiss = onDone,
-                onPickLocal = {
-                    // Handled by switching state inside the dialog below.
-                },
-                onPickYoutube = {
-                    val vid = current.video.id
-                    onDone()
-                    onChooseYoutube(vid)
-                },
-                localPickerContent = { closeAll ->
-                    LocalVideoPlaylistPicker(
-                        store = store,
-                        settings = graph.settings,
-                        likedDefaultName = likedDefaultName,
-                        video = current.video,
-                        onDismiss = closeAll,
-                        onNotify = snackbar,
-                    )
-                },
+                onNotify = snackbar,
             )
         }
         is LocalPlaylistRequest.PickLocalForVideo -> {
@@ -324,14 +323,14 @@ private fun LocalVideoPlaylistPicker(
 ) {
     val scope = rememberCoroutineScope()
     var lists by remember { mutableStateOf<List<Playlist>?>(null) }
-    var likedId by remember { mutableStateOf<Long?>(null) }
+    var allNames by remember { mutableStateOf<List<String>>(emptyList()) }
     var creating by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val liked = ensureLikedSongsPlaylist(store, settings, likedDefaultName)
-        likedId = liked.id
+        val savedLikedId = settings.flow(AppSettings.likedSongsPlaylistId).value.toLongOrNull()
         val all = store.playlists()
-        lists = listOf(liked) + all.filter { it.id != liked.id }
+        allNames = all.map { it.name }
+        lists = all.filterNot { isBuiltInLikedPlaylist(it, savedLikedId, likedDefaultName) }
     }
 
     suspend fun addVideoTo(playlist: Playlist) {
@@ -346,7 +345,7 @@ private fun LocalVideoPlaylistPicker(
             title = stringResource(Res.string.playlist_create_title),
             confirmLabel = stringResource(Res.string.playlist_create_confirm),
             initial = "",
-            existingNames = lists.orEmpty().map { it.name },
+            existingNames = allNames,
             onDismiss = onDismiss,
             onConfirm = { name ->
                 val pl = store.createPlaylist(name)
@@ -358,7 +357,7 @@ private fun LocalVideoPlaylistPicker(
 
     val listState = rememberLazyListState()
     ElevatedBarDialog(
-        title = stringResource(Res.string.add_to_playlist_local),
+        title = stringResource(Res.string.cd_add_to_playlist),
         onDismiss = onDismiss,
         canScrollBackward = listState.canScrollBackward,
         canScrollForward = listState.canScrollForward,
@@ -376,21 +375,29 @@ private fun LocalVideoPlaylistPicker(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { creating = true }
-                            .padding(horizontal = 24.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            .padding(horizontal = 24.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(Icons.Default.Add, null, Modifier.size(22.dp), tint = DesignColors.Accent)
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(DesignColors.Surface)
+                                .border(BorderStroke(1.dp, DesignColors.OutlineSoft), RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(Icons.Default.Add, null, Modifier.size(20.dp), tint = DesignColors.Accent)
+                        }
                         Text(
                             stringResource(Res.string.add_to_playlist_new),
-                            style = TextStyle(fontSize = 14.sp, color = DesignColors.Accent),
+                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DesignColors.Accent),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
                 }
                 items(loaded, key = { it.id }) { pl ->
-                    val isLiked = pl.id == likedId
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -400,16 +407,25 @@ private fun LocalVideoPlaylistPicker(
                                     onDismiss()
                                 }
                             }
-                            .padding(horizontal = 24.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            .padding(horizontal = 24.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            if (isLiked) Icons.Default.Favorite else Icons.AutoMirrored.Filled.PlaylistPlay,
-                            null,
-                            Modifier.size(22.dp),
-                            tint = if (isLiked) DesignColors.Accent else DesignColors.Ink,
-                        )
+                        Box(
+                            Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(DesignColors.Surface)
+                                .border(BorderStroke(1.dp, DesignColors.OutlineSoft), RoundedCornerShape(8.dp)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.QueueMusic,
+                                null,
+                                Modifier.size(20.dp),
+                                tint = DesignColors.Accent,
+                            )
+                        }
                         Text(
                             pl.name,
                             style = TextStyle(fontSize = 14.sp, color = DesignColors.Ink),

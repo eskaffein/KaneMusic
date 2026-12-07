@@ -1,6 +1,8 @@
 package io.ymusic.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -35,7 +37,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
+import androidx.compose.material.icons.automirrored.outlined.QueueMusic
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Category
@@ -95,7 +97,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.ymusic.dynamicengine.yt.YtFeedItem
+import io.ymusic.dynamicengine.yt.YtThumb
 import io.ymusic.mediastore.BetterMediaStore
+import io.ymusic.ui.resources.cd_download
+import io.ymusic.ui.resources.cd_share
+import io.ymusic.ui.resources.menu_add_to_playlist
+import io.ymusic.ui.resources.menu_play_single
+import io.ymusic.ui.resources.menu_start_radio
+import io.ymusic.ui.resources.quick_download_menu
 import io.ymusic.mediastore.model.MediaStoreBucket
 import io.ymusic.mediastore.model.MediaStoreItem
 import io.ymusic.mediastore.model.Playlist
@@ -157,14 +167,10 @@ import io.ymusic.ui.resources.playlist_delete_title
 import io.ymusic.ui.resources.playlist_name_exists
 import io.ymusic.ui.resources.playlist_name_hint
 import io.ymusic.ui.resources.playlist_new
-import io.ymusic.ui.resources.playlist_recent_play
-import io.ymusic.ui.resources.playlist_recent_play_desc
 import io.ymusic.ui.resources.playlist_remove_selected_message
 import io.ymusic.ui.resources.playlist_remove_selected_title
 import io.ymusic.ui.resources.playlist_rename_confirm
 import io.ymusic.ui.resources.playlist_rename_title
-import io.ymusic.ui.resources.playlist_top_tracks
-import io.ymusic.ui.resources.playlist_top_tracks_desc
 import io.ymusic.ui.resources.queue_last
 import io.ymusic.ui.resources.queue_next
 import io.ymusic.ui.resources.shuffle_all
@@ -341,7 +347,7 @@ fun LibraryScreen(graph: AppGraph, coordinator: PlaybackCoordinator) {
                 }
                 when (dialog) {
                     is SongSelectionDialog.AddToPlaylist ->
-                        AddToPlaylistDialog(store, dialog.songs, onDismiss = dismiss, onAdded = dialog.onDone)
+                        AddToPlaylistDialog(store, dialog.songs, onDismiss = dismiss, onAdded = dialog.onDone, settings = graph.settings)
                     is SongSelectionDialog.Delete -> DeleteSelectedFilesDialog(
                         graph,
                         dialog.targets,
@@ -1093,23 +1099,10 @@ internal fun DeleteFromDiskDialog(
 
 // ---- playlists ----
 
-// Sentinel ids for the computed "system" playlists — they aren't rows in the store (see
-// PlayHistoryStore), so they use negative ids that AUTOINCREMENT user playlists (always positive)
-// never collide with.
-private const val SMART_RECENT_PLAY = -1L
-private const val SMART_TOP_TRACKS = -3L
-
-/** One row in the Playlists list: either a computed system playlist or a user-created one. */
+/** One row in the Playlists list. */
 private sealed interface PlaylistEntry {
     val id: Long
 }
-
-private data class SmartEntry(
-    override val id: Long,
-    val labelRes: StringResource,
-    val descRes: StringResource,
-    val icon: ImageVector,
-) : PlaylistEntry
 
 private data class UserEntry(
     val playlist: Playlist,
@@ -1119,13 +1112,6 @@ private data class UserEntry(
 ) : PlaylistEntry {
     override val id get() = playlist.id
 }
-
-/** The system playlists, pinned above the user playlists in this fixed order. (No "Last added" —
- *  the Songs tab's "Date added" sort already covers it.) */
-private val smartPlaylists = listOf(
-    SmartEntry(SMART_RECENT_PLAY, Res.string.playlist_recent_play, Res.string.playlist_recent_play_desc, Icons.Default.History),
-    SmartEntry(SMART_TOP_TRACKS, Res.string.playlist_top_tracks, Res.string.playlist_top_tracks_desc, Icons.Default.Whatshot),
-)
 
 @Composable
 private fun PlaylistsTab(
@@ -1146,9 +1132,6 @@ private fun PlaylistsTab(
     val likedSongsDefaultName = stringResource(Res.string.liked_songs_playlist_name)
     // Each user playlist's thumbnail: the art of its most recently added song that has artwork.
     var userArt by remember { mutableStateOf<Map<Long, String?>>(emptyMap()) }
-    // A system playlist's songs (intrinsic order, no sort); a user playlist's ordered membership,
-    // kept as PlaylistItemDetail so it can be sorted by addedAt as well as by title.
-    var systemSongs by remember { mutableStateOf<List<MediaStoreItem>?>(null) }
     var userItems by remember { mutableStateOf<List<PlaylistItemDetail>?>(null) }
     val playlistSongSort = rememberSortState("playlist.songs", graph.settings, defaultIndex = PLAYLIST_MANUAL_SORT)
     // Create/rename/delete don't emit itemsChanges, so the outer content tick won't reload the list —
@@ -1174,25 +1157,11 @@ private fun PlaylistsTab(
     // a user playlist reads its live membership so add/remove/reorder reflect at once. We DON'T clear
     // the previous list first — it stays until the new one lands (Folders-style), so drilling in
     // doesn't flash empty then reflow.
-    LaunchedEffect(selected?.first, content, playHistory) {
+    LaunchedEffect(selected?.first, content) {
         val id = selected?.first ?: return@LaunchedEffect
         if (id > 0) {
             // Item changes too: a member queued by video id resolves (appears) once its download lands.
             merge(store.playlistChanges(id).map { }, store.itemsChanges()).collect { userItems = store.playlistItemDetails(id) }
-            return@LaunchedEffect
-        }
-        val history = playHistory
-        if (history == null) {
-            systemSongs = emptyList()
-            return@LaunchedEffect
-        }
-        history.changes.onStart { emit(Unit) }.collect {
-            val codes = when (id) {
-                SMART_RECENT_PLAY -> history.localRecent()
-                SMART_TOP_TRACKS -> history.localTopChart()
-                else -> emptyList()
-            }
-            systemSongs = mediaItemsByPlayHistoryCodes(content.songs, codes)
         }
     }
 
@@ -1256,22 +1225,22 @@ private fun PlaylistsTab(
                 ?.filter { it.first.id != likedSongsId }
                 ?.let { sort.sort(it, playlistSortOptions).map { p -> UserEntry(p.first, p.second, userArt[p.first.id]) } }
                 ?: emptyList()
-            pinnedLiked + smartPlaylists + otherUserEntries
+            pinnedLiked + otherUserEntries
         }
     val sortedUserDetails: List<PlaylistItemDetail> = if (open != null && isUser) {
         playlistSongSort.sort(userItems.orEmpty(), playlistSongSortOptions)
     } else {
         emptyList()
     }
-    val songs: List<MediaStoreItem> = when {
-        open == null -> emptyList()
-        isUser -> sortedUserDetails.map { it.mediaItem }
-        else -> systemSongs.orEmpty()
+    val songs: List<MediaStoreItem> = if (open != null && isUser) {
+        sortedUserDetails.map { it.mediaItem }
+    } else {
+        emptyList()
     }
-    val mixedPlayables: List<io.ymusic.player.PlayableItem> = when {
-        open == null -> emptyList()
-        isUser -> sortedUserDetails.map { it.toPlayableItem() }
-        else -> systemSongs.orEmpty().map { it.toLocalMedia() }
+    val mixedPlayables: List<io.ymusic.player.PlayableItem> = if (open != null && isUser) {
+        sortedUserDetails.map { it.toPlayableItem() }
+    } else {
+        emptyList()
     }
     // The first item is always the header — the list-level toolbar, or the drill-down back-row. Both
     // use the same row padding/height, so it stays put across the drill-in. A user playlist carries a
@@ -1362,15 +1331,9 @@ private fun PlaylistsTab(
             onAddToPlaylist = { selected -> openSelectionDialog(SongSelectionDialog.AddToPlaylist(selected, playlistSelection::end)) },
         )
     }
-    val removeFromPlayHistory: ((MediaStoreItem) -> Unit)? = remember(open?.first, playHistory) {
-        val history = playHistory
-        if (open?.first == SMART_TOP_TRACKS && history != null) {
-            { song: MediaStoreItem -> scope.launch { history.deleteLocal(song.playlistCode) } }
-        } else {
-            null
-        }
-    }
+    val removeFromPlayHistory: ((MediaStoreItem) -> Unit)? = null
 
+    val isCustomUserPlaylist = open != null && open.first > 0 && open.first != likedSongsId
     TrackScroll { listState.canScrollBackward || gridState.canScrollBackward }
     CompositionLocalProvider(
         LocalPlaylistRemove provides removeSongFromPlaylist,
@@ -1379,54 +1342,96 @@ private fun PlaylistsTab(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val layoutWidth = railStableWidth(maxWidth)
             val asGrid = layoutWidth >= LibraryGridMinWidth
-            if (selection != null) {
-                MultiSelectionEffects(selection, songIds) { index ->
-                    if (asGrid) {
-                        val item = index / librarySongColumns(layoutWidth) + 1
-                        if (gridState.layoutInfo.visibleItemsInfo.none { it.index == item }) gridState.scrollToItem(item)
-                    } else if (listState.layoutInfo.visibleItemsInfo.none { it.index == index + 1 }) {
-                        listState.scrollToItem(index + 1)
-                    }
-                }
-            }
-            if (asGrid) {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(libraryGridColumns(layoutWidth)),
-                    modifier = Modifier.fillMaxSize().itemList(),
-                    contentPadding = PaddingValues(start = LibraryGridPadding, end = LibraryGridPadding, top = 4.dp, bottom = 4.dp + LocalMiniPlayerInset.current),
-                    state = gridState,
-                ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.bleedGridPadding()) { header() } }
-                    if (open == null) {
+            if (open == null) {
+                if (asGrid) {
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(libraryGridColumns(layoutWidth)),
+                        modifier = Modifier.fillMaxSize().itemList(),
+                        contentPadding = PaddingValues(start = LibraryGridPadding, end = LibraryGridPadding, top = 4.dp, bottom = 4.dp + LocalMiniPlayerInset.current),
+                        state = gridState,
+                    ) {
+                        item(span = { GridItemSpan(maxLineSpan) }) { Box(Modifier.bleedGridPadding()) { header() } }
                         items(entries, key = { it.id }) { entry ->
                             PlaylistCard(entry, onOpen = { selected = it }, onRename = { renaming = it }, onDelete = { deleting = it })
                         }
                         if (showEmptyHint) item("empty", span = { GridItemSpan(maxLineSpan) }) { NoPlaylistsHint(transfer) }
-                    } else {
-                        val perRow = librarySongColumns(layoutWidth)
-                        items(
-                            songs.indices.chunked(perRow),
-                            key = { songs[it.first()].id },
-                            span = { GridItemSpan(maxLineSpan) },
-                        ) { group ->
-                            Row(Modifier.bleedGridPadding()) {
-                                group.forEach { i -> Box(Modifier.weight(1f)) { SongRow(songs[i], coordinator, selection) { coordinator.playMixed(mixedPlayables, i) } } }
-                                repeat(perRow - group.size) { Spacer(Modifier.weight(1f)) }
-                            }
-                        }
                     }
-                }
-            } else {
-                LazyColumn(Modifier.fillMaxSize().itemList(), state = listState, contentPadding = PaddingValues(bottom = LocalMiniPlayerInset.current)) {
-                    item { header() }
-                    if (open == null) {
+                } else {
+                    LazyColumn(Modifier.fillMaxSize().itemList(), state = listState, contentPadding = PaddingValues(bottom = LocalMiniPlayerInset.current)) {
+                        item { header() }
                         items(entries, key = { it.id }) { entry ->
                             PlaylistRow(entry, onOpen = { selected = it }, onRename = { renaming = it }, onDelete = { deleting = it })
                         }
                         if (showEmptyHint) item("empty") { NoPlaylistsHint(transfer) }
+                    }
+                }
+            } else {
+                val metrics = gridMetricsFor(layoutWidth)
+                val layout = feedLayoutFor(layoutWidth)
+                val columns = if (layout != FeedLayout.Grid) 1 else gridColumnsFor(layoutWidth)
+                val wide = layout == FeedLayout.WideList
+                val compactTitle = feedCompactTitleFor(layoutWidth)
+                LazyColumn(
+                    Modifier.fillMaxSize().itemList(),
+                    state = listState,
+                    contentPadding = PaddingValues(bottom = LocalMiniPlayerInset.current),
+                ) {
+                    item { header() }
+                    if (columns == 1) {
+                        itemsIndexed(sortedUserDetails, key = { _, d -> ":" }) { i, detail ->
+                            val feedItem = detail.toFeedItem()
+                            FeedListItem(
+                                item = feedItem,
+                                actions = playlistSongActions(
+                                    detail = detail,
+                                    feedItem = feedItem,
+                                    coordinator = coordinator,
+                                    onRemoveFromPlaylist = if (isCustomUserPlaylist) {
+                                        { removeFromLocalPlaylist(graph, store, open.first, listOf(detail.code), snackbar) }
+                                    } else {
+                                        null
+                                    },
+                                ),
+                                onClick = { coordinator.playMixed(mixedPlayables, i) },
+                                wide = wide,
+                                compactTitle = compactTitle,
+                            )
+                        }
                     } else {
-                        itemsIndexed(songs, key = { _, s -> s.id }) { i, song ->
-                            SongRow(song, coordinator, selection) { coordinator.playMixed(mixedPlayables, i) }
+                        val rows = sortedUserDetails.chunked(columns)
+                        items(rows.size) { r ->
+                            Row(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(
+                                        start = metrics.margin - metrics.inset,
+                                        end = metrics.margin - metrics.inset,
+                                        bottom = (DesignSpacing.GridRowGap - metrics.inset * 2).coerceAtLeast(0.dp),
+                                    ),
+                                horizontalArrangement = Arrangement.spacedBy(metrics.gutter - metrics.inset * 2),
+                            ) {
+                                rows[r].forEachIndexed { col, detail ->
+                                    val pos = r * columns + col
+                                    val feedItem = detail.toFeedItem()
+                                    FeedGridCard(
+                                        item = feedItem,
+                                        actions = playlistSongActions(
+                                            detail = detail,
+                                            feedItem = feedItem,
+                                            coordinator = coordinator,
+                                            onRemoveFromPlaylist = if (isCustomUserPlaylist) {
+                                                { removeFromLocalPlaylist(graph, store, open.first, listOf(detail.code), snackbar) }
+                                            } else {
+                                                null
+                                            },
+                                        ),
+                                        onClick = { coordinator.playMixed(mixedPlayables, pos) },
+                                        modifier = Modifier.weight(1f),
+                                        inset = metrics.inset,
+                                    )
+                                }
+                                repeat(columns - rows[r].size) { Spacer(Modifier.weight(1f)) }
+                            }
                         }
                     }
                 }
@@ -1456,6 +1461,94 @@ private fun removeFromLocalPlaylist(
     }
 }
 
+private fun PlaylistItemDetail.toFeedItem(): YtFeedItem {
+    val meta = onlineMeta
+    if (meta != null) {
+        return YtFeedItem(
+            kind = YtFeedItem.KIND_VIDEO,
+            id = meta.code,
+            title = meta.title,
+            subtitleLine1 = meta.artist,
+            channelTitle = meta.artist,
+            thumbs = listOf(YtThumb(meta.thumbnailUrl ?: youtubeThumbUrl(meta.code))),
+            duration = formatDuration(meta.durationMs),
+            durationMs = meta.durationMs,
+            live = meta.live,
+        )
+    }
+    val videoId = mediaItem.youtubeVid
+    val art = localArtUrl(mediaItem) ?: videoId?.let { youtubeThumbUrl(it) }
+    val sub = listOfNotNull(mediaItem.artist, mediaItem.album).joinToString(" · ").ifEmpty { null }
+    return YtFeedItem(
+        kind = YtFeedItem.KIND_VIDEO,
+        id = videoId ?: code,
+        title = mediaItem.title,
+        subtitleLine1 = sub,
+        channelTitle = mediaItem.artist,
+        thumbs = if (art != null) listOf(YtThumb(art)) else emptyList(),
+        duration = formatDuration(mediaItem.durationMs),
+        durationMs = mediaItem.durationMs,
+    )
+}
+
+@Composable
+private fun playlistSongActions(
+    detail: PlaylistItemDetail,
+    feedItem: YtFeedItem,
+    coordinator: PlaybackCoordinator,
+    onRemoveFromPlaylist: (() -> Unit)?,
+): ItemActions {
+    val downloadLauncher = LocalDownloadLauncher.current
+    val quickPreset = downloadLauncher?.quickPreset?.collectAsStateWithLifecycle()?.value
+    val ytPlaylists = LocalYtPlaylistActions.current
+    val localPlaylists = LocalLocalPlaylistActions.current
+    val localAdd = LocalAddToPlaylist.current
+    val share = LocalShareYoutube.current
+    val hasYtVideo = detail.isOnlineOnly || !detail.mediaItem.youtubeVid.isNullOrBlank()
+    return ItemActions(
+        buildList {
+            add(
+                stringResource(Res.string.menu_play_single) to {
+                    if (detail.isOnlineOnly) coordinator.playSingle(feedItem) else coordinator.playLocalSingle(detail.mediaItem)
+                },
+            )
+            add(
+                stringResource(Res.string.menu_start_radio) to {
+                    if (detail.isOnlineOnly) coordinator.playNow(feedItem) else coordinator.playLocalSingle(detail.mediaItem)
+                },
+            )
+            add(
+                stringResource(Res.string.queue_next) to {
+                    if (detail.isOnlineOnly) coordinator.playNext(feedItem) else coordinator.queueLocalNext(listOf(detail.mediaItem))
+                },
+            )
+            add(
+                stringResource(Res.string.queue_last) to {
+                    if (detail.isOnlineOnly) coordinator.playLater(feedItem) else coordinator.queueLocalLast(listOf(detail.mediaItem))
+                },
+            )
+            if (onRemoveFromPlaylist != null) {
+                add(stringResource(Res.string.menu_remove_from_playlist) to onRemoveFromPlaylist)
+            } else if (hasYtVideo && localPlaylists != null) {
+                add(stringResource(Res.string.menu_add_to_playlist) to { localPlaylists.addVideo(feedItem) })
+            } else if (localAdd != null) {
+                add(stringResource(Res.string.menu_add_to_playlist) to { localAdd(detail.mediaItem) })
+            } else if (hasYtVideo && ytPlaylists != null) {
+                add(stringResource(Res.string.menu_add_to_playlist) to { ytPlaylists.addToPlaylist(feedItem.id) })
+            }
+            if (hasYtVideo && downloadLauncher != null && !feedItem.live) {
+                add(stringResource(Res.string.cd_download) to { downloadLauncher.launch(feedItem) })
+            }
+            if (hasYtVideo && share != null) {
+                add(stringResource(Res.string.cd_share) to { share(feedItem.kind, feedItem.id) })
+            }
+            if (hasYtVideo && downloadLauncher != null && !feedItem.live && quickPreset != null) {
+                add(stringResource(Res.string.quick_download_menu, quickPreset.label()) to { downloadLauncher.quickLaunch(feedItem) })
+            }
+        },
+    )
+}
+
 /** A playlist entry as a list row (phone widths). */
 @Composable
 private fun PlaylistRow(
@@ -1468,6 +1561,7 @@ private fun PlaylistRow(
     val actions = (entry as? UserEntry)?.takeIf { !it.isLikedSongs }?.let {
         playlistActions(it.playlist, onRename = { onRename(it.playlist) }, onDelete = { onDelete(it.playlist) })
     }
+    val userEntry = entry as? UserEntry
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1478,8 +1572,11 @@ private fun PlaylistRow(
     ) {
         LibraryThumb(
             icon,
-            badge = (entry as? UserEntry)?.count?.toString(),
-            artUrl = (entry as? UserEntry)?.artUrl,
+            badge = userEntry?.count?.toString(),
+            artUrl = null,
+            iconTint = DesignColors.Accent,
+            placeholderColor = DesignColors.Surface,
+            placeholderBorder = BorderStroke(1.dp, DesignColors.OutlineSoft),
             modifier = Modifier.a11ySilent(),
         )
         Column(Modifier.weight(1f)) {
@@ -1499,21 +1596,30 @@ private fun PlaylistCard(
     onDelete: (Playlist) -> Unit,
 ) {
     val (title, sub, icon) = playlistDisplay(entry)
-    val actions = (entry as? UserEntry)?.takeIf { !it.isLikedSongs }?.let {
+    val userEntry = entry as? UserEntry
+    val actions = userEntry?.takeIf { !it.isLikedSongs }?.let {
         playlistActions(it.playlist, onRename = { onRename(it.playlist) }, onDelete = { onDelete(it.playlist) })
     }?.takeIf { it.entries.isNotEmpty() }
-    LibraryGridCard(icon = icon, artUrl = (entry as? UserEntry)?.artUrl, title = title, subtitle = sub, menu = actions) { onOpen(entry.id to title) }
+    LibraryGridCard(
+        icon = icon,
+        artUrl = null,
+        title = title,
+        subtitle = sub,
+        menu = actions,
+        iconTint = DesignColors.Accent,
+        placeholderColor = DesignColors.Surface,
+        placeholderBorder = BorderStroke(1.dp, DesignColors.OutlineSoft),
+    ) { onOpen(entry.id to title) }
 }
 
 /** A playlist row's (title, subtitle, icon): a system playlist shows its description, a user playlist
  *  its song count. */
 @Composable
 private fun playlistDisplay(entry: PlaylistEntry): Triple<String, String, ImageVector> = when (entry) {
-    is SmartEntry -> Triple(stringResource(entry.labelRes), stringResource(entry.descRes), entry.icon)
     is UserEntry -> Triple(
         entry.playlist.name,
         pluralText(Res.plurals.n_songs, entry.count, entry.count),
-        if (entry.isLikedSongs) Icons.Default.Favorite else Icons.AutoMirrored.Filled.PlaylistPlay,
+        if (entry.isLikedSongs) Icons.Default.Favorite else Icons.AutoMirrored.Outlined.QueueMusic,
     )
 }
 
@@ -1644,21 +1750,18 @@ internal fun AddToPlaylistDialog(
     songs: List<MediaStoreItem>,
     onDismiss: () -> Unit,
     onAdded: () -> Unit = {},
+    settings: SettingsStore? = null,
 ) {
     val scope = rememberCoroutineScope()
     var lists by remember { mutableStateOf<List<Playlist>?>(null) }
-    var likedId by remember { mutableStateOf<Long?>(null) }
+    var allNames by remember { mutableStateOf<List<String>>(emptyList()) }
     var creating by remember { mutableStateOf(false) }
     val likedDefaultName = stringResource(Res.string.liked_songs_playlist_name)
     LaunchedEffect(Unit) {
+        val savedLikedId = settings?.flow(AppSettings.likedSongsPlaylistId)?.value?.toLongOrNull()
         val all = store.playlists()
-        val liked = all.firstOrNull {
-            it.name.equals("Lagu Favorit", ignoreCase = true) ||
-                it.name.equals("Liked songs", ignoreCase = true) ||
-                it.name.equals(likedDefaultName, ignoreCase = true)
-        } ?: store.createPlaylist(likedDefaultName)
-        likedId = liked.id
-        lists = listOf(liked) + all.filter { it.id != liked.id }
+        allNames = all.map { it.name }
+        lists = all.filterNot { isBuiltInLikedPlaylist(it, savedLikedId, likedDefaultName) }
     }
 
     if (creating) {
@@ -1666,7 +1769,7 @@ internal fun AddToPlaylistDialog(
             title = stringResource(Res.string.playlist_create_title),
             confirmLabel = stringResource(Res.string.playlist_create_confirm),
             initial = "",
-            existingNames = lists.orEmpty().map { it.name },
+            existingNames = allNames,
             onDismiss = onDismiss,
             onConfirm = { name ->
                 val pl = store.createPlaylist(name)
@@ -1693,14 +1796,19 @@ internal fun AddToPlaylistDialog(
         } else {
             LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
                 item("new") {
-                    PlaylistPickRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Accent) { creating = true }
+                    PlaylistPickRow(
+                        icon = Icons.Default.Add,
+                        label = stringResource(Res.string.add_to_playlist_new),
+                        labelColor = DesignColors.Accent,
+                        iconTint = DesignColors.Accent,
+                    ) { creating = true }
                 }
                 items(loaded, key = { it.id }) { pl ->
-                    val isLiked = pl.id == likedId
                     PlaylistPickRow(
-                        if (isLiked) Icons.Default.Favorite else Icons.AutoMirrored.Filled.PlaylistPlay,
-                        pl.name,
-                        if (isLiked) DesignColors.Accent else DesignColors.Ink,
+                        icon = Icons.AutoMirrored.Outlined.QueueMusic,
+                        label = pl.name,
+                        labelColor = DesignColors.Ink,
+                        iconTint = DesignColors.Accent,
                     ) {
                         scope.launch {
                             store.addToPlaylist(pl.id, songs)
@@ -1714,16 +1822,31 @@ internal fun AddToPlaylistDialog(
     }
 }
 
-/** A full-bleed picker row matching the region dialog's rows (24/12 inset, 14sp). */
+/** A full-bleed picker row matching the region dialog's rows (24/10 inset, 14sp). */
 @Composable
-private fun PlaylistPickRow(icon: ImageVector, label: String, color: Color, onClick: () -> Unit) {
+private fun PlaylistPickRow(
+    icon: ImageVector,
+    label: String,
+    labelColor: Color,
+    iconTint: Color = labelColor,
+    onClick: () -> Unit,
+) {
     Row(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 24.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, null, Modifier.size(22.dp), tint = color)
-        Text(label, style = TextStyle(fontSize = 14.sp, color = color), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(
+            Modifier
+                .size(36.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(DesignColors.Surface)
+                .border(BorderStroke(1.dp, DesignColors.OutlineSoft), RoundedCornerShape(8.dp)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, null, Modifier.size(20.dp), tint = iconTint)
+        }
+        Text(label, style = TextStyle(fontSize = 14.sp, color = labelColor), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -2248,6 +2371,9 @@ private fun LibraryGridCard(
     dimmed: Boolean = false,
     marked: Boolean = false,
     menu: ItemActions? = null,
+    iconTint: Color = DesignColors.PlaceholderIcon,
+    placeholderColor: Color = DesignColors.Placeholder,
+    placeholderBorder: BorderStroke? = null,
     onClick: () -> Unit,
 ) {
     // Dim the art + labels for an excluded folder, but keep any overflow menu at full strength so it
@@ -2272,7 +2398,7 @@ private fun LibraryGridCard(
                 contentAlignment = Alignment.Center,
             ) {
                 ArtImage(artUrl, RoundedCornerShape(10.dp)) {
-                    ThumbPlaceholder(icon, 28.dp)
+                    ThumbPlaceholder(icon, 28.dp, placeholderColor, iconTint, placeholderBorder, RoundedCornerShape(10.dp))
                 }
             }
             if (marked) {
@@ -2338,6 +2464,9 @@ internal fun LibraryThumb(
     artUrl: String? = null,
     corner: Dp = 10.dp,
     badgeColor: Color = DesignColors.BadgeInk,
+    iconTint: Color = DesignColors.PlaceholderIcon,
+    placeholderColor: Color = DesignColors.Placeholder,
+    placeholderBorder: BorderStroke? = null,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(corner)
@@ -2348,7 +2477,7 @@ internal fun LibraryThumb(
         contentAlignment = Alignment.Center,
     ) {
         ArtImage(artUrl, shape) {
-            ThumbPlaceholder(icon, 21.dp)
+            ThumbPlaceholder(icon, 21.dp, placeholderColor, iconTint, placeholderBorder, shape)
         }
         badge?.let {
             Text(
@@ -2418,7 +2547,7 @@ internal fun LocalPlaylistsStandaloneScreen(graph: AppGraph, coordinator: Playba
         val dismiss = { selectionDialog = null }
         when (dialog) {
             is SongSelectionDialog.AddToPlaylist ->
-                AddToPlaylistDialog(store, dialog.songs, onDismiss = dismiss, onAdded = dialog.onDone)
+                AddToPlaylistDialog(store, dialog.songs, onDismiss = dismiss, onAdded = dialog.onDone, settings = graph.settings)
             is SongSelectionDialog.Delete -> Unit
         }
     }
