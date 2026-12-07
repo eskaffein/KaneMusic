@@ -2398,7 +2398,7 @@ private fun LibraryGridCard(
                 contentAlignment = Alignment.Center,
             ) {
                 ArtImage(artUrl, RoundedCornerShape(10.dp)) {
-                    ThumbPlaceholder(icon, 28.dp, placeholderColor, iconTint, placeholderBorder, RoundedCornerShape(10.dp))
+                    ThumbPlaceholder(icon, 28.dp, placeholderColor)
                 }
             }
             if (marked) {
@@ -2477,7 +2477,7 @@ internal fun LibraryThumb(
         contentAlignment = Alignment.Center,
     ) {
         ArtImage(artUrl, shape) {
-            ThumbPlaceholder(icon, 21.dp, placeholderColor, iconTint, placeholderBorder, shape)
+            ThumbPlaceholder(icon, 21.dp, placeholderColor)
         }
         badge?.let {
             Text(
