@@ -760,8 +760,8 @@
         <item quantity="other">Добавлено %1$d скачанных треков</item>
     </plurals>
     <string name="playlist_menu_import_device">Импортировать с устройства</string>
-    <string name="playlist_menu_backup">Резервная копия плейлистов</string>
-    <string name="playlist_menu_restore">Восстановить плейлисты</string>
+    <string name="playlist_menu_backup">Экспортировать плейлисты</string>
+    <string name="playlist_menu_restore">Импортировать плейлисты</string>
     <string name="playlist_import_title">Импорт плейлистов</string>
     <string name="playlist_import_desc">Плейлисты из других музыкальных приложений на этом устройстве.</string>
     <string name="playlist_import_select_all">Выбрать все</string>
@@ -801,7 +801,7 @@
         <item quantity="other">%1$d плейлистов</item>
     </plurals>
     <string name="playlists_empty_title">Плейлистов пока нет</string>
-    <string name="playlists_empty_desc">Перенесите плейлисты из другого музыкального приложения или восстановите резервную копию.</string>
+    <string name="playlists_empty_desc">Импортируйте JSON-файл плейлистов Kane Music 金, чтобы восстановить их.</string>
     <string name="playlists_empty_restore">Восстановить копию</string>
     <string name="tab_playlists">Плейлисты</string>
     <string name="cd_account">Аккаунт</string>
@@ -816,4 +816,5 @@
     <string name="cd_favorite">Избранное</string>
     <string name="liked_songs_added">Добавлено в Понравившиеся треки</string>
     <string name="liked_songs_removed">Удалено из Понравившихся треков</string>
+    <string name="playlist_menu_share">Поделиться плейлистами</string>
 </resources>

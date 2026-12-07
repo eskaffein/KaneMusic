@@ -144,6 +144,7 @@ class AppGraph(
     val revealInFolderLabel: org.jetbrains.compose.resources.StringResource? = null,
     /** Opens the system share sheet with a text (a link). Null = the UI copies it to the clipboard instead. */
     val shareText: ((text: String) -> Unit)? = null,
+    val shareFile: (suspend (fileName: String, mimeType: String, writeContent: suspend (okio.Sink) -> Unit) -> Unit)? = null,
     /** Renames downloaded files in place (Downloads' "Rename"); null hides the action. */
     val fileRenaming: FileRenaming? = null,
     /** Display version for the drawer header (e.g. "4.0.1 · arm64"); null hides the line. */

@@ -695,8 +695,8 @@
     <string name="menu_search_lyrics">Tìm lời bài hát</string>
     <string name="menu_speed_pitch">Tốc độ &amp; cao độ</string>
     <string name="playlist_menu_import_device">Nhập từ thiết bị</string>
-    <string name="playlist_menu_backup">Sao lưu danh sách phát</string>
-    <string name="playlist_menu_restore">Khôi phục danh sách phát</string>
+    <string name="playlist_menu_backup">Xuất danh sách phát</string>
+    <string name="playlist_menu_restore">Nhập danh sách phát</string>
     <string name="playlist_import_title">Nhập danh sách phát</string>
     <string name="playlist_import_desc">Danh sách phát từ các ứng dụng nghe nhạc khác trên thiết bị này.</string>
     <string name="playlist_import_select_all">Chọn tất cả</string>
@@ -731,7 +731,7 @@
         <item quantity="other">%1$d danh sách phát</item>
     </plurals>
     <string name="playlists_empty_title">Chưa có danh sách phát</string>
-    <string name="playlists_empty_desc">Chuyển danh sách phát từ ứng dụng nghe nhạc khác sang, hoặc khôi phục bản sao lưu.</string>
+    <string name="playlists_empty_desc">Nhập tệp JSON danh sách phát của Kane Music 金 để khôi phục.</string>
     <string name="playlists_empty_restore">Khôi phục bản sao lưu</string>
     <string name="sort_manual">Thủ công</string>
     <string name="arrange_songs">Sắp xếp bài hát</string>
@@ -861,4 +861,5 @@
     <string name="cd_favorite">Yêu thích</string>
     <string name="liked_songs_added">Đã thêm vào Bài hát đã thích</string>
     <string name="liked_songs_removed">Đã xóa khỏi Bài hát đã thích</string>
+    <string name="playlist_menu_share">Chia sẻ danh sách phát</string>
 </resources>

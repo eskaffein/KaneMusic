@@ -20,7 +20,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -61,7 +60,7 @@ import io.ymusic.ui.resources.playlist_import_result
 import io.ymusic.ui.resources.playlist_import_select_all
 import io.ymusic.ui.resources.playlist_import_title
 import io.ymusic.ui.resources.playlist_menu_backup
-import io.ymusic.ui.resources.playlist_menu_import_device
+import io.ymusic.ui.resources.playlist_menu_share
 import io.ymusic.ui.resources.playlist_menu_restore
 import io.ymusic.ui.resources.playlist_restore_confirm
 import io.ymusic.ui.resources.playlist_restore_failed_title
@@ -73,7 +72,6 @@ import io.ymusic.ui.resources.playlist_restore_replace_desc_none
 import io.ymusic.ui.resources.playlist_restore_result
 import io.ymusic.ui.resources.playlist_restore_title
 import io.ymusic.ui.resources.playlists_empty_desc
-import io.ymusic.ui.resources.playlists_empty_restore
 import io.ymusic.ui.resources.playlists_empty_title
 import kmpcommon.io.asAsyncSource
 import kmpcommon.io.buffer
@@ -257,6 +255,7 @@ internal class PlaylistTransferState(
     val canImport: Boolean get() = graph.devicePlaylists != null
     val canBackup: Boolean get() = graph.createDocument != null
     val canRestore: Boolean get() = graph.openDocument != null
+    val canShare: Boolean get() = graph.shareFile != null
 
     fun openImport() = runJob("E50003", "device playlists failed to load") {
         val source = graph.devicePlaylists ?: return@runJob
@@ -287,6 +286,11 @@ internal class PlaylistTransferState(
         val sink = create(backupFileName(), BACKUP_MIME_TYPE) ?: return@runJob
         val count = writePlaylistBackup(store, sink, graph.appVersionName)
         snackbar(loadPluralText(Res.plurals.playlist_backup_result, count, count))
+    }
+
+    fun share() = runJob("E50006", "playlist share failed") {
+        val shareFile = graph.shareFile ?: return@runJob
+        shareFile(backupFileName(), BACKUP_MIME_TYPE) { sink -> writePlaylistBackup(store, sink, graph.appVersionName) }
     }
 
     fun openRestore() = scope.launch {
@@ -573,9 +577,9 @@ private fun DialogText(text: String) {
 @Composable
 internal fun playlistTransferMenu(state: PlaylistTransferState, hasUserPlaylists: Boolean): ItemActions? {
     val entries = buildList {
-        if (state.canImport) add(stringResource(Res.string.playlist_menu_import_device) to state::openImport)
-        if (state.canBackup && hasUserPlaylists) add(stringResource(Res.string.playlist_menu_backup) to state::backup)
         if (state.canRestore) add(stringResource(Res.string.playlist_menu_restore) to { state.openRestore(); Unit })
+        if (state.canBackup && hasUserPlaylists) add(stringResource(Res.string.playlist_menu_backup) to state::backup)
+        if (state.canShare && hasUserPlaylists) add(stringResource(Res.string.playlist_menu_share) to state::share)
     }
     return entries.takeIf { it.isNotEmpty() }?.let(::ItemActions)
 }
@@ -599,15 +603,10 @@ internal fun NoPlaylistsHint(state: PlaylistTransferState) {
             horizontalArrangement = Arrangement.spacedBy(DesignSpacing.Space8, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(DesignSpacing.Space8),
         ) {
-            if (state.canImport) {
-                Button(onClick = state::openImport, modifier = Modifier.focusRing(ButtonDefaults.shape), enabled = !state.busy) { Text(stringResource(Res.string.playlist_menu_import_device)) }
-            }
             if (state.canRestore) {
-                OutlinedButton(
-                    onClick = { state.openRestore() },
-                    border = BorderStroke(1.dp, DesignColors.Outline),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DesignColors.Ink),
-                ) { Text(stringResource(Res.string.playlists_empty_restore)) }
+                Button(onClick = { state.openRestore() }, modifier = Modifier.focusRing(ButtonDefaults.shape), enabled = !state.busy) {
+                    Text(stringResource(Res.string.playlist_menu_restore))
+                }
             }
         }
     }

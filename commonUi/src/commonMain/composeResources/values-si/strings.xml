@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">ධාවන ලැයිස්තු නිර්යාත කරන්න</string>
+    <string name="playlist_menu_restore">ධාවන ලැයිස්තු ආයාත කරන්න</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">ඔබගේ ධාවන ලැයිස්තු ප්‍රතිසාධනය කිරීමට Kane Music 金 JSON ගොනුවක් ආයාත කරන්න.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">ධාවන ලැයිස්තු</string>
     <string name="cd_account">ගිණුම</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">ප්‍රියතම</string>
     <string name="liked_songs_added">කැමති වූ ගීත වෙත එක් කරන ලදී</string>
     <string name="liked_songs_removed">කැමති වූ ගීත වලින් ඉවත් කරන ලදී</string>
+    <string name="playlist_menu_share">ධාවන ලැයිස්තු බෙදාගන්න</string>
 </resources>

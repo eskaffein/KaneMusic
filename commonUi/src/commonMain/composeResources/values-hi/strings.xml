@@ -734,8 +734,8 @@
         <item quantity="other">%1$d डाउनलोड किए गए गाने जोड़े गए</item>
     </plurals>
     <string name="playlist_menu_import_device">डिवाइस से आयात करें</string>
-    <string name="playlist_menu_backup">प्लेलिस्ट का बैकअप लें</string>
-    <string name="playlist_menu_restore">प्लेलिस्ट पुनर्स्थापित करें</string>
+    <string name="playlist_menu_backup">प्लेलिस्ट निर्यात करें</string>
+    <string name="playlist_menu_restore">प्लेलिस्ट आयात करें</string>
     <string name="playlist_import_title">प्लेलिस्ट आयात करें</string>
     <string name="playlist_import_desc">इस डिवाइस के अन्य संगीत ऐप्स की प्लेलिस्ट।</string>
     <string name="playlist_import_select_all">सभी चुनें</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d प्लेलिस्ट</item>
     </plurals>
     <string name="playlists_empty_title">अभी तक कोई प्लेलिस्ट नहीं</string>
-    <string name="playlists_empty_desc">किसी अन्य संगीत ऐप से अपनी प्लेलिस्ट लाएं, या बैकअप पुनर्स्थापित करें।</string>
+    <string name="playlists_empty_desc">अपनी प्लेलिस्ट पुनर्स्थापित करने के लिए Kane Music 金 की JSON फ़ाइल आयात करें।</string>
     <string name="playlists_empty_restore">बैकअप पुनर्स्थापित करें</string>
     <string name="tab_playlists">प्लेलिस्ट</string>
     <string name="cd_account">खाता</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">पसंदीदा</string>
     <string name="liked_songs_added">पसंद किए गए गानों में जोड़ा गया</string>
     <string name="liked_songs_removed">पसंद किए गए गानों से हटाया गया</string>
+    <string name="playlist_menu_share">प्लेलिस्ट साझा करें</string>
 </resources>

@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">Dhoofi liisaska ciyaarista</string>
+    <string name="playlist_menu_restore">Soo deji liisaska ciyaarista</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">Soo deji faylka JSON ee Kane Music 金 si aad u soo celiso liisaskaaga.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">Liisaska ciyaarista</string>
     <string name="cd_account">Akoonka</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">Ugu jecel</string>
     <string name="liked_songs_added">Waxaa lagu daray Heesaha la helay</string>
     <string name="liked_songs_removed">Waxaa laga saaray Heesaha la helay</string>
+    <string name="playlist_menu_share">La wadaag liisaska ciyaarista</string>
 </resources>

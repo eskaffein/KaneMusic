@@ -741,6 +741,23 @@ class YMusicApplication : Application() {
             shareText = { text ->
                 startShare(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
             },
+            shareFile = { fileName, mimeType, writeContent ->
+                val uri = withContext(Dispatchers.IO) {
+                    val dir = File(cacheDir, "shared-playlists").apply { mkdirs() }
+                    dir.listFiles()?.forEach { old -> if (old.isFile) old.delete() }
+                    val outFile = File(dir, fileName)
+                    outFile.sink().buffer().use { sink -> writeContent(sink) }
+                    androidx.core.content.FileProvider.getUriForFile(this@YMusicApplication, "$packageName.fileprovider", outFile)
+                }
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = mimeType
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, fileName)
+                    clipData = android.content.ClipData.newRawUri(fileName, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                startShare(intent)
+            },
             fileRenaming = AndroidFileRenaming(contentResolver),
             api = shared.api,
             remoteConfig = shared.remoteConfig.config,

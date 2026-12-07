@@ -734,8 +734,8 @@
         <item quantity="other">%1$d gedownloade nummers toegevoegd</item>
     </plurals>
     <string name="playlist_menu_import_device">Importeren vanaf apparaat</string>
-    <string name="playlist_menu_backup">Back-up van afspeellijsten maken</string>
-    <string name="playlist_menu_restore">Afspeellijsten herstellen</string>
+    <string name="playlist_menu_backup">Afspeellijsten exporteren</string>
+    <string name="playlist_menu_restore">Afspeellijsten importeren</string>
     <string name="playlist_import_title">Afspeellijsten importeren</string>
     <string name="playlist_import_desc">Afspeellijsten van andere muziek-apps op dit apparaat.</string>
     <string name="playlist_import_select_all">Alles selecteren</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d afspeellijsten</item>
     </plurals>
     <string name="playlists_empty_title">Nog geen afspeellijsten</string>
-    <string name="playlists_empty_desc">Zet je afspeellijsten over vanuit een andere muziek-app of herstel een back-up.</string>
+    <string name="playlists_empty_desc">Importeer een Kane Music 金-afspeellijst-JSON-bestand om je lijsten te herstellen.</string>
     <string name="playlists_empty_restore">Back-up herstellen</string>
     <string name="tab_playlists">Afspeellijsten</string>
     <string name="cd_account">Account</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">Favoriet</string>
     <string name="liked_songs_added">Toegevoegd aan Leuk gevonden nummers</string>
     <string name="liked_songs_removed">Verwijderd uit Leuk gevonden nummers</string>
+    <string name="playlist_menu_share">Afspeellijsten delen</string>
 </resources>

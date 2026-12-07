@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">Voer snitlyste uit</string>
+    <string name="playlist_menu_restore">Voer snitlyste in</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">Voer ’n Kane Music 金-snitlys-JSON-lêer in om jou snitlyste te herstel.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">Snitlyste</string>
     <string name="cd_account">Rekening</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">Gunsteling</string>
     <string name="liked_songs_added">By Gelaaikte liedjies gevoeg</string>
     <string name="liked_songs_removed">Uit Gelaaikte liedjies verwyder</string>
+    <string name="playlist_menu_share">Deel snitlyste</string>
 </resources>

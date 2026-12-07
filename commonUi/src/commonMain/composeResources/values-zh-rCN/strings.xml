@@ -721,8 +721,8 @@
         <item quantity="other">已添加 %1$d 首已下载歌曲</item>
     </plurals>
     <string name="playlist_menu_import_device">从设备导入</string>
-    <string name="playlist_menu_backup">备份播放列表</string>
-    <string name="playlist_menu_restore">恢复播放列表</string>
+    <string name="playlist_menu_backup">导出播放列表</string>
+    <string name="playlist_menu_restore">导入播放列表</string>
     <string name="playlist_import_title">导入播放列表</string>
     <string name="playlist_import_desc">此设备上其他音乐应用中的播放列表。</string>
     <string name="playlist_import_select_all">全选</string>
@@ -762,7 +762,7 @@
         <item quantity="other">%1$d 个播放列表</item>
     </plurals>
     <string name="playlists_empty_title">暂无播放列表</string>
-    <string name="playlists_empty_desc">从其他音乐应用导入播放列表，或恢复备份。</string>
+    <string name="playlists_empty_desc">导入 Kane Music 金 播放列表 JSON 文件以恢复播放列表。</string>
     <string name="playlists_empty_restore">恢复备份</string>
     <string name="tab_playlists">播放列表</string>
     <string name="cd_account">账号</string>
@@ -777,4 +777,5 @@
     <string name="cd_favorite">收藏</string>
     <string name="liked_songs_added">已添加到顶过的歌曲</string>
     <string name="liked_songs_removed">已从顶过的歌曲中移除</string>
+    <string name="playlist_menu_share">分享播放列表</string>
 </resources>

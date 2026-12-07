@@ -721,8 +721,8 @@
         <item quantity="other">%1$d lagu yang dimuat turun ditambah</item>
     </plurals>
     <string name="playlist_menu_import_device">Import dari peranti</string>
-    <string name="playlist_menu_backup">Sandarkan senarai main</string>
-    <string name="playlist_menu_restore">Pulihkan senarai main</string>
+    <string name="playlist_menu_backup">Eksport senarai main</string>
+    <string name="playlist_menu_restore">Import senarai main</string>
     <string name="playlist_import_title">Import senarai main</string>
     <string name="playlist_import_desc">Senarai main daripada apl muzik lain pada peranti ini.</string>
     <string name="playlist_import_select_all">Pilih semua</string>
@@ -762,7 +762,7 @@
         <item quantity="other">%1$d senarai main</item>
     </plurals>
     <string name="playlists_empty_title">Belum ada senarai main</string>
-    <string name="playlists_empty_desc">Bawa senarai main anda daripada apl muzik lain, atau pulihkan sandaran.</string>
+    <string name="playlists_empty_desc">Import fail JSON senarai main Kane Music 金 untuk memulihkannya.</string>
     <string name="playlists_empty_restore">Pulihkan sandaran</string>
     <string name="tab_playlists">Senarai main</string>
     <string name="cd_account">Akaun</string>
@@ -777,4 +777,5 @@
     <string name="cd_favorite">Kegemaran</string>
     <string name="liked_songs_added">Ditambahkan ke Lagu yang disukai</string>
     <string name="liked_songs_removed">Dialih keluar daripada Lagu yang disukai</string>
+    <string name="playlist_menu_share">Kongsi senarai main</string>
 </resources>

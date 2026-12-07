@@ -741,8 +741,8 @@
     <string name="menu_search_lyrics">Шукати текст пісні</string>
     <string name="menu_speed_pitch">Швидкість і тон</string>
     <string name="playlist_menu_import_device">Імпортувати з пристрою</string>
-    <string name="playlist_menu_backup">Створити резервну копію плейлистів</string>
-    <string name="playlist_menu_restore">Відновити плейлисти</string>
+    <string name="playlist_menu_backup">Експортувати списки відтворення</string>
+    <string name="playlist_menu_restore">Імпортувати списки відтворення</string>
     <string name="playlist_import_title">Імпорт плейлистів</string>
     <string name="playlist_import_desc">Плейлисти з інших музичних застосунків на цьому пристрої.</string>
     <string name="playlist_import_select_all">Вибрати все</string>
@@ -792,7 +792,7 @@
         <item quantity="other">%1$d плейлиста</item>
     </plurals>
     <string name="playlists_empty_title">Плейлистів поки немає</string>
-    <string name="playlists_empty_desc">Перенесіть свої плейлисти з іншого музичного застосунку або відновіть резервну копію.</string>
+    <string name="playlists_empty_desc">Імпортуйте JSON-файл списків відтворення Kane Music 金, щоб відновити їх.</string>
     <string name="playlists_empty_restore">Відновити резервну копію</string>
     <string name="sort_manual">Вручну</string>
     <string name="arrange_songs">Упорядкувати треки</string>
@@ -935,4 +935,5 @@
     <string name="cd_favorite">Вибране</string>
     <string name="liked_songs_added">Додано до пісень, які сподобалися</string>
     <string name="liked_songs_removed">Вилучено з пісень, які сподобалися</string>
+    <string name="playlist_menu_share">Поділитися списками відтворення</string>
 </resources>

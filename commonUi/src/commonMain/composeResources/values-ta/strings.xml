@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">பிளேலிஸ்ட்களை ஏற்றுமதி செய்</string>
+    <string name="playlist_menu_restore">பிளேலிஸ்ட்களை இறக்குமதி செய்</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">உங்கள் பிளேலிஸ்ட்களை மீட்டெடுக்க Kane Music 金 JSON கோப்பை இறக்குமதி செய்யவும்.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">பிளேலிஸ்ட்கள்</string>
     <string name="cd_account">கணக்கு</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">பிடித்தவை</string>
     <string name="liked_songs_added">லைக் செய்த பாடல்களில் சேர்க்கப்பட்டது</string>
     <string name="liked_songs_removed">லைக் செய்த பாடல்களிலிருந்து அகற்றப்பட்டது</string>
+    <string name="playlist_menu_share">பிளேலிஸ்ட்களைப் பகிர்</string>
 </resources>

@@ -721,8 +721,8 @@
         <item quantity="other">เพิ่มเพลงที่ดาวน์โหลดแล้ว %1$d เพลง</item>
     </plurals>
     <string name="playlist_menu_import_device">นำเข้าจากอุปกรณ์</string>
-    <string name="playlist_menu_backup">สำรองข้อมูลเพลย์ลิสต์</string>
-    <string name="playlist_menu_restore">กู้คืนเพลย์ลิสต์</string>
+    <string name="playlist_menu_backup">ส่งออกเพลย์ลิสต์</string>
+    <string name="playlist_menu_restore">นำเข้าเพลย์ลิสต์</string>
     <string name="playlist_import_title">นำเข้าเพลย์ลิสต์</string>
     <string name="playlist_import_desc">เพลย์ลิสต์จากแอปเพลงอื่นบนอุปกรณ์นี้</string>
     <string name="playlist_import_select_all">เลือกทั้งหมด</string>
@@ -762,7 +762,7 @@
         <item quantity="other">%1$d เพลย์ลิสต์</item>
     </plurals>
     <string name="playlists_empty_title">ยังไม่มีเพลย์ลิสต์</string>
-    <string name="playlists_empty_desc">นำเพลย์ลิสต์ของคุณมาจากแอปเพลงอื่น หรือกู้คืนข้อมูลสำรอง</string>
+    <string name="playlists_empty_desc">นำเข้าไฟล์ JSON เพลย์ลิสต์ของ Kane Music 金 เพื่อกู้คืนเพลย์ลิสต์ของคุณ</string>
     <string name="playlists_empty_restore">กู้คืนข้อมูลสำรอง</string>
     <string name="tab_playlists">เพลย์ลิสต์</string>
     <string name="cd_account">บัญชี</string>
@@ -777,4 +777,5 @@
     <string name="cd_favorite">รายการโปรด</string>
     <string name="liked_songs_added">เพิ่มลงในเพลงที่ชอบแล้ว</string>
     <string name="liked_songs_removed">นำออกจากเพลงที่ชอบแล้ว</string>
+    <string name="playlist_menu_share">แชร์เพลย์ลิสต์</string>
 </resources>

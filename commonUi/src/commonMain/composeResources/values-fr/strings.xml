@@ -747,8 +747,8 @@
         <item quantity="other">%1$d titres téléchargés ajoutés</item>
     </plurals>
     <string name="playlist_menu_import_device">Importer depuis l’appareil</string>
-    <string name="playlist_menu_backup">Sauvegarder les playlists</string>
-    <string name="playlist_menu_restore">Restaurer les playlists</string>
+    <string name="playlist_menu_backup">Exporter des playlists</string>
+    <string name="playlist_menu_restore">Importer des playlists</string>
     <string name="playlist_import_title">Importer des playlists</string>
     <string name="playlist_import_desc">Playlists d’autres applications musicales sur cet appareil.</string>
     <string name="playlist_import_select_all">Tout sélectionner</string>
@@ -788,7 +788,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">Aucune playlist</string>
-    <string name="playlists_empty_desc">Importez vos playlists depuis une autre application musicale ou restaurez une sauvegarde.</string>
+    <string name="playlists_empty_desc">Importez un fichier JSON de playlists Kane Music 金 pour les restaurer.</string>
     <string name="playlists_empty_restore">Restaurer une sauvegarde</string>
     <string name="tab_playlists">Playlists</string>
     <string name="cd_account">Compte</string>
@@ -803,4 +803,5 @@
     <string name="cd_favorite">Favori</string>
     <string name="liked_songs_added">Ajouté aux titres « J’aime »</string>
     <string name="liked_songs_removed">Supprimé des titres « J’aime »</string>
+    <string name="playlist_menu_share">Partager des playlists</string>
 </resources>

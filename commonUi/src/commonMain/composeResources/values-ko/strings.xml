@@ -721,8 +721,8 @@
         <item quantity="other">다운로드된 %1$d곡 추가됨</item>
     </plurals>
     <string name="playlist_menu_import_device">기기에서 가져오기</string>
-    <string name="playlist_menu_backup">재생목록 백업</string>
-    <string name="playlist_menu_restore">재생목록 복원</string>
+    <string name="playlist_menu_backup">재생목록 내보내기</string>
+    <string name="playlist_menu_restore">재생목록 가져오기</string>
     <string name="playlist_import_title">재생목록 가져오기</string>
     <string name="playlist_import_desc">이 기기의 다른 음악 앱에 있는 재생목록입니다.</string>
     <string name="playlist_import_select_all">모두 선택</string>
@@ -762,7 +762,7 @@
         <item quantity="other">재생목록 %1$d개</item>
     </plurals>
     <string name="playlists_empty_title">아직 재생목록이 없습니다</string>
-    <string name="playlists_empty_desc">다른 음악 앱에서 재생목록을 가져오거나 백업을 복원하세요.</string>
+    <string name="playlists_empty_desc">Kane Music 金 재생목록 JSON 파일을 가져와 재생목록을 복원하세요.</string>
     <string name="playlists_empty_restore">백업 복원</string>
     <string name="tab_playlists">재생목록</string>
     <string name="cd_account">계정</string>
@@ -777,4 +777,5 @@
     <string name="cd_favorite">즐겨찾기</string>
     <string name="liked_songs_added">좋아요 표시한 음악에 추가됨</string>
     <string name="liked_songs_removed">좋아요 표시한 음악에서 삭제됨</string>
+    <string name="playlist_menu_share">재생목록 공유</string>
 </resources>

@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">प्लेलिस्ट निर्यात करा</string>
+    <string name="playlist_menu_restore">प्लेलिस्ट आयात करा</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">तुमच्या प्लेलिस्ट पुनर्संचयित करण्यासाठी Kane Music 金 JSON फाइल आयात करा.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">प्लेलिस्ट</string>
     <string name="cd_account">खाते</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">आवडते</string>
     <string name="liked_songs_added">आवडलेल्या गाण्यांमध्ये जोडले</string>
     <string name="liked_songs_removed">आवडलेल्या गाण्यांमधून काढले</string>
+    <string name="playlist_menu_share">प्लेलिस्ट शेअर करा</string>
 </resources>

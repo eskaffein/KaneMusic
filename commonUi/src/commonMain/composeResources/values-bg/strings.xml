@@ -734,8 +734,8 @@
         <item quantity="other">%1$d downloaded videos</item>
     </plurals>
     <string name="playlist_menu_import_device">Import from device</string>
-    <string name="playlist_menu_backup">Back up playlists</string>
-    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_menu_backup">Експортиране на плейлисти</string>
+    <string name="playlist_menu_restore">Импортиране на плейлисти</string>
     <string name="playlist_import_title">Import playlists</string>
     <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
     <string name="playlist_import_select_all">Select all</string>
@@ -775,7 +775,7 @@
         <item quantity="other">%1$d playlists</item>
     </plurals>
     <string name="playlists_empty_title">No playlists yet</string>
-    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_desc">Импортирайте JSON файл с плейлисти на Kane Music 金, за да ги възстановите.</string>
     <string name="playlists_empty_restore">Restore backup</string>
     <string name="tab_playlists">Плейлисти</string>
     <string name="cd_account">Профил</string>
@@ -790,4 +790,5 @@
     <string name="cd_favorite">Любими</string>
     <string name="liked_songs_added">Добавено към Харесани песни</string>
     <string name="liked_songs_removed">Премахнато от Харесани песни</string>
+    <string name="playlist_menu_share">Споделяне на плейлисти</string>
 </resources>
