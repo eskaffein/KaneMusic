@@ -1561,29 +1561,25 @@ private fun PlaylistRow(
     val actions = (entry as? UserEntry)?.takeIf { !it.isLikedSongs }?.let {
         playlistActions(it.playlist, onRename = { onRename(it.playlist) }, onDelete = { onDelete(it.playlist) })
     }
-    val userEntry = entry as? UserEntry
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onOpen(entry.id to title) }
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.Top,
+            .padding(start = 20.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        LibraryThumb(
+        Icon(
             icon,
-            badge = userEntry?.count?.toString(),
-            artUrl = null,
-            iconTint = DesignColors.Ink,
-            placeholderColor = DesignColors.Surface,
-            placeholderBorder = BorderStroke(1.dp, DesignColors.OutlineSoft),
-            modifier = Modifier.a11ySilent(),
+            contentDescription = null,
+            tint = DesignColors.Ink,
+            modifier = Modifier.size(24.dp).a11ySilent(),
         )
         Column(Modifier.weight(1f)) {
             Text(title, style = ListTitleStyle, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(sub, style = ListSubStyle, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
         }
-        if (actions != null && actions.entries.isNotEmpty()) MoreMenu(actions, Modifier.padding(top = 2.dp))
+        if (actions != null && actions.entries.isNotEmpty()) MoreMenu(actions)
     }
 }
 
