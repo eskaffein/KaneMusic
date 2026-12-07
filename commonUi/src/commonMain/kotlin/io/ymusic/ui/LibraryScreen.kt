@@ -1378,7 +1378,7 @@ private fun PlaylistsTab(
                 ) {
                     item { header() }
                     if (columns == 1) {
-                        itemsIndexed(sortedUserDetails, key = { _, d -> ":" }) { i, detail ->
+                        itemsIndexed(sortedUserDetails, key = { i, d -> "$i:${d.code}" }) { i, detail ->
                             val feedItem = detail.toFeedItem()
                             FeedListItem(
                                 item = feedItem,
