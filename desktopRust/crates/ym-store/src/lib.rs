@@ -256,6 +256,7 @@ pub struct OnlinePlaylistMeta {
     pub live: bool,
 }
 
+#[derive(Debug, Clone, PartialEq)]
 pub struct PlaylistItemDetail {
     pub code: String,
     pub added_at: i64,
