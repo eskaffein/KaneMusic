@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">ಅನ್ವೇಷಿಸಿ</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">ದೇಣಿಗೆ ನೀಡಿ</string>
     <string name="section_feedback">ಪ್ರತಿಕ್ರಿಯೆ</string>
     <string name="coming_soon">%1$s — ಮುಂದಿನ ಆವೃತ್ತಿಯಲ್ಲಿ ಬರಲಿದೆ</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">ಮುಖಪುಟ</string>
     <string name="tab_music">ಟ್ರೆಂಡಿಂಗ್ ಸಂಗೀತ</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">ಈ ಪ್ರದೇಶಕ್ಕೆ ಯಾವುದೇ ಚಾರ್ಟ್‌ಗಳು ಪ್ರಕಟವಾಗಿಲ್ಲ</string>
     <string name="discover_no_recommendations">ಕೆಲವು ಹಾಡುಗಳನ್ನು ಪ್ಲೇ ಮಾಡಿ, ನಿಮ್ಮ ಶಿಫಾರಸುಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</string>
     <string name="discover_no_top_tracks">ಕೆಲವು ವೀಡಿಯೊಗಳನ್ನು ಪ್ಲೇ ಮಾಡಿ, ನೀವು ಹೆಚ್ಚು ಕೇಳಿದ ಟ್ರ್ಯಾಕ್‌ಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">ಮುಖಪುಟ</string>
     <string name="ytmusic_tab_explore">ಅನ್ವೇಷಿಸಿ</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">ಈಗ ಅನ್ವೇಷಿಸಲು ಏನೂ ಇಲ್ಲ — ರಿಫ್ರೆಶ್ ಮಾಡಲು ಎಳೆಯಿರಿ</string>
     <string name="ytmusic_search_empty">ಯಾವುದೇ ಫಲಿತಾಂಶಗಳಿಲ್ಲ</string>
     <string name="ytmusic_library_empty">ನಿಮ್ಮ YouTube Music ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ — ಕೆಲವು ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು ಮತ್ತು ಆಲ್ಬಮ್‌ಗಳನ್ನು ಉಳಿಸಿ</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">ಟ್ರೆಂಡಿಂಗ್ ಸಂಗೀತ ವೀಡಿಯೊಗಳು</string>
     <string name="chart_top_songs">ಟಾಪ್ ಹಾಡುಗಳು</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Shorts ನಲ್ಲಿ ದೈನಂದಿನ ಟಾಪ್ ಹಾಡುಗಳು</string>
     <string name="chart_top_songs_on_shorts_weekly">Shorts ನಲ್ಲಿ ವಾರದ ಟಾಪ್ ಹಾಡುಗಳು</string>
     <string name="section_subscribed_channels">ಚಾನಲ್‌ಗಳು</string>
-
     <!-- Feed -->
     <string name="feed_empty">ಇಲ್ಲಿ ಏನೂ ಇಲ್ಲ</string>
     <string name="error_generic">ಏನೋ ತಪ್ಪಾಗಿದೆ (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">ಸರದಿಯ ಕೊನೆಗೆ ಸೇರಿಸಿ</string>
     <string name="menu_remove">ತೆಗೆದುಹಾಕಿ</string>
     <string name="badge_live">ಲೈವ್</string>
-
     <!-- Search -->
     <string name="search_youtube">YouTube ನಲ್ಲಿ ಹುಡುಕಿ</string>
     <string name="search_type_to_search">ಹುಡುಕಲು ಟೈಪ್ ಮಾಡಿ</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">ಲೈವ್‌ಗಿಂತ %1$s ಹಿಂದೆ</string>
     <string name="a11y_downloaded">ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ</string>
     <string name="a11y_eq_preamp">ಪ್ರೀಆಂಪ್</string>
-
     <!-- Library -->
     <string name="library_tab_folders">ಫೋಲ್ಡರ್‌ಗಳು</string>
     <string name="library_tab_playlists">ಪ್ಲೇಲಿಸ್ಟ್‌ಗಳು</string>
@@ -220,7 +215,6 @@
         <item quantity="one">%1$d ಹಾಡು</item>
         <item quantity="other">%1$d ಹಾಡುಗಳು</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">ಆಡಿಯೊ ಮಾತ್ರ</string>
     <string name="video_quality_auto">ಸ್ವಯಂ</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+%1$d ನಿಮಿಷ</string>
     <string name="playback_failed">ವಿಫಲವಾಗಿದೆ (%1$s)</string>
     <string name="playback_botguard_failed">Botguard ಬೈಪಾಸ್ ವಿಫಲವಾಗಿದೆ</string>
-
-
     <!-- Settings -->
     <string name="settings_language">ಭಾಷೆ</string>
     <string name="settings_content_language">ವಿಷಯದ ಭಾಷೆ</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">ಓಪನ್ ಸೋರ್ಸ್ ಪರವಾನಗಿಗಳು</string>
     <string name="settings_terms">ನಿಯಮಗಳು ಮತ್ತು ಗೌಪ್ಯತೆ</string>
     <string name="settings_licenses_intro">Kane Music 金 GNU GPL v3.0 ಅಡಿಯಲ್ಲಿ ಓಪನ್ ಸೋರ್ಸ್ ಆಗಿದೆ. ಇದು ಈ ಘಟಕಗಳನ್ನು ಒಳಗೊಂಡಿದೆ:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">ಏನು ತಪ್ಪಾಯಿತು ಅಥವಾ ನೀವು ಏನನ್ನು ನೋಡಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು GitHub ನಲ್ಲಿ ಅಥವಾ ಇಮೇಲ್ ಮೂಲಕ ತಿಳಿಸಿ. ನಿಮ್ಮ ಲಾಗ್‌ಗಳನ್ನು ಹುಡುಕಿ ಉತ್ತರಿಸಲು ಕೆಳಗಿನ ನಿಮ್ಮ ಅನಾಮಧೇಯ ಮಾಹಿತಿಯನ್ನು ಸೇರಿಸಿ.</string>
     <string name="feedback_info_title">ಅನಾಮಧೇಯ ಮಾಹಿತಿ</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">ನಿಮ್ಮ ಅನಾಮಧೇಯ ಮಾಹಿತಿಯನ್ನು ಲಗತ್ತಿಸಲಾಗಿದೆ. ಇಲ್ಲಿಂದ ಕಳುಹಿಸಿದ ಸಂದೇಶಗಳಿಗೆ ನಾವು ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ, ಉತ್ತರ ಬೇಕಿದ್ದರೆ GitHub ಅಥವಾ ಇಮೇಲ್ ಬಳಸಿ.</string>
     <string name="feedback_sentry_send">ಕಳುಹಿಸಿ</string>
     <string name="feedback_sentry_sent">Sentry ಮೂಲಕ ಕಳುಹಿಸಲಾಗಿದೆ. ಧನ್ಯವಾದಗಳು!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">ಮೆನು</string>
     <string name="cd_search">ಹುಡುಕಿ</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">“%1$s” ಈ ಸಾಧನದಿಂದ ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಲಾಗುತ್ತದೆ. ಇದನ್ನು ರದ್ದುಗೊಳಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.</string>
     <string name="delete_from_disk_confirm">ಅಳಿಸಿ</string>
     <string name="dialog_cancel">ರದ್ದುಮಾಡಿ</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube ನೊಂದಿಗೆ ಸೈನ್ ಇನ್ ಮಾಡಿ</string>
     <string name="signin_preface_subtitle">ಮತ್ತು Kane Music 金 ಒಳಗೇ YouTube ನ ಎಲ್ಲಾ ವೈಶಿಷ್ಟ್ಯಗಳನ್ನು ಪಡೆಯಿರಿ</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">ಲೈಕ್ ಮಾಡಿದ ವೀಡಿಯೊಗಳು</string>
     <string name="account_subscriptions">ಚಂದಾದಾರಿಕೆಗಳು</string>
     <string name="account_library_empty">ನಿಮ್ಮ ಲೈಬ್ರರಿ ಖಾಲಿಯಾಗಿದೆ</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="settings_auto_update_hint">ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಹೊಸ ಆವೃತ್ತಿಗಳನ್ನು ಪಡೆದು ಮುಂದಿನ ಪ್ರಾರಂಭದಲ್ಲಿ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿ.</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">ಬಾಸ್</string>
     <string name="sound_virtualizer_title">ವರ್ಚುವಲೈಸರ್</string>
     <string name="sound_eq_hint">ಧ್ವನಿಯನ್ನು ರೂಪಿಸಲು ಫೇಡರ್ ಎಳೆಯಿರಿ</string>
-
     <!-- Play again -->
     <string name="play_again_empty">ನೀವು ಪ್ಲೇ ಮಾಡುವ ಸರದಿಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ, ಹಾಗಾಗಿ ನೀವು ನಿಲ್ಲಿಸಿದಲ್ಲಿಂದ ಮುಂದುವರಿಸಬಹುದು.</string>
     <string name="menu_play_from_beginning">ಆರಂಭದಿಂದ ಪ್ಲೇ ಮಾಡಿ</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">ಮಧ್ಯಮ</string>
     <string name="download_quality_best">ಅತ್ಯುತ್ತಮ</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows Kane Music 金 ನ ಒಂದು ಭಾಗವನ್ನು ನಿರ್ಬಂಧಿಸಿದೆ.</string>
     <string name="media_engine_unavailable">ಇಲ್ಲಿ ಸಂಗೀತ ಮತ್ತು ವೀಡಿಯೊಗಳನ್ನು ಪ್ಲೇ ಮಾಡಲು ಆಗುವುದಿಲ್ಲ, ಆದರೆ ನೀವು ಇನ್ನೂ ಬ್ರೌಸ್ ಮಾಡಬಹುದು ಮತ್ತು ಹುಡುಕಬಹುದು.</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">ಖಾಲಿ QRIS ಸ್ಥಿತಿ ಪ್ರತಿಕ್ರಿಯೆ</string>
     <string name="donation_qris_saved_toast">QRIS ಅನ್ನು %1$s ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="donation_qris_save_failed">QRIS ಚಿತ್ರವನ್ನು ಉಳಿಸಲು ವಿಫಲವಾಗಿದೆ</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

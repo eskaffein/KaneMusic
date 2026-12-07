@@ -788,7 +788,7 @@ private fun PortraitNowPlaying(
                                 Modifier.padding(top = 5.dp),
                             )
                         }
-                        FavoriteTrackButton(graph, current)
+                        FavoriteTrackButton(graph, current, durationMs = progress.durationMs.takeIf { it > 0L })
                     }
                     SeekBar(player, progress)
                     TransportRow(coordinator, status.showsPause())
@@ -2598,6 +2598,7 @@ private fun FavoriteTrackButton(
     graph: AppGraph,
     current: PlayableItem?,
     tint: Color = DesignColors.InkMuted,
+    durationMs: Long? = null,
 ) {
     val store = graph.mediaStore ?: return
     val item = current ?: return
@@ -2624,7 +2625,7 @@ private fun FavoriteTrackButton(
             scope.launch {
                 val pl = playlistId?.let { id -> store.playlists().firstOrNull { it.id == id } }
                     ?: ensureLikedSongsPlaylist(store, graph.settings, likedName).also { playlistId = it.id }
-                val resolved = resolvePlayableForLocalPlaylist(store, item) ?: return@launch
+                val resolved = resolvePlayableForLocalPlaylist(store, item, fallbackDurationMs = durationMs) ?: return@launch
                 val (code, meta) = resolved
                 if (liked) {
                     store.removeCodesFromPlaylist(pl.id, listOf(code))

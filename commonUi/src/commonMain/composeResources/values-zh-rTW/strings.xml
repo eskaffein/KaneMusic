@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">探索</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">贊助</string>
     <string name="section_feedback">意見回饋</string>
     <string name="coming_soon">%1$s — 將於後續版本推出</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">首頁</string>
     <string name="tab_music">熱門音樂</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">此地區沒有發布排行榜</string>
     <string name="discover_no_recommendations">播放幾首歌曲後，你的推薦內容就會顯示在這裡</string>
     <string name="discover_no_top_tracks">播放一些影片後，你最常聽的曲目就會顯示在這裡</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">首頁</string>
     <string name="ytmusic_tab_explore">探索</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">目前沒有可探索的內容 — 下拉即可重新整理</string>
     <string name="ytmusic_search_empty">沒有結果</string>
     <string name="ytmusic_library_empty">你的 YouTube Music 媒體庫是空的 — 儲存一些播放清單和專輯吧</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">發燒音樂影片</string>
     <string name="chart_top_songs">熱門歌曲</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Shorts 每日熱門歌曲</string>
     <string name="chart_top_songs_on_shorts_weekly">Shorts 每週熱門歌曲</string>
     <string name="section_subscribed_channels">頻道</string>
-
     <!-- Feed -->
     <string name="feed_empty">這裡沒有任何內容</string>
     <string name="error_generic">發生錯誤（%1$s）</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">加到佇列尾端</string>
     <string name="menu_remove">移除</string>
     <string name="badge_live">直播</string>
-
     <!-- Search -->
     <string name="search_youtube">搜尋 YouTube</string>
     <string name="search_type_to_search">輸入文字以搜尋</string>
@@ -149,7 +145,6 @@
     <string name="a11y_behind_live">比直播慢 %1$s</string>
     <string name="a11y_downloaded">已下載</string>
     <string name="a11y_eq_preamp">前級放大</string>
-
     <!-- Library -->
     <string name="library_tab_folders">資料夾</string>
     <string name="library_tab_playlists">播放清單</string>
@@ -215,7 +210,6 @@
     <plurals name="n_songs">
         <item quantity="other">%1$d 首歌曲</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">僅音訊</string>
     <string name="video_quality_auto">自動</string>
@@ -239,8 +233,6 @@
     <string name="sleep_add_minutes">+%1$d 分鐘</string>
     <string name="playback_failed">播放失敗（%1$s）</string>
     <string name="playback_botguard_failed">Botguard 繞過失敗</string>
-
-
     <!-- Settings -->
     <string name="settings_language">語言</string>
     <string name="settings_content_language">內容語言</string>
@@ -258,7 +250,6 @@
     <string name="settings_licenses">開放原始碼授權</string>
     <string name="settings_terms">條款與隱私</string>
     <string name="settings_licenses_intro">Kane Music 金 以 GNU GPL v3.0 授權開放原始碼，包含以下元件：</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">透過 GitHub 或電子郵件告訴我們哪裡出了問題，或你希望看到什麼。請附上下方的匿名資訊，方便我們找到你的記錄並回覆。</string>
     <string name="feedback_info_title">匿名資訊</string>
@@ -285,7 +276,6 @@
     <string name="feedback_sentry_note">已附上你的匿名資訊。我們無法回覆從這裡傳送的訊息，如需回覆，請使用 GitHub 或電子郵件。</string>
     <string name="feedback_sentry_send">傳送</string>
     <string name="feedback_sentry_sent">已透過 Sentry 傳送。謝謝！</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">選單</string>
     <string name="cd_search">搜尋</string>
@@ -331,7 +321,6 @@
     <string name="delete_from_disk_message">「%1$s」將從這部裝置上永久刪除。這項操作無法復原。</string>
     <string name="delete_from_disk_confirm">刪除</string>
     <string name="dialog_cancel">取消</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">使用 YouTube 帳號登入</string>
     <string name="signin_preface_subtitle">在 Kane Music 金 中享有 YouTube 的所有功能</string>
@@ -405,7 +394,6 @@
     <string name="account_liked_videos">喜歡的影片</string>
     <string name="account_subscriptions">訂閱內容</string>
     <string name="account_library_empty">你的媒體庫是空的</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">自動下載更新</string>
     <string name="settings_auto_update_hint">在背景取得新版本，並於下次啟動時安裝。</string>
@@ -560,7 +548,6 @@
     <string name="sound_bass">低音</string>
     <string name="sound_virtualizer_title">虛擬環繞</string>
     <string name="sound_eq_hint">拖曳推桿來調整音效</string>
-
     <!-- Play again -->
     <string name="play_again_empty">你播放過的佇列會顯示在這裡，方便你從上次中斷的地方繼續。</string>
     <string name="menu_play_from_beginning">從頭播放</string>
@@ -656,7 +643,6 @@
     <string name="download_quality_medium">中</string>
     <string name="download_quality_best">最佳</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows 已封鎖 Kane Music 金 的部分元件。</string>
     <string name="media_engine_unavailable">這裡無法播放音樂和影片，但你仍可瀏覽和搜尋。</string>
@@ -727,4 +713,55 @@
     <string name="donation_error_status_empty">QRIS 狀態回應為空</string>
     <string name="donation_qris_saved_toast">QRIS 已儲存至 %1$s</string>
     <string name="donation_qris_save_failed">儲存 QRIS 圖片失敗</string>
+    <string name="local_playlist_create">建立本機播放清單</string>
+    <string name="local_playlist_desc">使用此播放清單中已下載的影片建立離線播放清單。</string>
+    <string name="local_playlist_empty">已載入的影片皆尚未下載。</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">已新增 %1$d 首已下載歌曲</item>
+        <item quantity="other">已新增 %1$d 首已下載歌曲</item>
+    </plurals>
+    <string name="playlist_menu_import_device">從裝置匯入</string>
+    <string name="playlist_menu_backup">備份播放清單</string>
+    <string name="playlist_menu_restore">還原播放清單</string>
+    <string name="playlist_import_title">匯入播放清單</string>
+    <string name="playlist_import_desc">此裝置上其他音樂應用程式中的播放清單。</string>
+    <string name="playlist_import_select_all">全選</string>
+    <string name="playlist_import_hint">僅會新增媒體庫中已有的歌曲。同名播放清單將會合併。</string>
+    <string name="playlist_import_confirm">匯入</string>
+    <string name="playlist_import_confirm_count">匯入 (%1$d)</string>
+    <string name="playlist_import_empty">在此裝置上找不到播放清單。</string>
+    <string name="playlist_import_permission">請允許存取音樂以匯入播放清單</string>
+    <string name="playlist_import_none_matched">這些歌曲皆不在您的媒體庫中</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">已匯入 %1$d 個播放清單 · %2$d/%3$d 首歌曲</item>
+        <item quantity="other">已匯入 %1$d 個播放清單 · %2$d/%3$d 首歌曲</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">已備份 %1$d 個播放清單</item>
+        <item quantity="other">已備份 %1$d 個播放清單</item>
+    </plurals>
+    <string name="playlist_restore_title">還原播放清單</string>
+    <string name="playlist_restore_merge">合併</string>
+    <string name="playlist_restore_merge_desc">將歌曲新增至同名播放清單，並保留您的其他播放清單。</string>
+    <string name="playlist_restore_replace">取代</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">刪除您現有的 %1$d 個播放清單並完全依備份還原。</item>
+        <item quantity="other">刪除您現有的 %1$d 個播放清單並完全依備份還原。</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">完全依備份還原。</string>
+    <string name="playlist_restore_confirm">還原</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">已還原 %1$d 個播放清單</item>
+        <item quantity="other">已還原 %1$d 個播放清單</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">無法還原</string>
+    <string name="error_playlist_backup_invalid">此檔案不是 Kane Music 金 播放清單備份。</string>
+    <string name="error_playlist_backup_newer">此備份是由較新版本的 Kane Music 金 建立。請更新應用程式後再還原。</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d 個播放清單</item>
+        <item quantity="other">%1$d 個播放清單</item>
+    </plurals>
+    <string name="playlists_empty_title">尚無播放清單</string>
+    <string name="playlists_empty_desc">從其他音樂應用程式匯入播放清單，或還原備份。</string>
+    <string name="playlists_empty_restore">還原備份</string>
 </resources>

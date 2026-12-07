@@ -1617,7 +1617,7 @@ private fun PlaylistCard(
 @Composable
 private fun playlistDisplay(entry: PlaylistEntry): Triple<String, String, ImageVector> = when (entry) {
     is UserEntry -> Triple(
-        entry.playlist.name,
+        if (entry.isLikedSongs) stringResource(Res.string.liked_songs_playlist_name) else entry.playlist.name,
         pluralText(Res.plurals.n_songs, entry.count, entry.count),
         if (entry.isLikedSongs) Icons.Default.Favorite else Icons.AutoMirrored.Outlined.QueueMusic,
     )
@@ -2397,8 +2397,21 @@ private fun LibraryGridCard(
                     .clip(RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center,
             ) {
-                ArtImage(artUrl, RoundedCornerShape(10.dp)) {
-                    ThumbPlaceholder(icon, 28.dp, placeholderColor)
+                if (artUrl == null && (iconTint != DesignColors.PlaceholderIcon || placeholderBorder != null)) {
+                    val gridShape = RoundedCornerShape(10.dp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(placeholderColor)
+                            .then(if (placeholderBorder != null) Modifier.border(placeholderBorder, gridShape) else Modifier),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(28.dp))
+                    }
+                } else {
+                    ArtImage(artUrl, RoundedCornerShape(10.dp)) {
+                        ThumbPlaceholder(icon, 28.dp, placeholderColor)
+                    }
                 }
             }
             if (marked) {
@@ -2476,8 +2489,20 @@ internal fun LibraryThumb(
             .clip(shape),
         contentAlignment = Alignment.Center,
     ) {
-        ArtImage(artUrl, shape) {
-            ThumbPlaceholder(icon, 21.dp, placeholderColor)
+        if (artUrl == null && (iconTint != DesignColors.PlaceholderIcon || placeholderBorder != null)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(placeholderColor)
+                    .then(if (placeholderBorder != null) Modifier.border(placeholderBorder, shape) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(21.dp))
+            }
+        } else {
+            ArtImage(artUrl, shape) {
+                ThumbPlaceholder(icon, 21.dp, placeholderColor)
+            }
         }
         badge?.let {
             Text(

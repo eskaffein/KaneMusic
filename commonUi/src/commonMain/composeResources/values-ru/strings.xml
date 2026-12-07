@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Обзор</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Поддержать</string>
     <string name="section_feedback">Обратная связь</string>
     <string name="coming_soon">%1$s — появится в следующих версиях</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Главная</string>
     <string name="tab_music">Популярная музыка</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Для этого региона нет чартов</string>
     <string name="discover_no_recommendations">Послушайте несколько песен, и здесь появятся рекомендации</string>
     <string name="discover_no_top_tracks">Посмотрите несколько видео, и здесь появятся ваши самые прослушиваемые треки</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Главная</string>
     <string name="ytmusic_tab_explore">Навигатор</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Сейчас нечего показать — потяните, чтобы обновить</string>
     <string name="ytmusic_search_empty">Ничего не найдено</string>
     <string name="ytmusic_library_empty">Ваша библиотека YouTube Music пуста — сохраните плейлисты и альбомы</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популярные клипы</string>
     <string name="chart_top_songs">Топ песен</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Топ песен дня в Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Топ песен недели в Shorts</string>
     <string name="section_subscribed_channels">Каналы</string>
-
     <!-- Feed -->
     <string name="feed_empty">Здесь пусто</string>
     <string name="error_generic">Что-то пошло не так (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Последней в очереди</string>
     <string name="menu_remove">Удалить</string>
     <string name="badge_live">ЭФИР</string>
-
     <!-- Search -->
     <string name="search_youtube">Поиск на YouTube</string>
     <string name="search_type_to_search">Введите запрос</string>
@@ -158,7 +154,6 @@
     <string name="a11y_behind_live">Отставание от эфира: %1$s</string>
     <string name="a11y_downloaded">Скачано</string>
     <string name="a11y_eq_preamp">Предусилитель</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Папки</string>
     <string name="library_tab_playlists">Плейлисты</string>
@@ -230,7 +225,6 @@
         <item quantity="many">%1$d песен</item>
         <item quantity="other">%1$d песни</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Только аудио</string>
     <string name="video_quality_auto">Авто</string>
@@ -254,8 +248,6 @@
     <string name="sleep_add_minutes">+%1$d мин</string>
     <string name="playback_failed">Ошибка (%1$s)</string>
     <string name="playback_botguard_failed">Не удалось обойти Botguard</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Язык</string>
     <string name="settings_content_language">Язык контента</string>
@@ -273,7 +265,6 @@
     <string name="settings_licenses">Лицензии открытого ПО</string>
     <string name="settings_terms">Условия и конфиденциальность</string>
     <string name="settings_licenses_intro">Kane Music 金 — открытое ПО под лицензией GNU GPL v3.0. В него входят следующие компоненты:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Расскажите, что пошло не так или что бы вы хотели видеть, на GitHub или по почте. Приложите анонимные данные ниже, чтобы мы нашли ваши логи и ответили.</string>
     <string name="feedback_info_title">Анонимные данные</string>
@@ -300,7 +291,6 @@
     <string name="feedback_sentry_note">Ваши анонимные данные прикреплены. Мы не можем ответить на сообщения, отправленные отсюда, поэтому, если нужен ответ, используйте GitHub или почту.</string>
     <string name="feedback_sentry_send">Отправить</string>
     <string name="feedback_sentry_sent">Отправлено через Sentry. Спасибо!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Меню</string>
     <string name="cd_search">Поиск</string>
@@ -346,7 +336,6 @@
     <string name="delete_from_disk_message">«%1$s» будет безвозвратно удалён с этого устройства. Это действие нельзя отменить.</string>
     <string name="delete_from_disk_confirm">Удалить</string>
     <string name="dialog_cancel">Отмена</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Войти через YouTube</string>
     <string name="signin_preface_subtitle">и получить все функции YouTube в Kane Music 金</string>
@@ -420,7 +409,6 @@
     <string name="account_liked_videos">Понравившиеся</string>
     <string name="account_subscriptions">Подписки</string>
     <string name="account_library_empty">Ваша библиотека пуста</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Скачивать обновления автоматически</string>
     <string name="settings_auto_update_hint">Загружать новые версии в фоне и устанавливать при следующем запуске.</string>
@@ -587,7 +575,6 @@
     <string name="sound_bass">Басы</string>
     <string name="sound_virtualizer_title">Виртуализатор</string>
     <string name="sound_eq_hint">Перетаскивайте ползунки, чтобы настроить звук</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Здесь появятся очереди, которые вы слушали, чтобы продолжить с того же места.</string>
     <string name="menu_play_from_beginning">Воспроизвести с начала</string>
@@ -683,7 +670,6 @@
     <string name="download_quality_medium">Среднее</string>
     <string name="download_quality_best">Лучшее</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows заблокировала часть Kane Music 金.</string>
     <string name="media_engine_unavailable">Здесь нельзя воспроизводить музыку и видео, но вы по-прежнему можете просматривать и искать.</string>
@@ -766,4 +752,55 @@
     <string name="donation_error_status_empty">Пустой ответ о статусе QRIS</string>
     <string name="donation_qris_saved_toast">QRIS сохранен в %1$s</string>
     <string name="donation_qris_save_failed">Не удалось сохранить изображение QRIS</string>
+    <string name="local_playlist_create">Создать локальный плейлист</string>
+    <string name="local_playlist_desc">Создайте офлайн-плейлист из уже скачанных видео этого плейлиста.</string>
+    <string name="local_playlist_empty">Ни одно из загруженных видео ещё не скачано.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">Добавлен %1$d скачанный трек</item>
+        <item quantity="other">Добавлено %1$d скачанных треков</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Импортировать с устройства</string>
+    <string name="playlist_menu_backup">Резервная копия плейлистов</string>
+    <string name="playlist_menu_restore">Восстановить плейлисты</string>
+    <string name="playlist_import_title">Импорт плейлистов</string>
+    <string name="playlist_import_desc">Плейлисты из других музыкальных приложений на этом устройстве.</string>
+    <string name="playlist_import_select_all">Выбрать все</string>
+    <string name="playlist_import_hint">Добавляются только треки, уже находящиеся в вашей медиатеке. Плейлисты с одинаковым названием объединяются.</string>
+    <string name="playlist_import_confirm">Импортировать</string>
+    <string name="playlist_import_confirm_count">Импортировать (%1$d)</string>
+    <string name="playlist_import_empty">На этом устройстве плейлисты не найдены.</string>
+    <string name="playlist_import_permission">Разрешите доступ к музыке для импорта плейлистов</string>
+    <string name="playlist_import_none_matched">Ни одного из этих треков нет в вашей медиатеке</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Импортирован %1$d плейлист · %2$d из %3$d треков</item>
+        <item quantity="other">Импортировано %1$d плейлистов · %2$d из %3$d треков</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Создана копия %1$d плейлиста</item>
+        <item quantity="other">Создана копия %1$d плейлистов</item>
+    </plurals>
+    <string name="playlist_restore_title">Восстановить плейлисты</string>
+    <string name="playlist_restore_merge">Объединить</string>
+    <string name="playlist_restore_merge_desc">Добавить треки в плейлисты с таким же названием. Остальные плейлисты сохранятся.</string>
+    <string name="playlist_restore_replace">Заменить</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Удалить ваш %1$d плейлист и точно восстановить резервную копию.</item>
+        <item quantity="other">Удалить ваши %1$d плейлистов и точно восстановить резервную копию.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Точно восстановить резервную копию.</string>
+    <string name="playlist_restore_confirm">Восстановить</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Восстановлен %1$d плейлист</item>
+        <item quantity="other">Восстановлено %1$d плейлистов</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Не удалось восстановить</string>
+    <string name="error_playlist_backup_invalid">Этот файл не является резервной копией плейлистов Kane Music 金.</string>
+    <string name="error_playlist_backup_newer">Эта копия создана в более новой версии Kane Music 金. Обновите приложение, чтобы восстановить её.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d плейлист</item>
+        <item quantity="other">%1$d плейлистов</item>
+    </plurals>
+    <string name="playlists_empty_title">Плейлистов пока нет</string>
+    <string name="playlists_empty_desc">Перенесите плейлисты из другого музыкального приложения или восстановите резервную копию.</string>
+    <string name="playlists_empty_restore">Восстановить копию</string>
 </resources>

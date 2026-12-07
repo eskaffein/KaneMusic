@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Teroka</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Derma</string>
     <string name="section_feedback">Maklum balas</string>
     <string name="coming_soon">%1$s — akan hadir dalam versi akan datang</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Utama</string>
     <string name="tab_music">Muzik sohor kini</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Tiada carta diterbitkan untuk rantau ini</string>
     <string name="discover_no_recommendations">Mainkan beberapa lagu dan cadangan anda akan dipaparkan di sini</string>
     <string name="discover_no_top_tracks">Mainkan beberapa video dan lagu yang paling kerap anda dengar akan dipaparkan di sini</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Utama</string>
     <string name="ytmusic_tab_explore">Teroka</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Tiada apa-apa untuk diteroka sekarang — tarik untuk muat semula</string>
     <string name="ytmusic_search_empty">Tiada hasil</string>
     <string name="ytmusic_library_empty">Pustaka YouTube Music anda kosong — simpan beberapa senarai main dan album</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Video Muzik Sohor Kini</string>
     <string name="chart_top_songs">Lagu Teratas</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Lagu Teratas Harian di Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Lagu Teratas Mingguan di Shorts</string>
     <string name="section_subscribed_channels">Saluran</string>
-
     <!-- Feed -->
     <string name="feed_empty">Tiada apa-apa di sini</string>
     <string name="error_generic">Ada sesuatu yang tidak kena (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Tambah ke hujung baris gilir</string>
     <string name="menu_remove">Alih keluar</string>
     <string name="badge_live">LANGSUNG</string>
-
     <!-- Search -->
     <string name="search_youtube">Cari di YouTube</string>
     <string name="search_type_to_search">Taip untuk mencari</string>
@@ -149,7 +145,6 @@
     <string name="a11y_behind_live">%1$s di belakang siaran langsung</string>
     <string name="a11y_downloaded">Dimuat turun</string>
     <string name="a11y_eq_preamp">Prapenguat</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Folder</string>
     <string name="library_tab_playlists">Senarai main</string>
@@ -215,7 +210,6 @@
     <plurals name="n_songs">
         <item quantity="other">%1$d lagu</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Audio sahaja</string>
     <string name="video_quality_auto">Auto</string>
@@ -239,8 +233,6 @@
     <string name="sleep_add_minutes">+%1$d min</string>
     <string name="playback_failed">Gagal (%1$s)</string>
     <string name="playback_botguard_failed">Gagal memintas Botguard</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Bahasa</string>
     <string name="settings_content_language">Bahasa kandungan</string>
@@ -258,7 +250,6 @@
     <string name="settings_licenses">Lesen sumber terbuka</string>
     <string name="settings_terms">Terma &amp; privasi</string>
     <string name="settings_licenses_intro">Kane Music 金 ialah sumber terbuka di bawah GNU GPL v3.0. Ia mengandungi komponen berikut:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Beritahu kami apa yang tidak kena atau apa yang anda mahu lihat, di GitHub atau melalui e-mel. Sertakan maklumat tanpa nama anda di bawah supaya kami dapat mencari log anda dan membalas.</string>
     <string name="feedback_info_title">Maklumat tanpa nama</string>
@@ -285,7 +276,6 @@
     <string name="feedback_sentry_note">Maklumat tanpa nama anda dilampirkan. Kami tidak dapat membalas mesej yang dihantar dari sini, jadi gunakan GitHub atau e-mel jika anda mahukan jawapan.</string>
     <string name="feedback_sentry_send">Hantar</string>
     <string name="feedback_sentry_sent">Dihantar melalui Sentry. Terima kasih!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
     <string name="cd_search">Cari</string>
@@ -331,7 +321,6 @@
     <string name="delete_from_disk_message">“%1$s” akan dipadamkan secara kekal daripada peranti ini. Tindakan ini tidak boleh dibuat asal.</string>
     <string name="delete_from_disk_confirm">Padam</string>
     <string name="dialog_cancel">Batal</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Log masuk dengan YouTube</string>
     <string name="signin_preface_subtitle">dan dapatkan semua ciri YouTube dalam Kane Music 金</string>
@@ -405,7 +394,6 @@
     <string name="account_liked_videos">Video yang disukai</string>
     <string name="account_subscriptions">Langganan</string>
     <string name="account_library_empty">Pustaka anda kosong</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Muat turun kemas kini secara automatik</string>
     <string name="settings_auto_update_hint">Ambil versi baharu di latar belakang dan pasangnya pada permulaan seterusnya.</string>
@@ -560,7 +548,6 @@
     <string name="sound_bass">Bes</string>
     <string name="sound_virtualizer_title">Pemaya</string>
     <string name="sound_eq_hint">Seret peluncur untuk membentuk bunyi</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Baris gilir yang anda mainkan dipaparkan di sini supaya anda boleh menyambung dari tempat anda berhenti.</string>
     <string name="menu_play_from_beginning">Main dari awal</string>
@@ -656,7 +643,6 @@
     <string name="download_quality_medium">Sederhana</string>
     <string name="download_quality_best">Terbaik</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows telah menyekat sebahagian Kane Music 金.</string>
     <string name="media_engine_unavailable">Muzik dan video tidak boleh dimainkan di sini, tetapi anda masih boleh menyemak imbas dan mencari.</string>
@@ -727,4 +713,55 @@
     <string name="donation_error_status_empty">Respons status QRIS kosong</string>
     <string name="donation_qris_saved_toast">QRIS disimpan ke %1$s</string>
     <string name="donation_qris_save_failed">Gagal menyimpan imej QRIS</string>
+    <string name="local_playlist_create">Cipta senarai main setempat</string>
+    <string name="local_playlist_desc">Buat senarai main luar talian daripada video dalam senarai main ini yang telah anda muat turun.</string>
+    <string name="local_playlist_empty">Tiada video yang dimuatkan telah dimuat turun lagi.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d lagu yang dimuat turun ditambah</item>
+        <item quantity="other">%1$d lagu yang dimuat turun ditambah</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import dari peranti</string>
+    <string name="playlist_menu_backup">Sandarkan senarai main</string>
+    <string name="playlist_menu_restore">Pulihkan senarai main</string>
+    <string name="playlist_import_title">Import senarai main</string>
+    <string name="playlist_import_desc">Senarai main daripada apl muzik lain pada peranti ini.</string>
+    <string name="playlist_import_select_all">Pilih semua</string>
+    <string name="playlist_import_hint">Hanya lagu yang sudah ada dalam Pustaka anda akan ditambah. Senarai main dengan nama yang sama akan digabungkan.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">Tiada senarai main ditemui pada peranti ini.</string>
+    <string name="playlist_import_permission">Benarkan akses kepada muzik untuk mengimport senarai main</string>
+    <string name="playlist_import_none_matched">Tiada satu pun lagu ini berada dalam Pustaka anda</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">%1$d senarai main diimport · %2$d daripada %3$d lagu</item>
+        <item quantity="other">%1$d senarai main diimport · %2$d daripada %3$d lagu</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">%1$d senarai main disandarkan</item>
+        <item quantity="other">%1$d senarai main disandarkan</item>
+    </plurals>
+    <string name="playlist_restore_title">Pulihkan senarai main</string>
+    <string name="playlist_restore_merge">Gabung</string>
+    <string name="playlist_restore_merge_desc">Tambah lagu ke senarai main dengan nama yang sama. Senarai main anda yang lain kekal.</string>
+    <string name="playlist_restore_replace">Ganti</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Padamkan %1$d senarai main anda dan pulihkan sandaran dengan tepat.</item>
+        <item quantity="other">Padamkan %1$d senarai main anda dan pulihkan sandaran dengan tepat.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Pulihkan sandaran dengan tepat.</string>
+    <string name="playlist_restore_confirm">Pulihkan</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">%1$d senarai main dipulihkan</item>
+        <item quantity="other">%1$d senarai main dipulihkan</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Tidak dapat memulihkan</string>
+    <string name="error_playlist_backup_invalid">Fail ini bukan sandaran senarai main Kane Music 金.</string>
+    <string name="error_playlist_backup_newer">Sandaran ini dibuat oleh versi Kane Music 金 yang lebih baharu. Kemas kini apl untuk memulihkannya.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d senarai main</item>
+        <item quantity="other">%1$d senarai main</item>
+    </plurals>
+    <string name="playlists_empty_title">Belum ada senarai main</string>
+    <string name="playlists_empty_desc">Bawa senarai main anda daripada apl muzik lain, atau pulihkan sandaran.</string>
+    <string name="playlists_empty_restore">Pulihkan sandaran</string>
 </resources>

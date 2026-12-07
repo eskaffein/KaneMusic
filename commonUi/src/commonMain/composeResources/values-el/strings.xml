@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Ανακάλυψη</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Δωρεά</string>
     <string name="section_feedback">Σχόλια</string>
     <string name="coming_soon">%1$s — έρχεται σε επόμενη έκδοση</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Αρχική</string>
     <string name="tab_music">Δημοφιλής μουσική</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Δεν υπάρχουν charts για αυτήν την περιοχή</string>
     <string name="discover_no_recommendations">Παίξτε μερικά τραγούδια και οι προτάσεις σας θα εμφανιστούν εδώ</string>
     <string name="discover_no_top_tracks">Παίξτε μερικά βίντεο και τα κομμάτια που ακούτε περισσότερο θα εμφανιστούν εδώ</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Αρχική</string>
     <string name="ytmusic_tab_explore">Εξερεύνηση</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Τίποτα για εξερεύνηση αυτή τη στιγμή — σύρετε για ανανέωση</string>
     <string name="ytmusic_search_empty">Κανένα αποτέλεσμα</string>
     <string name="ytmusic_library_empty">Η βιβλιοθήκη σας στο YouTube Music είναι κενή — αποθηκεύστε λίστες αναπαραγωγής και άλμπουμ</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Δημοφιλή μουσικά βίντεο</string>
     <string name="chart_top_songs">Κορυφαία τραγούδια</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Κορυφαία τραγούδια της ημέρας στα Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Κορυφαία τραγούδια της εβδομάδας στα Shorts</string>
     <string name="section_subscribed_channels">Κανάλια</string>
-
     <!-- Feed -->
     <string name="feed_empty">Δεν υπάρχει τίποτα εδώ</string>
     <string name="error_generic">Κάτι πήγε στραβά (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Προσθήκη στο τέλος της ουράς</string>
     <string name="menu_remove">Αφαίρεση</string>
     <string name="badge_live">ΖΩΝΤΑΝΑ</string>
-
     <!-- Search -->
     <string name="search_youtube">Αναζήτηση στο YouTube</string>
     <string name="search_type_to_search">Πληκτρολογήστε για αναζήτηση</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">%1$s πίσω από τη ζωντανή μετάδοση</string>
     <string name="a11y_downloaded">Έχει ληφθεί</string>
     <string name="a11y_eq_preamp">Προενισχυτής</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Φάκελοι</string>
     <string name="library_tab_playlists">Λίστες αναπαραγωγής</string>
@@ -220,7 +215,6 @@
         <item quantity="one">%1$d τραγούδι</item>
         <item quantity="other">%1$d τραγούδια</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Μόνο ήχος</string>
     <string name="video_quality_auto">Αυτόματα</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+%1$d λεπ.</string>
     <string name="playback_failed">Αποτυχία (%1$s)</string>
     <string name="playback_botguard_failed">Αποτυχία παράκαμψης του Botguard</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Γλώσσα</string>
     <string name="settings_content_language">Γλώσσα περιεχομένου</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">Άδειες ανοιχτού κώδικα</string>
     <string name="settings_terms">Όροι &amp; απόρρητο</string>
     <string name="settings_licenses_intro">Το Kane Music 金 είναι ανοιχτού κώδικα με άδεια GNU GPL v3.0. Περιλαμβάνει τα εξής στοιχεία:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Πείτε μας τι πήγε στραβά ή τι θα θέλατε να δείτε, στο GitHub ή με email. Συμπεριλάβετε τις ανώνυμες πληροφορίες σας παρακάτω για να βρούμε τα αρχεία καταγραφής σας και να απαντήσουμε.</string>
     <string name="feedback_info_title">Ανώνυμες πληροφορίες</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">Οι ανώνυμες πληροφορίες σας επισυνάπτονται. Δεν μπορούμε να απαντήσουμε σε μηνύματα που στέλνονται από εδώ, οπότε χρησιμοποιήστε GitHub ή email αν θέλετε απάντηση.</string>
     <string name="feedback_sentry_send">Αποστολή</string>
     <string name="feedback_sentry_sent">Στάλθηκε μέσω Sentry. Ευχαριστούμε!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Μενού</string>
     <string name="cd_search">Αναζήτηση</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">Το «%1$s» θα διαγραφεί οριστικά από αυτήν τη συσκευή. Η ενέργεια δεν αναιρείται.</string>
     <string name="delete_from_disk_confirm">Διαγραφή</string>
     <string name="dialog_cancel">Ακύρωση</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Σύνδεση με το YouTube</string>
     <string name="signin_preface_subtitle">και αποκτήστε όλες τις λειτουργίες του YouTube μέσα στο Kane Music 金</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">Βίντεο που σας αρέσουν</string>
     <string name="account_subscriptions">Εγγραφές</string>
     <string name="account_library_empty">Η βιβλιοθήκη σας είναι κενή</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Αυτόματη λήψη ενημερώσεων</string>
     <string name="settings_auto_update_hint">Λήψη νέων εκδόσεων στο παρασκήνιο και εγκατάσταση στην επόμενη εκκίνηση.</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">Μπάσα</string>
     <string name="sound_virtualizer_title">Virtualizer</string>
     <string name="sound_eq_hint">Σύρετε έναν ρυθμιστή για να διαμορφώσετε τον ήχο</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Οι ουρές που παίζετε εμφανίζονται εδώ, ώστε να συνεχίσετε από εκεί που σταματήσατε.</string>
     <string name="menu_play_from_beginning">Αναπαραγωγή από την αρχή</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">Μεσαία</string>
     <string name="download_quality_best">Καλύτερη</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Τα Windows απέκλεισαν ένα μέρος του Kane Music 金.</string>
     <string name="media_engine_unavailable">Η μουσική και τα βίντεο δεν μπορούν να αναπαραχθούν εδώ, αλλά μπορείτε ακόμη να περιηγείστε και να κάνετε αναζήτηση.</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">Κενή απόκριση κατάστασης QRIS</string>
     <string name="donation_qris_saved_toast">Το QRIS αποθηκεύτηκε στο %1$s</string>
     <string name="donation_qris_save_failed">Αποτυχία αποθήκευσης εικόνας QRIS</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

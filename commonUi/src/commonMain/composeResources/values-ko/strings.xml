@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">탐색</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">후원하기</string>
     <string name="section_feedback">피드백</string>
     <string name="coming_soon">%1$s — 이후 업데이트에서 제공 예정</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">홈</string>
     <string name="tab_music">인기 음악</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">이 지역에는 공개된 차트가 없습니다</string>
     <string name="discover_no_recommendations">노래를 몇 곡 재생하면 여기에 추천이 표시됩니다</string>
     <string name="discover_no_top_tracks">동영상을 재생하면 가장 많이 들은 트랙이 여기에 표시됩니다</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">홈</string>
     <string name="ytmusic_tab_explore">둘러보기</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">지금 둘러볼 항목이 없습니다 — 당겨서 새로고침</string>
     <string name="ytmusic_search_empty">결과 없음</string>
     <string name="ytmusic_library_empty">YouTube Music 보관함이 비어 있습니다 — 재생목록과 앨범을 저장해 보세요</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">인기 급상승 뮤직비디오</string>
     <string name="chart_top_songs">인기곡</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Shorts 일간 인기곡</string>
     <string name="chart_top_songs_on_shorts_weekly">Shorts 주간 인기곡</string>
     <string name="section_subscribed_channels">채널</string>
-
     <!-- Feed -->
     <string name="feed_empty">항목 없음</string>
     <string name="error_generic">문제가 발생했습니다(%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">마지막에 재생</string>
     <string name="menu_remove">삭제</string>
     <string name="badge_live">실시간</string>
-
     <!-- Search -->
     <string name="search_youtube">YouTube 검색</string>
     <string name="search_type_to_search">검색어를 입력하세요</string>
@@ -149,7 +145,6 @@
     <string name="a11y_behind_live">실시간보다 %1$s 늦음</string>
     <string name="a11y_downloaded">다운로드됨</string>
     <string name="a11y_eq_preamp">프리앰프</string>
-
     <!-- Library -->
     <string name="library_tab_folders">폴더</string>
     <string name="library_tab_playlists">재생목록</string>
@@ -215,7 +210,6 @@
     <plurals name="n_songs">
         <item quantity="other">%1$d곡</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">오디오 전용</string>
     <string name="video_quality_auto">자동</string>
@@ -239,8 +233,6 @@
     <string name="sleep_add_minutes">+%1$d분</string>
     <string name="playback_failed">실패(%1$s)</string>
     <string name="playback_botguard_failed">Botguard 우회 실패</string>
-
-
     <!-- Settings -->
     <string name="settings_language">언어</string>
     <string name="settings_content_language">콘텐츠 언어</string>
@@ -258,7 +250,6 @@
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="settings_terms">약관 및 개인정보</string>
     <string name="settings_licenses_intro">Kane Music 金은 GNU GPL v3.0에 따른 오픈소스입니다. 다음 구성요소가 포함되어 있습니다.</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">무엇이 잘못됐는지, 무엇을 원하는지 GitHub나 이메일로 알려 주세요. 로그를 찾아 답변할 수 있도록 아래 익명 정보를 함께 보내 주세요.</string>
     <string name="feedback_info_title">익명 정보</string>
@@ -285,7 +276,6 @@
     <string name="feedback_sentry_note">익명 정보가 첨부됩니다. 여기서 보낸 메시지에는 답변할 수 없으니, 답변을 원하시면 GitHub나 이메일을 이용해 주세요.</string>
     <string name="feedback_sentry_send">보내기</string>
     <string name="feedback_sentry_sent">Sentry로 보냈어요. 감사합니다!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">메뉴</string>
     <string name="cd_search">검색</string>
@@ -331,7 +321,6 @@
     <string name="delete_from_disk_message">“%1$s” 파일이 이 기기에서 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</string>
     <string name="delete_from_disk_confirm">삭제</string>
     <string name="dialog_cancel">취소</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube로 로그인</string>
     <string name="signin_preface_subtitle">Kane Music 金에서 YouTube의 모든 기능을 이용하세요</string>
@@ -405,7 +394,6 @@
     <string name="account_liked_videos">좋아요 표시한 동영상</string>
     <string name="account_subscriptions">구독</string>
     <string name="account_library_empty">보관함이 비어 있습니다</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">업데이트 자동 다운로드</string>
     <string name="settings_auto_update_hint">새 버전을 백그라운드에서 받아 다음 실행 시 설치합니다.</string>
@@ -560,7 +548,6 @@
     <string name="sound_bass">저음</string>
     <string name="sound_virtualizer_title">버추얼라이저</string>
     <string name="sound_eq_hint">페이더를 드래그하여 사운드 조정</string>
-
     <!-- Play again -->
     <string name="play_again_empty">재생한 대기열이 여기에 표시되어 이어서 재생할 수 있습니다.</string>
     <string name="menu_play_from_beginning">처음부터 재생</string>
@@ -656,7 +643,6 @@
     <string name="download_quality_medium">중간</string>
     <string name="download_quality_best">최고</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows에서 Kane Music 金의 일부를 차단했습니다.</string>
     <string name="media_engine_unavailable">여기서는 음악과 동영상을 재생할 수 없지만 둘러보기와 검색은 계속할 수 있습니다.</string>
@@ -727,4 +713,55 @@
     <string name="donation_error_status_empty">QRIS 상태 응답이 비어 있습니다</string>
     <string name="donation_qris_saved_toast">QRIS가 %1$s에 저장되었습니다</string>
     <string name="donation_qris_save_failed">QRIS 이미지 저장 실패</string>
+    <string name="local_playlist_create">로컬 재생목록 만들기</string>
+    <string name="local_playlist_desc">이 재생목록에서 이미 다운로드한 동영상으로 오프라인 재생목록을 만듭니다.</string>
+    <string name="local_playlist_empty">불러온 동영상 중 아직 다운로드된 항목이 없습니다.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">다운로드된 %1$d곡 추가됨</item>
+        <item quantity="other">다운로드된 %1$d곡 추가됨</item>
+    </plurals>
+    <string name="playlist_menu_import_device">기기에서 가져오기</string>
+    <string name="playlist_menu_backup">재생목록 백업</string>
+    <string name="playlist_menu_restore">재생목록 복원</string>
+    <string name="playlist_import_title">재생목록 가져오기</string>
+    <string name="playlist_import_desc">이 기기의 다른 음악 앱에 있는 재생목록입니다.</string>
+    <string name="playlist_import_select_all">모두 선택</string>
+    <string name="playlist_import_hint">보관함에 이미 있는 곡만 추가됩니다. 이름이 같은 재생목록은 병합됩니다.</string>
+    <string name="playlist_import_confirm">가져오기</string>
+    <string name="playlist_import_confirm_count">가져오기 (%1$d)</string>
+    <string name="playlist_import_empty">이 기기에서 재생목록을 찾을 수 없습니다.</string>
+    <string name="playlist_import_permission">재생목록을 가져오려면 음악 접근 권한을 허용하세요</string>
+    <string name="playlist_import_none_matched">이 곡들은 보관함에 없습니다</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">재생목록 %1$d개 가져옴 · %3$d곡 중 %2$d곡</item>
+        <item quantity="other">재생목록 %1$d개 가져옴 · %3$d곡 중 %2$d곡</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">재생목록 %1$d개 백업됨</item>
+        <item quantity="other">재생목록 %1$d개 백업됨</item>
+    </plurals>
+    <string name="playlist_restore_title">재생목록 복원</string>
+    <string name="playlist_restore_merge">병합</string>
+    <string name="playlist_restore_merge_desc">이름이 같은 재생목록에 곡을 추가합니다. 다른 재생목록은 그대로 유지됩니다.</string>
+    <string name="playlist_restore_replace">교체</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">기존 재생목록 %1$d개를 삭제하고 백업 그대로 복원합니다.</item>
+        <item quantity="other">기존 재생목록 %1$d개를 삭제하고 백업 그대로 복원합니다.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">백업 그대로 복원합니다.</string>
+    <string name="playlist_restore_confirm">복원</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">재생목록 %1$d개 복원됨</item>
+        <item quantity="other">재생목록 %1$d개 복원됨</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">복원할 수 없음</string>
+    <string name="error_playlist_backup_invalid">이 파일은 Kane Music 金 재생목록 백업이 아닙니다.</string>
+    <string name="error_playlist_backup_newer">이 백업은 최신 버전의 Kane Music 金에서 생성되었습니다. 복원하려면 앱을 업데이트하세요.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">재생목록 %1$d개</item>
+        <item quantity="other">재생목록 %1$d개</item>
+    </plurals>
+    <string name="playlists_empty_title">아직 재생목록이 없습니다</string>
+    <string name="playlists_empty_desc">다른 음악 앱에서 재생목록을 가져오거나 백업을 복원하세요.</string>
+    <string name="playlists_empty_restore">백업 복원</string>
 </resources>

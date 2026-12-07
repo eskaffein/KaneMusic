@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Objevovat</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Podpořit</string>
     <string name="section_feedback">Zpětná vazba</string>
     <string name="coming_soon">%1$s — přijde v některé z dalších verzí</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Domů</string>
     <string name="tab_music">Populární hudba</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Pro tento region nejsou zveřejněny žádné žebříčky</string>
     <string name="discover_no_recommendations">Přehrajte pár skladeb a vaše doporučení se zobrazí tady</string>
     <string name="discover_no_top_tracks">Přehrajte nějaká videa a vaše nejposlouchanější skladby se zobrazí tady</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Domů</string>
     <string name="ytmusic_tab_explore">Prozkoumat</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Teď tu není co prozkoumat — potažením obnovíte</string>
     <string name="ytmusic_search_empty">Žádné výsledky</string>
     <string name="ytmusic_library_empty">Vaše knihovna YouTube Music je prázdná — uložte si nějaké playlisty a alba</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Populární hudební videa</string>
     <string name="chart_top_songs">Nejlepší skladby</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Nejlepší skladby dne v Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Nejlepší skladby týdne v Shorts</string>
     <string name="section_subscribed_channels">Kanály</string>
-
     <!-- Feed -->
     <string name="feed_empty">Nic tu není</string>
     <string name="error_generic">Něco se pokazilo (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Přidat na konec fronty</string>
     <string name="menu_remove">Odebrat</string>
     <string name="badge_live">ŽIVĚ</string>
-
     <!-- Search -->
     <string name="search_youtube">Hledat na YouTube</string>
     <string name="search_type_to_search">Začněte psát</string>
@@ -158,7 +154,6 @@
     <string name="a11y_behind_live">%1$s za živým vysíláním</string>
     <string name="a11y_downloaded">Staženo</string>
     <string name="a11y_eq_preamp">Předzesilovač</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Složky</string>
     <string name="library_tab_playlists">Playlisty</string>
@@ -230,7 +225,6 @@
         <item quantity="many">%1$d skladby</item>
         <item quantity="other">%1$d skladeb</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Jen zvuk</string>
     <string name="video_quality_auto">Auto</string>
@@ -254,8 +248,6 @@
     <string name="sleep_add_minutes">+%1$d min</string>
     <string name="playback_failed">Chyba (%1$s)</string>
     <string name="playback_botguard_failed">Obejití Botguardu selhalo</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Jazyk</string>
     <string name="settings_content_language">Jazyk obsahu</string>
@@ -273,7 +265,6 @@
     <string name="settings_licenses">Licence open source</string>
     <string name="settings_terms">Podmínky a soukromí</string>
     <string name="settings_licenses_intro">Kane Music 金 je open source pod licencí GNU GPL v3.0. Obsahuje tyto komponenty:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Napište nám, co se pokazilo nebo co byste rádi viděli, na GitHubu nebo e-mailem. Přiložte své anonymní údaje níže, abychom našli vaše logy a mohli odpovědět.</string>
     <string name="feedback_info_title">Anonymní údaje</string>
@@ -300,7 +291,6 @@
     <string name="feedback_sentry_note">Vaše anonymní údaje jsou přiloženy. Na zprávy odeslané odsud nemůžeme odpovědět, takže pokud chcete odpověď, použijte GitHub nebo e-mail.</string>
     <string name="feedback_sentry_send">Odeslat</string>
     <string name="feedback_sentry_sent">Odesláno přes Sentry. Děkujeme!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Nabídka</string>
     <string name="cd_search">Hledat</string>
@@ -346,7 +336,6 @@
     <string name="delete_from_disk_message">„%1$s“ bude z tohoto zařízení trvale smazán. Tuto akci nelze vrátit.</string>
     <string name="delete_from_disk_confirm">Smazat</string>
     <string name="dialog_cancel">Zrušit</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Přihlásit se přes YouTube</string>
     <string name="signin_preface_subtitle">a získat všechny funkce YouTube v Kane Music 金</string>
@@ -420,7 +409,6 @@
     <string name="account_liked_videos">Oblíbená videa</string>
     <string name="account_subscriptions">Odběry</string>
     <string name="account_library_empty">Vaše knihovna je prázdná</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Stahovat aktualizace automaticky</string>
     <string name="settings_auto_update_hint">Stahovat nové verze na pozadí a nainstalovat je při dalším spuštění.</string>
@@ -587,7 +575,6 @@
     <string name="sound_bass">Basy</string>
     <string name="sound_virtualizer_title">Virtualizér</string>
     <string name="sound_eq_hint">Tažením posuvníků upravíte zvuk</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Fronty, které přehrajete, se zobrazí tady, abyste mohli pokračovat, kde jste skončili.</string>
     <string name="menu_play_from_beginning">Přehrát od začátku</string>
@@ -683,7 +670,6 @@
     <string name="download_quality_medium">Střední</string>
     <string name="download_quality_best">Nejlepší</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Systém Windows zablokoval část aplikace Kane Music 金.</string>
     <string name="media_engine_unavailable">Hudbu a videa tady nelze přehrát, ale dál můžete procházet a vyhledávat.</string>
@@ -766,4 +752,55 @@
     <string name="donation_error_status_empty">Prázdná odpověď o stavu QRIS</string>
     <string name="donation_qris_saved_toast">QRIS uložen do %1$s</string>
     <string name="donation_qris_save_failed">Nepodařilo se uložit obrázek QRIS</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

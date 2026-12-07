@@ -321,7 +321,7 @@ internal class BetterMediaStoreImpl(
                         title = item.title,
                         artist = item.artist,
                         thumbnailUrl = item.thumbnailUrl,
-                        durationMs = item.durationMs,
+                        durationMs = item.durationMs?.takeIf { it > 0L } ?: plItemQ.findOnlineMeta(item.code).executeAsOneOrNull()?.durationMs,
                         live = if (item.live) 1L else 0L,
                         updatedAt = ts,
                     )

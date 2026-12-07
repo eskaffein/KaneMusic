@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Բացահայտել</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Նվիրաբերել</string>
     <string name="section_feedback">Հետադարձ կապ</string>
     <string name="coming_soon">%1$s — կհայտնվի հաջորդ տարբերակներից մեկում</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Գլխավոր</string>
     <string name="tab_music">Թրենդային երաժշտություն</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Այս տարածաշրջանի համար վարկանիշներ չկան</string>
     <string name="discover_no_recommendations">Նվագարկեք մի քանի երգ, և ձեր առաջարկները կհայտնվեն այստեղ</string>
     <string name="discover_no_top_tracks">Նվագարկեք մի քանի տեսանյութ, և ձեր ամենալսված երգերը կհայտնվեն այստեղ</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Գլխավոր</string>
     <string name="ytmusic_tab_explore">Ուսումնասիրել</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Այս պահին ուսումնասիրելու բան չկա — քաշեք թարմացնելու համար</string>
     <string name="ytmusic_search_empty">Արդյունքներ չկան</string>
     <string name="ytmusic_library_empty">Ձեր YouTube Music գրադարանը դատարկ է — պահեք մի քանի երգացանկ և ալբոմ</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Թրենդային երաժշտական տեսահոլովակներ</string>
     <string name="chart_top_songs">Լավագույն երգեր</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Օրվա լավագույն երգերը Shorts-ում</string>
     <string name="chart_top_songs_on_shorts_weekly">Շաբաթվա լավագույն երգերը Shorts-ում</string>
     <string name="section_subscribed_channels">Ալիքներ</string>
-
     <!-- Feed -->
     <string name="feed_empty">Այստեղ ոչինչ չկա</string>
     <string name="error_generic">Ինչ-որ բան սխալ գնաց (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Ավելացնել հերթի վերջում</string>
     <string name="menu_remove">Հեռացնել</string>
     <string name="badge_live">ՈՒՂԻՂ</string>
-
     <!-- Search -->
     <string name="search_youtube">Որոնել YouTube-ում</string>
     <string name="search_type_to_search">Մուտքագրեք որոնելու համար</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">Ուղիղ եթերից %1$s հետ</string>
     <string name="a11y_downloaded">Ներբեռնված է</string>
     <string name="a11y_eq_preamp">Նախաուժեղարար</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Թղթապանակներ</string>
     <string name="library_tab_playlists">Երգացանկեր</string>
@@ -220,7 +215,6 @@
         <item quantity="one">%1$d երգ</item>
         <item quantity="other">%1$d երգ</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Միայն աուդիո</string>
     <string name="video_quality_auto">Ավտոմատ</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+%1$d րոպե</string>
     <string name="playback_failed">Ձախողվեց (%1$s)</string>
     <string name="playback_botguard_failed">Botguard-ի շրջանցումը ձախողվեց</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Լեզու</string>
     <string name="settings_content_language">Բովանդակության լեզու</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">Բաց կոդի լիցենզիաներ</string>
     <string name="settings_terms">Պայմաններ և գաղտնիություն</string>
     <string name="settings_licenses_intro">Kane Music 金-ը բաց կոդով է՝ GNU GPL v3.0 լիցենզիայով։ Այն ներառում է հետևյալ բաղադրիչները՝</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Պատմեք մեզ, թե ինչն է սխալ գնացել կամ ինչ կցանկանայիք տեսնել՝ GitHub-ում կամ էլ. փոստով։ Կցեք ձեր անանուն տվյալները ստորև, որպեսզի գտնենք ձեր մատյանները և պատասխանենք։</string>
     <string name="feedback_info_title">Անանուն տեղեկություն</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">Ձեր անանուն տվյալները կցված են։ Այստեղից ուղարկված հաղորդագրություններին չենք կարող պատասխանել, ուստի պատասխան ստանալու համար օգտագործեք GitHub կամ էլ. փոստ։</string>
     <string name="feedback_sentry_send">Ուղարկել</string>
     <string name="feedback_sentry_sent">Ուղարկվեց Sentry-ի միջոցով։ Շնորհակալություն։</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Ընտրացանկ</string>
     <string name="cd_search">Որոնել</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">«%1$s»-ը ընդմիշտ կջնջվի այս սարքից։ Այս գործողությունը հնարավոր չէ հետարկել։</string>
     <string name="delete_from_disk_confirm">Ջնջել</string>
     <string name="dialog_cancel">Չեղարկել</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Մուտք գործել YouTube-ով</string>
     <string name="signin_preface_subtitle">և ստանալ YouTube-ի բոլոր հնարավորությունները Kane Music 金-ում</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">Հավանած տեսանյութեր</string>
     <string name="account_subscriptions">Բաժանորդագրություններ</string>
     <string name="account_library_empty">Ձեր գրադարանը դատարկ է</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Ավտոմատ ներբեռնել թարմացումները</string>
     <string name="settings_auto_update_hint">Ներբեռնում է նոր տարբերակները ֆոնային ռեժիմում և տեղադրում հաջորդ գործարկման ժամանակ։</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">Բաս</string>
     <string name="sound_virtualizer_title">Վիրտուալիզատոր</string>
     <string name="sound_eq_hint">Քաշեք սահիչը՝ ձայնը ձևավորելու համար</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Ձեր նվագարկած հերթերը հայտնվում են այստեղ, որպեսզի շարունակեք այնտեղից, որտեղ կանգ էիք առել։</string>
     <string name="menu_play_from_beginning">Նվագարկել սկզբից</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">Միջին</string>
     <string name="download_quality_best">Լավագույն</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows-ն արգելափակել է Kane Music 金-ի մի մասը։</string>
     <string name="media_engine_unavailable">Երաժշտությունն ու տեսանյութերն այստեղ չեն կարող նվագարկվել, բայց դուք դեռ կարող եք դիտել և որոնել։</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">QRIS կարգավիճակի դատարկ պատասխան</string>
     <string name="donation_qris_saved_toast">QRIS-ը պահպանվեց %1$s-ում</string>
     <string name="donation_qris_save_failed">Չհաջողվեց պահպանել QRIS պատկերը</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

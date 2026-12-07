@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">ディスカバー</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">寄付</string>
     <string name="section_feedback">フィードバック</string>
     <string name="coming_soon">%1$s — 今後のアップデートで対応予定</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">ホーム</string>
     <string name="tab_music">急上昇の音楽</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">この地域のチャートは公開されていません</string>
     <string name="discover_no_recommendations">曲をいくつか再生すると、ここにおすすめが表示されます</string>
     <string name="discover_no_top_tracks">動画を再生すると、よく聴くトラックがここに表示されます</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">ホーム</string>
     <string name="ytmusic_tab_explore">探索</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">探索できるものがありません — 引っ張って更新</string>
     <string name="ytmusic_search_empty">結果なし</string>
     <string name="ytmusic_library_empty">YouTube Music ライブラリは空です — プレイリストやアルバムを保存しましょう</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">急上昇のミュージックビデオ</string>
     <string name="chart_top_songs">人気の曲</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">ショートで人気の曲（デイリー）</string>
     <string name="chart_top_songs_on_shorts_weekly">ショートで人気の曲（ウィークリー）</string>
     <string name="section_subscribed_channels">チャンネル</string>
-
     <!-- Feed -->
     <string name="feed_empty">何もありません</string>
     <string name="error_generic">問題が発生しました（%1$s）</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">最後にキュー</string>
     <string name="menu_remove">削除</string>
     <string name="badge_live">ライブ</string>
-
     <!-- Search -->
     <string name="search_youtube">YouTube を検索</string>
     <string name="search_type_to_search">入力して検索</string>
@@ -149,7 +145,6 @@
     <string name="a11y_behind_live">ライブから%1$s遅れ</string>
     <string name="a11y_downloaded">ダウンロード済み</string>
     <string name="a11y_eq_preamp">プリアンプ</string>
-
     <!-- Library -->
     <string name="library_tab_folders">フォルダ</string>
     <string name="library_tab_playlists">プレイリスト</string>
@@ -215,7 +210,6 @@
     <plurals name="n_songs">
         <item quantity="other">%1$d 曲</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">音声のみ</string>
     <string name="video_quality_auto">自動</string>
@@ -239,8 +233,6 @@
     <string name="sleep_add_minutes">+%1$d 分</string>
     <string name="playback_failed">失敗しました（%1$s）</string>
     <string name="playback_botguard_failed">Botguard の回避に失敗しました</string>
-
-
     <!-- Settings -->
     <string name="settings_language">言語</string>
     <string name="settings_content_language">コンテンツの言語</string>
@@ -258,7 +250,6 @@
     <string name="settings_licenses">オープンソースライセンス</string>
     <string name="settings_terms">利用規約とプライバシー</string>
     <string name="settings_licenses_intro">Kane Music 金 は GNU GPL v3.0 のもとで公開されているオープンソースです。以下のコンポーネントを含みます：</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">不具合やご要望を GitHub またはメールでお知らせください。ログを確認して返信できるよう、下の匿名情報を添えてください。</string>
     <string name="feedback_info_title">匿名情報</string>
@@ -285,7 +276,6 @@
     <string name="feedback_sentry_note">匿名情報が添付されます。ここから送られたメッセージには返信できません。返信をご希望の場合は GitHub またはメールをご利用ください。</string>
     <string name="feedback_sentry_send">送信</string>
     <string name="feedback_sentry_sent">Sentry で送信しました。ありがとうございます！</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">メニュー</string>
     <string name="cd_search">検索</string>
@@ -331,7 +321,6 @@
     <string name="delete_from_disk_message">「%1$s」はこのデバイスから完全に削除されます。この操作は元に戻せません。</string>
     <string name="delete_from_disk_confirm">削除</string>
     <string name="dialog_cancel">キャンセル</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube でサインイン</string>
     <string name="signin_preface_subtitle">Kane Music 金 で YouTube のすべての機能を利用できます</string>
@@ -405,7 +394,6 @@
     <string name="account_liked_videos">高く評価した動画</string>
     <string name="account_subscriptions">登録チャンネル</string>
     <string name="account_library_empty">ライブラリは空です</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">アップデートを自動でダウンロード</string>
     <string name="settings_auto_update_hint">新しいバージョンをバックグラウンドで取得し、次回起動時にインストールします。</string>
@@ -560,7 +548,6 @@
     <string name="sound_bass">低音</string>
     <string name="sound_virtualizer_title">バーチャライザー</string>
     <string name="sound_eq_hint">フェーダーをドラッグして音を調整</string>
-
     <!-- Play again -->
     <string name="play_again_empty">再生したキューがここに表示され、続きから再生できます。</string>
     <string name="menu_play_from_beginning">最初から再生</string>
@@ -656,7 +643,6 @@
     <string name="download_quality_medium">中</string>
     <string name="download_quality_best">最高</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows によって Kane Music 金 の一部がブロックされました。</string>
     <string name="media_engine_unavailable">ここでは音楽や動画を再生できませんが、閲覧や検索は引き続き利用できます。</string>
@@ -727,4 +713,55 @@
     <string name="donation_error_status_empty">QRISステータスの応答が空です</string>
     <string name="donation_qris_saved_toast">QRISを %1$s に保存しました</string>
     <string name="donation_qris_save_failed">QRIS画像の保存に失敗しました</string>
+    <string name="local_playlist_create">ローカルプレイリストを作成</string>
+    <string name="local_playlist_desc">このプレイリスト内のダウンロード済み動画からオフラインプレイリストを作成します。</string>
+    <string name="local_playlist_empty">読み込まれた動画はまだダウンロードされていません。</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">ダウンロード済みの %1$d 曲を追加しました</item>
+        <item quantity="other">ダウンロード済みの %1$d 曲を追加しました</item>
+    </plurals>
+    <string name="playlist_menu_import_device">端末からインポート</string>
+    <string name="playlist_menu_backup">プレイリストをバックアップ</string>
+    <string name="playlist_menu_restore">プレイリストを復元</string>
+    <string name="playlist_import_title">プレイリストをインポート</string>
+    <string name="playlist_import_desc">この端末内の他の音楽アプリのプレイリストです。</string>
+    <string name="playlist_import_select_all">すべて選択</string>
+    <string name="playlist_import_hint">すでにライブラリにある曲のみが追加されます。同じ名前のプレイリストは統合されます。</string>
+    <string name="playlist_import_confirm">インポート</string>
+    <string name="playlist_import_confirm_count">インポート (%1$d)</string>
+    <string name="playlist_import_empty">この端末にプレイリストが見つかりませんでした。</string>
+    <string name="playlist_import_permission">プレイリストをインポートするには音楽へのアクセスを許可してください</string>
+    <string name="playlist_import_none_matched">これらの曲はライブラリにありません</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">%1$d 個のプレイリストをインポート · %3$d 曲中 %2$d 曲</item>
+        <item quantity="other">%1$d 個のプレイリストをインポート · %3$d 曲中 %2$d 曲</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">%1$d 個のプレイリストをバックアップしました</item>
+        <item quantity="other">%1$d 個のプレイリストをバックアップしました</item>
+    </plurals>
+    <string name="playlist_restore_title">プレイリストを復元</string>
+    <string name="playlist_restore_merge">統合</string>
+    <string name="playlist_restore_merge_desc">同じ名前のプレイリストに曲を追加します。他のプレイリストはそのまま残ります。</string>
+    <string name="playlist_restore_replace">置き換え</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">%1$d 個のプレイリストを削除してバックアップどおりに復元します。</item>
+        <item quantity="other">%1$d 個のプレイリストを削除してバックアップどおりに復元します。</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">バックアップどおりに復元します。</string>
+    <string name="playlist_restore_confirm">復元</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">%1$d 個のプレイリストを復元しました</item>
+        <item quantity="other">%1$d 個のプレイリストを復元しました</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">復元できません</string>
+    <string name="error_playlist_backup_invalid">このファイルは Kane Music 金 のプレイリストバックアップではありません。</string>
+    <string name="error_playlist_backup_newer">このバックアップは新しいバージョンの Kane Music 金 で作成されました。復元するにはアプリを更新してください。</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d 個のプレイリスト</item>
+        <item quantity="other">%1$d 個のプレイリスト</item>
+    </plurals>
+    <string name="playlists_empty_title">プレイリストはまだありません</string>
+    <string name="playlists_empty_desc">他の音楽アプリからプレイリストを取り込むか、バックアップを復元してください。</string>
+    <string name="playlists_empty_restore">バックアップを復元</string>
 </resources>

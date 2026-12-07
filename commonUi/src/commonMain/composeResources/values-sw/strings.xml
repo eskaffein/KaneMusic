@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Gundua</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Changia</string>
     <string name="section_feedback">Maoni</string>
     <string name="coming_soon">%1$s — inakuja katika toleo lijalo</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Mwanzo</string>
     <string name="tab_music">Muziki unaovuma</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Hakuna chati zilizochapishwa kwa eneo hili</string>
     <string name="discover_no_recommendations">Cheza nyimbo chache na mapendekezo yako yataonekana hapa</string>
     <string name="discover_no_top_tracks">Cheza video kadhaa na nyimbo unazosikiliza zaidi zitaonekana hapa</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Mwanzo</string>
     <string name="ytmusic_tab_explore">Gundua</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Hakuna cha kugundua kwa sasa — vuta chini ili uonyeshe upya</string>
     <string name="ytmusic_search_empty">Hakuna matokeo</string>
     <string name="ytmusic_library_empty">Maktaba yako ya YouTube Music ni tupu — hifadhi baadhi ya orodha za kucheza na albamu</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Video za Muziki Zinazovuma</string>
     <string name="chart_top_songs">Nyimbo Bora</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Nyimbo Bora za Kila Siku kwenye Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Nyimbo Bora za Kila Wiki kwenye Shorts</string>
     <string name="section_subscribed_channels">Vituo</string>
-
     <!-- Feed -->
     <string name="feed_empty">Hakuna kitu hapa</string>
     <string name="error_generic">Hitilafu fulani imetokea (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Weka mwishoni mwa foleni</string>
     <string name="menu_remove">Ondoa</string>
     <string name="badge_live">MUBASHARA</string>
-
     <!-- Search -->
     <string name="search_youtube">Tafuta kwenye YouTube</string>
     <string name="search_type_to_search">Andika ili utafute</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">%1$s nyuma ya mubashara</string>
     <string name="a11y_downloaded">Imepakuliwa</string>
     <string name="a11y_eq_preamp">Kikuza sauti cha awali</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Folda</string>
     <string name="library_tab_playlists">Orodha za kucheza</string>
@@ -220,7 +215,6 @@
         <item quantity="one">Wimbo %1$d</item>
         <item quantity="other">Nyimbo %1$d</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Sauti pekee</string>
     <string name="video_quality_auto">Otomatiki</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+Dak %1$d</string>
     <string name="playback_failed">Imeshindikana (%1$s)</string>
     <string name="playback_botguard_failed">Imeshindwa kukwepa Botguard</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Lugha</string>
     <string name="settings_content_language">Lugha ya maudhui</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">Leseni za programu huria</string>
     <string name="settings_terms">Masharti na faragha</string>
     <string name="settings_licenses_intro">Kane Music 金 ni programu huria chini ya GNU GPL v3.0. Inajumuisha vipengele hivi:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Tuambie kilichoharibika au unachotaka kuona, kwenye GitHub au kwa barua pepe. Jumuisha maelezo yako yasiyo na jina hapa chini ili tupate kumbukumbu zako na tukujibu.</string>
     <string name="feedback_info_title">Maelezo bila kujulikana</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">Maelezo yako yasiyo na jina yameambatishwa. Hatuwezi kujibu ujumbe uliotumwa kutoka hapa, kwa hivyo tumia GitHub au barua pepe ikiwa unataka jibu.</string>
     <string name="feedback_sentry_send">Tuma</string>
     <string name="feedback_sentry_sent">Imetumwa kupitia Sentry. Asante!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menyu</string>
     <string name="cd_search">Tafuta</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">“%1$s” itafutwa kabisa kwenye kifaa hiki. Hatua hii haiwezi kutenduliwa.</string>
     <string name="delete_from_disk_confirm">Futa</string>
     <string name="dialog_cancel">Ghairi</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Ingia ukitumia YouTube</string>
     <string name="signin_preface_subtitle">na upate vipengele vyote vya YouTube ndani ya Kane Music 金</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">Video ulizopenda</string>
     <string name="account_subscriptions">Usajili</string>
     <string name="account_library_empty">Maktaba yako ni tupu</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Pakua masasisho kiotomatiki</string>
     <string name="settings_auto_update_hint">Pata matoleo mapya chinichini na uyasakinishe programu itakapofunguliwa tena.</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">Besi</string>
     <string name="sound_virtualizer_title">Kiigaji sauti</string>
     <string name="sound_eq_hint">Buruta kitelezi ili kurekebisha sauti</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Foleni unazocheza huonekana hapa, ili uweze kuendelea pale ulipoishia.</string>
     <string name="menu_play_from_beginning">Cheza kuanzia mwanzo</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">Wastani</string>
     <string name="download_quality_best">Bora zaidi</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows imezuia sehemu ya Kane Music 金.</string>
     <string name="media_engine_unavailable">Muziki na video haviwezi kuchezwa hapa, lakini bado unaweza kuvinjari na kutafuta.</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">Jibu tupu la hali ya QRIS</string>
     <string name="donation_qris_saved_toast">QRIS imehifadhiwa kwenye %1$s</string>
     <string name="donation_qris_save_failed">Imeshindwa kuhifadhi picha ya QRIS</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

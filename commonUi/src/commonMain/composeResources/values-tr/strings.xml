@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Keşfet</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Bağış yap</string>
     <string name="section_feedback">Geri bildirim</string>
     <string name="coming_soon">%1$s — sonraki bir sürümde geliyor</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Ana sayfa</string>
     <string name="tab_music">Trend müzikler</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Bu bölge için yayınlanmış liste yok</string>
     <string name="discover_no_recommendations">Birkaç şarkı çalın, önerileriniz burada görünecek</string>
     <string name="discover_no_top_tracks">Birkaç video oynatın, en çok dinlediğiniz parçalar burada görünecek</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Ana sayfa</string>
     <string name="ytmusic_tab_explore">Keşfet</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Şu anda keşfedilecek bir şey yok — yenilemek için aşağı çekin</string>
     <string name="ytmusic_search_empty">Sonuç yok</string>
     <string name="ytmusic_library_empty">YouTube Music kitaplığınız boş — birkaç oynatma listesi ve albüm kaydedin</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Trend Müzik Videoları</string>
     <string name="chart_top_songs">En Popüler Şarkılar</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Shorts'ta Günün En Popüler Şarkıları</string>
     <string name="chart_top_songs_on_shorts_weekly">Shorts'ta Haftanın En Popüler Şarkıları</string>
     <string name="section_subscribed_channels">Kanallar</string>
-
     <!-- Feed -->
     <string name="feed_empty">Burada bir şey yok</string>
     <string name="error_generic">Bir sorun oluştu (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Sıranın sonuna ekle</string>
     <string name="menu_remove">Kaldır</string>
     <string name="badge_live">CANLI</string>
-
     <!-- Search -->
     <string name="search_youtube">YouTube'da ara</string>
     <string name="search_type_to_search">Aramak için yazın</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">Canlı yayının %1$s gerisinde</string>
     <string name="a11y_downloaded">İndirildi</string>
     <string name="a11y_eq_preamp">Ön yükseltici</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Klasörler</string>
     <string name="library_tab_playlists">Oynatma listeleri</string>
@@ -220,7 +215,6 @@
         <item quantity="one">%1$d şarkı</item>
         <item quantity="other">%1$d şarkı</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Yalnızca ses</string>
     <string name="video_quality_auto">Otomatik</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+%1$d dk</string>
     <string name="playback_failed">Başarısız (%1$s)</string>
     <string name="playback_botguard_failed">Botguard atlatılamadı</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Dil</string>
     <string name="settings_content_language">İçerik dili</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">Açık kaynak lisansları</string>
     <string name="settings_terms">Koşullar ve gizlilik</string>
     <string name="settings_licenses_intro">Kane Music 金, GNU GPL v3.0 kapsamında açık kaynaklıdır. Şu bileşenleri içerir:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Neyin ters gittiğini ya da ne görmek istediğini GitHub’da veya e-postayla bize anlat. Günlüklerini bulup yanıt verebilmemiz için aşağıdaki anonim bilgilerini ekle.</string>
     <string name="feedback_info_title">Anonim bilgiler</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">Anonim bilgilerin ekli. Buradan gönderilen mesajlara yanıt veremiyoruz; yanıt istiyorsan GitHub veya e-posta kullan.</string>
     <string name="feedback_sentry_send">Gönder</string>
     <string name="feedback_sentry_sent">Sentry ile gönderildi. Teşekkürler!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menü</string>
     <string name="cd_search">Ara</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">“%1$s” bu cihazdan kalıcı olarak silinecek. Bu işlem geri alınamaz.</string>
     <string name="delete_from_disk_confirm">Sil</string>
     <string name="dialog_cancel">İptal</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">YouTube ile giriş yap</string>
     <string name="signin_preface_subtitle">ve Kane Music 金 içinde tüm YouTube özelliklerini kullanın</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">Beğenilen videolar</string>
     <string name="account_subscriptions">Abonelikler</string>
     <string name="account_library_empty">Kitaplığınız boş</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Güncellemeleri otomatik indir</string>
     <string name="settings_auto_update_hint">Yeni sürümleri arka planda indirir ve bir sonraki açılışta yükler.</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">Bas</string>
     <string name="sound_virtualizer_title">Sanallaştırıcı</string>
     <string name="sound_eq_hint">Sesi şekillendirmek için bir kaydırıcıyı sürükleyin</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Çaldığınız sıralar burada görünür, böylece kaldığınız yerden devam edebilirsiniz.</string>
     <string name="menu_play_from_beginning">Baştan oynat</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">Orta</string>
     <string name="download_quality_best">En iyi</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows, Kane Music 金'in bir bölümünü engelledi.</string>
     <string name="media_engine_unavailable">Müzik ve videolar burada oynatılamıyor ancak göz atmaya ve aramaya devam edebilirsiniz.</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">Boş QRIS durum yanıtı</string>
     <string name="donation_qris_saved_toast">QRIS şuraya kaydedildi: %1$s</string>
     <string name="donation_qris_save_failed">QRIS görseli kaydedilemedi</string>
+    <string name="local_playlist_create">Yerel oynatma listesi oluştur</string>
+    <string name="local_playlist_desc">Bu oynatma listesindeki indirdiğiniz videolardan çevrimdışı bir oynatma listesi oluşturun.</string>
+    <string name="local_playlist_empty">Yüklenen videolardan hiçbiri henüz indirilmedi.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">İndirilen %1$d şarkı eklendi</item>
+        <item quantity="other">İndirilen %1$d şarkı eklendi</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Cihazdan içe aktar</string>
+    <string name="playlist_menu_backup">Oynatma listelerini yedekle</string>
+    <string name="playlist_menu_restore">Oynatma listelerini geri yükle</string>
+    <string name="playlist_import_title">Oynatma listelerini içe aktar</string>
+    <string name="playlist_import_desc">Bu cihazdaki diğer müzik uygulamalarından oynatma listeleri.</string>
+    <string name="playlist_import_select_all">Tümünü seç</string>
+    <string name="playlist_import_hint">Yalnızca Kitaplığınızda zaten bulunan şarkılar eklenir. Aynı ada sahip oynatma listeleri birleştirilir.</string>
+    <string name="playlist_import_confirm">İçe aktar</string>
+    <string name="playlist_import_confirm_count">İçe aktar (%1$d)</string>
+    <string name="playlist_import_empty">Bu cihazda oynatma listesi bulunamadı.</string>
+    <string name="playlist_import_permission">Oynatma listelerini içe aktarmak için müziğe erişime izin verin</string>
+    <string name="playlist_import_none_matched">Bu şarkıların hiçbiri Kitaplığınızda değil</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">%1$d oynatma listesi içe aktarıldı · %2$d / %3$d şarkı</item>
+        <item quantity="other">%1$d oynatma listesi içe aktarıldı · %2$d / %3$d şarkı</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">%1$d oynatma listesi yedeklendi</item>
+        <item quantity="other">%1$d oynatma listesi yedeklendi</item>
+    </plurals>
+    <string name="playlist_restore_title">Oynatma listelerini geri yükle</string>
+    <string name="playlist_restore_merge">Birleştir</string>
+    <string name="playlist_restore_merge_desc">Şarkıları aynı ada sahip oynatma listelerine ekleyin. Diğer oynatma listeleriniz kalır.</string>
+    <string name="playlist_restore_replace">Değiştir</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">%1$d oynatma listenizi silin ve yedeği birebir geri yükleyin.</item>
+        <item quantity="other">%1$d oynatma listenizi silin ve yedeği birebir geri yükleyin.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Yedeği birebir geri yükleyin.</string>
+    <string name="playlist_restore_confirm">Geri yükle</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">%1$d oynatma listesi geri yüklendi</item>
+        <item quantity="other">%1$d oynatma listesi geri yüklendi</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Geri yüklenemiyor</string>
+    <string name="error_playlist_backup_invalid">Bu dosya bir Kane Music 金 oynatma listesi yedeği değil.</string>
+    <string name="error_playlist_backup_newer">Bu yedek Kane Music 金’in daha yeni bir sürümüyle oluşturuldu. Geri yüklemek için uygulamayı güncelleyin.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d oynatma listesi</item>
+        <item quantity="other">%1$d oynatma listesi</item>
+    </plurals>
+    <string name="playlists_empty_title">Henüz oynatma listesi yok</string>
+    <string name="playlists_empty_desc">Oynatma listelerinizi başka bir müzik uygulamasından getirin veya bir yedeği geri yükleyin.</string>
+    <string name="playlists_empty_restore">Yedeği geri yükle</string>
 </resources>

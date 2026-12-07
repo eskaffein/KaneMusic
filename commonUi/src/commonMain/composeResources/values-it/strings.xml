@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Scopri</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Fai una donazione</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — in arrivo in una versione futura</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_music">Musica di tendenza</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Nessuna classifica pubblicata per questa regione</string>
     <string name="discover_no_recommendations">Ascolta qualche brano e i tuoi consigli appariranno qui</string>
     <string name="discover_no_top_tracks">Riproduci qualche video e i brani che ascolti di più appariranno qui</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Home</string>
     <string name="ytmusic_tab_explore">Esplora</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Niente da esplorare ora — trascina verso il basso per aggiornare</string>
     <string name="ytmusic_search_empty">Nessun risultato</string>
     <string name="ytmusic_library_empty">La tua libreria di YouTube Music è vuota — salva qualche playlist e album</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Video musicali di tendenza</string>
     <string name="chart_top_songs">Top brani</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Top brani del giorno su Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Top brani della settimana su Shorts</string>
     <string name="section_subscribed_channels">Canali</string>
-
     <!-- Feed -->
     <string name="feed_empty">Non c'è niente qui</string>
     <string name="error_generic">Si è verificato un problema (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Aggiungi in fondo alla coda</string>
     <string name="menu_remove">Rimuovi</string>
     <string name="badge_live">LIVE</string>
-
     <!-- Search -->
     <string name="search_youtube">Cerca su YouTube</string>
     <string name="search_type_to_search">Digita per cercare</string>
@@ -155,7 +151,6 @@
     <string name="a11y_behind_live">%1$s indietro rispetto alla diretta</string>
     <string name="a11y_downloaded">Scaricato</string>
     <string name="a11y_eq_preamp">Preamplificatore</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Cartelle</string>
     <string name="library_tab_playlists">Playlist</string>
@@ -225,7 +220,6 @@
         <item quantity="many">%1$d brani</item>
         <item quantity="other">%1$d brani</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Solo audio</string>
     <string name="video_quality_auto">Automatica</string>
@@ -249,8 +243,6 @@
     <string name="sleep_add_minutes">+%1$d min</string>
     <string name="playback_failed">Non riuscito (%1$s)</string>
     <string name="playback_botguard_failed">Aggiramento di Botguard non riuscito</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Lingua</string>
     <string name="settings_content_language">Lingua dei contenuti</string>
@@ -268,7 +260,6 @@
     <string name="settings_licenses">Licenze open source</string>
     <string name="settings_terms">Termini e privacy</string>
     <string name="settings_licenses_intro">Kane Music 金 è open source con licenza GNU GPL v3.0. Include questi componenti:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Dicci cosa non ha funzionato o cosa ti piacerebbe vedere, su GitHub o via email. Includi le tue info anonime qui sotto così possiamo trovare i tuoi log e risponderti.</string>
     <string name="feedback_info_title">Info anonime</string>
@@ -295,7 +286,6 @@
     <string name="feedback_sentry_note">Le tue info anonime sono allegate. Non possiamo rispondere ai messaggi inviati da qui, quindi usa GitHub o l’email se vuoi una risposta.</string>
     <string name="feedback_sentry_send">Invia</string>
     <string name="feedback_sentry_sent">Inviato tramite Sentry. Grazie!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
     <string name="cd_search">Cerca</string>
@@ -341,7 +331,6 @@
     <string name="delete_from_disk_message">“%1$s” verrà eliminato definitivamente da questo dispositivo. L'operazione non può essere annullata.</string>
     <string name="delete_from_disk_confirm">Elimina</string>
     <string name="dialog_cancel">Annulla</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Accedi con YouTube</string>
     <string name="signin_preface_subtitle">e ottieni tutte le funzioni di YouTube in Kane Music 金</string>
@@ -415,7 +404,6 @@
     <string name="account_liked_videos">Video piaciuti</string>
     <string name="account_subscriptions">Iscrizioni</string>
     <string name="account_library_empty">La tua libreria è vuota</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Scarica aggiornamenti automaticamente</string>
     <string name="settings_auto_update_hint">Scarica le nuove versioni in background e le installa al prossimo avvio.</string>
@@ -578,7 +566,6 @@
     <string name="sound_bass">Bassi</string>
     <string name="sound_virtualizer_title">Virtualizzatore</string>
     <string name="sound_eq_hint">Trascina un cursore per modellare il suono</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Le code che riproduci appaiono qui, così puoi riprendere da dove avevi lasciato.</string>
     <string name="menu_play_from_beginning">Riproduci dall'inizio</string>
@@ -674,7 +661,6 @@
     <string name="download_quality_medium">Media</string>
     <string name="download_quality_best">Migliore</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows ha bloccato una parte di Kane Music 金.</string>
     <string name="media_engine_unavailable">Musica e video non possono essere riprodotti qui, ma puoi continuare a sfogliare e cercare.</string>
@@ -753,4 +739,55 @@
     <string name="donation_error_status_empty">Risposta sullo stato QRIS vuota</string>
     <string name="donation_qris_saved_toast">QRIS salvato in %1$s</string>
     <string name="donation_qris_save_failed">Impossibile salvare l\'immagine QRIS</string>
+    <string name="local_playlist_create">Crea playlist locale</string>
+    <string name="local_playlist_desc">Crea una playlist offline con i video di questa playlist che hai già scaricato.</string>
+    <string name="local_playlist_empty">Nessuno dei video caricati è stato ancora scaricato.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d brano scaricato aggiunto</item>
+        <item quantity="other">%1$d brani scaricati aggiunti</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Importa dal dispositivo</string>
+    <string name="playlist_menu_backup">Esegui backup playlist</string>
+    <string name="playlist_menu_restore">Ripristina playlist</string>
+    <string name="playlist_import_title">Importa playlist</string>
+    <string name="playlist_import_desc">Playlist da altre app musicali su questo dispositivo.</string>
+    <string name="playlist_import_select_all">Seleziona tutto</string>
+    <string name="playlist_import_hint">Vengono aggiunti solo i brani già presenti nella tua Raccolta. Le playlist con lo stesso nome vengono unite.</string>
+    <string name="playlist_import_confirm">Importa</string>
+    <string name="playlist_import_confirm_count">Importa (%1$d)</string>
+    <string name="playlist_import_empty">Nessuna playlist trovata su questo dispositivo.</string>
+    <string name="playlist_import_permission">Consenti l’accesso alla musica per importare le playlist</string>
+    <string name="playlist_import_none_matched">Nessuno di questi brani è nella tua Raccolta</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">%1$d playlist importata · %2$d di %3$d brani</item>
+        <item quantity="other">%1$d playlist importate · %2$d di %3$d brani</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backup di %1$d playlist completato</item>
+        <item quantity="other">Backup di %1$d playlist completato</item>
+    </plurals>
+    <string name="playlist_restore_title">Ripristina playlist</string>
+    <string name="playlist_restore_merge">Unisci</string>
+    <string name="playlist_restore_merge_desc">Aggiunge i brani alle playlist con lo stesso nome. Le altre tue playlist restano invariate.</string>
+    <string name="playlist_restore_replace">Sostituisci</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Elimina la tua %1$d playlist e ripristina esattamente il backup.</item>
+        <item quantity="other">Elimina le tue %1$d playlist e ripristina esattamente il backup.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Ripristina esattamente il backup.</string>
+    <string name="playlist_restore_confirm">Ripristina</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">%1$d playlist ripristinata</item>
+        <item quantity="other">%1$d playlist ripristinate</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Impossibile ripristinare</string>
+    <string name="error_playlist_backup_invalid">Questo file non è un backup delle playlist di Kane Music 金.</string>
+    <string name="error_playlist_backup_newer">Questo backup è stato creato con una versione più recente di Kane Music 金. Aggiorna l’app per ripristinarlo.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlist</item>
+    </plurals>
+    <string name="playlists_empty_title">Nessuna playlist</string>
+    <string name="playlists_empty_desc">Importa le tue playlist da un’altra app musicale o ripristina un backup.</string>
+    <string name="playlists_empty_restore">Ripristina backup</string>
 </resources>

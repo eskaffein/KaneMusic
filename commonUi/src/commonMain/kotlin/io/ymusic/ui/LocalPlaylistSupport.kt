@@ -125,6 +125,7 @@ internal suspend fun ensureLikedSongsPlaylist(
 internal suspend fun resolvePlayableForLocalPlaylist(
     store: BetterMediaStore,
     item: PlayableItem,
+    fallbackDurationMs: Long? = null,
 ): Pair<String, OnlinePlaylistMeta?>? = when (item) {
     is PlayableItem.LocalMedia -> {
         val row = item.mediaId?.let { store.findItem(it) }
@@ -133,12 +134,13 @@ internal suspend fun resolvePlayableForLocalPlaylist(
     }
     is PlayableItem.YtMedia -> {
         val code = item.videoId
+        val resolvedDuration = item.durationMs?.takeIf { it > 0L } ?: fallbackDurationMs?.takeIf { it > 0L }
         val meta = OnlinePlaylistMeta(
             code = code,
             title = item.title ?: code,
             artist = item.artist,
             thumbnailUrl = item.thumbnailUrl ?: youtubeThumbUrl(code),
-            durationMs = item.durationMs,
+            durationMs = resolvedDuration,
             live = item.live,
         )
         code to meta
@@ -155,7 +157,7 @@ internal fun YtFeedItem.toOnlinePlaylistMeta(): OnlinePlaylistMeta = OnlinePlayl
 )
 
 private fun parseDurationToMs(text: String): Long? {
-    val parts = text.trim().split(':').mapNotNull { it.toLongOrNull() }
+    val parts = text.trim().split(':', '.').mapNotNull { it.toLongOrNull() }
     return when (parts.size) {
         2 -> (parts[0] * 60L + parts[1]) * 1000L
         3 -> (parts[0] * 3600L + parts[1] * 60L + parts[2]) * 1000L

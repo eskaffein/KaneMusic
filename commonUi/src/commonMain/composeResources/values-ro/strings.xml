@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Descoperă</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Donează</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — disponibil într-o versiune viitoare</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Acasă</string>
     <string name="tab_music">Muzică în tendințe</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Niciun clasament publicat pentru această regiune</string>
     <string name="discover_no_recommendations">Redă câteva melodii și recomandările tale vor apărea aici</string>
     <string name="discover_no_top_tracks">Redă câteva videoclipuri și piesele ascultate cel mai des vor apărea aici</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Acasă</string>
     <string name="ytmusic_tab_explore">Explorează</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Nimic de explorat acum — trage în jos pentru a reîmprospăta</string>
     <string name="ytmusic_search_empty">Niciun rezultat</string>
     <string name="ytmusic_library_empty">Biblioteca ta YouTube Music este goală — salvează câteva playlisturi și albume</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Videoclipuri muzicale în tendințe</string>
     <string name="chart_top_songs">Top melodii</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Top melodii pe Shorts zilnic</string>
     <string name="chart_top_songs_on_shorts_weekly">Top melodii pe Shorts săptămânal</string>
     <string name="section_subscribed_channels">Canale</string>
-
     <!-- Feed -->
     <string name="feed_empty">Nimic aici</string>
     <string name="error_generic">A apărut o eroare (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Adaugă la final în coadă</string>
     <string name="menu_remove">Elimină</string>
     <string name="badge_live">LIVE</string>
-
     <!-- Search -->
     <string name="search_youtube">Caută pe YouTube</string>
     <string name="search_type_to_search">Tastează pentru a căuta</string>
@@ -155,7 +151,6 @@
     <string name="a11y_behind_live">%1$s în urma transmisiunii live</string>
     <string name="a11y_downloaded">Descărcat</string>
     <string name="a11y_eq_preamp">Preamplificator</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Dosare</string>
     <string name="library_tab_playlists">Playlisturi</string>
@@ -225,7 +220,6 @@
         <item quantity="few">%1$d melodii</item>
         <item quantity="other">%1$d de melodii</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Doar audio</string>
     <string name="video_quality_auto">Automat</string>
@@ -249,8 +243,6 @@
     <string name="sleep_add_minutes">+%1$d min</string>
     <string name="playback_failed">Eșuat (%1$s)</string>
     <string name="playback_botguard_failed">Ocolirea Botguard a eșuat</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Limbă</string>
     <string name="settings_content_language">Limba conținutului</string>
@@ -268,7 +260,6 @@
     <string name="settings_licenses">Licențe open source</string>
     <string name="settings_terms">Termeni și confidențialitate</string>
     <string name="settings_licenses_intro">Kane Music 金 este open source sub licența GNU GPL v3.0. Include aceste componente:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Spune-ne ce nu a mers sau ce ți-ai dori să vezi, pe GitHub sau prin e-mail. Include informațiile tale anonime de mai jos ca să găsim jurnalele tale și să-ți răspundem.</string>
     <string name="feedback_info_title">Informații anonime</string>
@@ -295,7 +286,6 @@
     <string name="feedback_sentry_note">Informațiile tale anonime sunt atașate. Nu putem răspunde mesajelor trimise de aici, așa că folosește GitHub sau e-mailul dacă vrei un răspuns.</string>
     <string name="feedback_sentry_send">Trimite</string>
     <string name="feedback_sentry_sent">Trimis prin Sentry. Mulțumim!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Meniu</string>
     <string name="cd_search">Caută</string>
@@ -341,7 +331,6 @@
     <string name="delete_from_disk_message">„%1$s” va fi șters definitiv de pe acest dispozitiv. Acțiunea nu poate fi anulată.</string>
     <string name="delete_from_disk_confirm">Șterge</string>
     <string name="dialog_cancel">Anulează</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Conectează-te cu YouTube</string>
     <string name="signin_preface_subtitle">și obține toate funcțiile YouTube în Kane Music 金</string>
@@ -415,7 +404,6 @@
     <string name="account_liked_videos">Videoclipuri apreciate</string>
     <string name="account_subscriptions">Abonamente</string>
     <string name="account_library_empty">Biblioteca ta este goală</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Descarcă automat actualizările</string>
     <string name="settings_auto_update_hint">Descarcă versiunile noi în fundal și instalează-le la următoarea pornire.</string>
@@ -578,7 +566,6 @@
     <string name="sound_bass">Bas</string>
     <string name="sound_virtualizer_title">Virtualizator</string>
     <string name="sound_eq_hint">Trage un cursor pentru a modela sunetul</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Cozile pe care le redai apar aici, ca să poți continua de unde ai rămas.</string>
     <string name="menu_play_from_beginning">Redă de la început</string>
@@ -674,7 +661,6 @@
     <string name="download_quality_medium">Medie</string>
     <string name="download_quality_best">Cea mai bună</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows a blocat o parte din Kane Music 金.</string>
     <string name="media_engine_unavailable">Muzica și videoclipurile nu pot fi redate aici, dar poți în continuare să răsfoiești și să cauți.</string>
@@ -753,4 +739,55 @@
     <string name="donation_error_status_empty">Răspuns gol privind starea QRIS</string>
     <string name="donation_qris_saved_toast">QRIS salvat în %1$s</string>
     <string name="donation_qris_save_failed">Salvarea imaginii QRIS a eșuat</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>

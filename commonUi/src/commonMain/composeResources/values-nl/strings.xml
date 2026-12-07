@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Ontdekken</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Doneren</string>
     <string name="section_feedback">Feedback</string>
     <string name="coming_soon">%1$s — komt in een latere versie</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_music">Populaire muziek</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Geen hitlijsten gepubliceerd voor deze regio</string>
     <string name="discover_no_recommendations">Speel een paar nummers af en je aanbevelingen verschijnen hier</string>
     <string name="discover_no_top_tracks">Speel wat video's af en je meest beluisterde tracks verschijnen hier</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Home</string>
     <string name="ytmusic_tab_explore">Verkennen</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Nu niets te verkennen — trek omlaag om te vernieuwen</string>
     <string name="ytmusic_search_empty">Geen resultaten</string>
     <string name="ytmusic_library_empty">Je YouTube Music-bibliotheek is leeg — sla wat afspeellijsten en albums op</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Populaire muziekvideo's</string>
     <string name="chart_top_songs">Topnummers</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Dagelijkse topnummers op Shorts</string>
     <string name="chart_top_songs_on_shorts_weekly">Wekelijkse topnummers op Shorts</string>
     <string name="section_subscribed_channels">Kanalen</string>
-
     <!-- Feed -->
     <string name="feed_empty">Niets hier</string>
     <string name="error_generic">Er ging iets mis (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Achteraan in wachtrij</string>
     <string name="menu_remove">Verwijderen</string>
     <string name="badge_live">LIVE</string>
-
     <!-- Search -->
     <string name="search_youtube">Zoeken op YouTube</string>
     <string name="search_type_to_search">Typ om te zoeken</string>
@@ -152,7 +148,6 @@
     <string name="a11y_behind_live">%1$s achter op live</string>
     <string name="a11y_downloaded">Gedownload</string>
     <string name="a11y_eq_preamp">Voorversterker</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Mappen</string>
     <string name="library_tab_playlists">Afspeellijsten</string>
@@ -220,7 +215,6 @@
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Alleen audio</string>
     <string name="video_quality_auto">Automatisch</string>
@@ -244,8 +238,6 @@
     <string name="sleep_add_minutes">+%1$d min</string>
     <string name="playback_failed">Mislukt (%1$s)</string>
     <string name="playback_botguard_failed">Omzeilen van Botguard mislukt</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Taal</string>
     <string name="settings_content_language">Taal van content</string>
@@ -263,7 +255,6 @@
     <string name="settings_licenses">Opensourcelicenties</string>
     <string name="settings_terms">Voorwaarden &amp; privacy</string>
     <string name="settings_licenses_intro">Kane Music 金 is open source onder de GNU GPL v3.0. Het bevat deze componenten:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Vertel ons wat er misging of wat je graag zou zien, op GitHub of per e-mail. Voeg je anonieme info hieronder toe zodat we je logs kunnen vinden en kunnen antwoorden.</string>
     <string name="feedback_info_title">Anonieme info</string>
@@ -290,7 +281,6 @@
     <string name="feedback_sentry_note">Je anonieme info is bijgevoegd. Op berichten die je hier verstuurt kunnen we niet antwoorden, dus gebruik GitHub of e-mail als je een antwoord wilt.</string>
     <string name="feedback_sentry_send">Versturen</string>
     <string name="feedback_sentry_sent">Verstuurd via Sentry. Bedankt!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Menu</string>
     <string name="cd_search">Zoeken</string>
@@ -336,7 +326,6 @@
     <string name="delete_from_disk_message">'%1$s' wordt definitief van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
     <string name="delete_from_disk_confirm">Verwijderen</string>
     <string name="dialog_cancel">Annuleren</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Inloggen met YouTube</string>
     <string name="signin_preface_subtitle">en krijg alle YouTube-functies in Kane Music 金</string>
@@ -410,7 +399,6 @@
     <string name="account_liked_videos">Leuk gevonden video's</string>
     <string name="account_subscriptions">Abonnementen</string>
     <string name="account_library_empty">Je bibliotheek is leeg</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Updates automatisch downloaden</string>
     <string name="settings_auto_update_hint">Nieuwe versies op de achtergrond ophalen en installeren bij de volgende start.</string>
@@ -569,7 +557,6 @@
     <string name="sound_bass">Bas</string>
     <string name="sound_virtualizer_title">Virtualizer</string>
     <string name="sound_eq_hint">Versleep een schuif om het geluid te vormen</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Wachtrijen die je afspeelt verschijnen hier, zodat je verder kunt waar je gebleven was.</string>
     <string name="menu_play_from_beginning">Vanaf het begin afspelen</string>
@@ -665,7 +652,6 @@
     <string name="download_quality_medium">Gemiddeld</string>
     <string name="download_quality_best">Beste</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows heeft een deel van Kane Music 金 geblokkeerd.</string>
     <string name="media_engine_unavailable">Muziek en video's kunnen hier niet worden afgespeeld, maar je kunt nog wel bladeren en zoeken.</string>
@@ -740,4 +726,55 @@
     <string name="donation_error_status_empty">Lege QRIS-statusreactie</string>
     <string name="donation_qris_saved_toast">QRIS opgeslagen in %1$s</string>
     <string name="donation_qris_save_failed">Kan QRIS-afbeelding niet opslaan</string>
+    <string name="local_playlist_create">Lokale afspeellijst maken</string>
+    <string name="local_playlist_desc">Maak een offline afspeellijst van de video’s in deze afspeellijst die je al hebt gedownload.</string>
+    <string name="local_playlist_empty">Geen van de geladen video’s is al gedownload.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d gedownload nummer toegevoegd</item>
+        <item quantity="other">%1$d gedownloade nummers toegevoegd</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Importeren vanaf apparaat</string>
+    <string name="playlist_menu_backup">Back-up van afspeellijsten maken</string>
+    <string name="playlist_menu_restore">Afspeellijsten herstellen</string>
+    <string name="playlist_import_title">Afspeellijsten importeren</string>
+    <string name="playlist_import_desc">Afspeellijsten van andere muziek-apps op dit apparaat.</string>
+    <string name="playlist_import_select_all">Alles selecteren</string>
+    <string name="playlist_import_hint">Alleen nummers die al in je bibliotheek staan worden toegevoegd. Afspeellijsten met dezelfde naam worden samengevoegd.</string>
+    <string name="playlist_import_confirm">Importeren</string>
+    <string name="playlist_import_confirm_count">Importeren (%1$d)</string>
+    <string name="playlist_import_empty">Geen afspeellijsten gevonden op dit apparaat.</string>
+    <string name="playlist_import_permission">Sta toegang tot muziek toe om afspeellijsten te importeren</string>
+    <string name="playlist_import_none_matched">Geen van deze nummers staat in je bibliotheek</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">%1$d afspeellijst geïmporteerd · %2$d van %3$d nummers</item>
+        <item quantity="other">%1$d afspeellijsten geïmporteerd · %2$d van %3$d nummers</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Back-up van %1$d afspeellijst gemaakt</item>
+        <item quantity="other">Back-up van %1$d afspeellijsten gemaakt</item>
+    </plurals>
+    <string name="playlist_restore_title">Afspeellijsten herstellen</string>
+    <string name="playlist_restore_merge">Samenvoegen</string>
+    <string name="playlist_restore_merge_desc">Voeg nummers toe aan afspeellijsten met dezelfde naam. Je andere afspeellijsten blijven behouden.</string>
+    <string name="playlist_restore_replace">Vervangen</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Verwijder je %1$d afspeellijst en herstel de back-up exact.</item>
+        <item quantity="other">Verwijder je %1$d afspeellijsten en herstel de back-up exact.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Herstel de back-up exact.</string>
+    <string name="playlist_restore_confirm">Herstellen</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">%1$d afspeellijst hersteld</item>
+        <item quantity="other">%1$d afspeellijsten hersteld</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Kan niet herstellen</string>
+    <string name="error_playlist_backup_invalid">Dit bestand is geen Kane Music 金-back-up van afspeellijsten.</string>
+    <string name="error_playlist_backup_newer">Deze back-up is gemaakt met een nieuwere versie van Kane Music 金. Werk de app bij om te herstellen.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d afspeellijst</item>
+        <item quantity="other">%1$d afspeellijsten</item>
+    </plurals>
+    <string name="playlists_empty_title">Nog geen afspeellijsten</string>
+    <string name="playlists_empty_desc">Zet je afspeellijsten over vanuit een andere muziek-app of herstel een back-up.</string>
+    <string name="playlists_empty_restore">Back-up herstellen</string>
 </resources>

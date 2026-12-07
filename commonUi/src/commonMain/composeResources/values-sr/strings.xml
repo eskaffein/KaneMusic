@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drawer sections -->
     <string name="section_discover">Откриј</string>
@@ -31,7 +32,6 @@
     <string name="section_donate">Донирајте</string>
     <string name="section_feedback">Повратне информације</string>
     <string name="coming_soon">%1$s — стиже у некој од наредних верзија</string>
-
     <!-- Discover tabs -->
     <string name="tab_home">Почетна</string>
     <string name="tab_music">Популарна музика</string>
@@ -43,7 +43,6 @@
     <string name="discover_no_trending">Нема објављених топ листа за овај регион</string>
     <string name="discover_no_recommendations">Пустите неколико песама и ваше препоруке ће се појавити овде</string>
     <string name="discover_no_top_tracks">Пустите неколико видеа и ваше најслушаније песме ће се појавити овде</string>
-
     <!-- YT Music -->
     <string name="ytmusic_tab_home">Почетна</string>
     <string name="ytmusic_tab_explore">Истражи</string>
@@ -55,7 +54,6 @@
     <string name="ytmusic_explore_empty">Тренутно нема ничега за истраживање — повуците да освежите</string>
     <string name="ytmusic_search_empty">Нема резултата</string>
     <string name="ytmusic_library_empty">Ваша YouTube Music библиотека је празна — сачувајте неке плејлисте и албуме</string>
-
     <!-- Trending Music chart sections (titles the engine synthesizes; keyed by header titleKey) -->
     <string name="chart_trending_music_videos">Популарни музички спотови</string>
     <string name="chart_top_songs">Топ песме</string>
@@ -68,7 +66,6 @@
     <string name="chart_top_songs_on_shorts_daily">Дневне топ песме на Shorts-у</string>
     <string name="chart_top_songs_on_shorts_weekly">Недељне топ песме на Shorts-у</string>
     <string name="section_subscribed_channels">Канали</string>
-
     <!-- Feed -->
     <string name="feed_empty">Овде нема ничега</string>
     <string name="error_generic">Дошло је до грешке (%1$s)</string>
@@ -90,7 +87,6 @@
     <string name="queue_last">Последње у реду</string>
     <string name="menu_remove">Уклони</string>
     <string name="badge_live">УЖИВО</string>
-
     <!-- Search -->
     <string name="search_youtube">Претражи YouTube</string>
     <string name="search_type_to_search">Куцајте да бисте претражили</string>
@@ -155,7 +151,6 @@
     <string name="a11y_behind_live">%1$s иза преноса уживо</string>
     <string name="a11y_downloaded">Преузето</string>
     <string name="a11y_eq_preamp">Претпојачало</string>
-
     <!-- Library -->
     <string name="library_tab_folders">Фасцикле</string>
     <string name="library_tab_playlists">Плејлисте</string>
@@ -225,7 +220,6 @@
         <item quantity="few">%1$d песме</item>
         <item quantity="other">%1$d песама</item>
     </plurals>
-
     <!-- Now Playing -->
     <string name="audio_only">Само звук</string>
     <string name="video_quality_auto">Аутоматски</string>
@@ -249,8 +243,6 @@
     <string name="sleep_add_minutes">+%1$d мин</string>
     <string name="playback_failed">Неуспело (%1$s)</string>
     <string name="playback_botguard_failed">Заобилажење Botguard-а није успело</string>
-
-
     <!-- Settings -->
     <string name="settings_language">Језик</string>
     <string name="settings_content_language">Језик садржаја</string>
@@ -268,7 +260,6 @@
     <string name="settings_licenses">Лиценце отвореног кода</string>
     <string name="settings_terms">Услови и приватност</string>
     <string name="settings_licenses_intro">Kane Music 金 је отвореног кода под лиценцом GNU GPL v3.0. Обухвата следеће компоненте:</string>
-
     <!-- Feedback -->
     <string name="feedback_intro">Реците нам шта је пошло наопако или шта бисте волели да видите, на GitHub-у или имејлом. Приложите своје анонимне податке испод да бисмо пронашли ваше логове и одговорили.</string>
     <string name="feedback_info_title">Анонимни подаци</string>
@@ -295,7 +286,6 @@
     <string name="feedback_sentry_note">Ваши анонимни подаци су приложени. На поруке послате одавде не можемо да одговоримо, па користите GitHub или имејл ако желите одговор.</string>
     <string name="feedback_sentry_send">Пошаљи</string>
     <string name="feedback_sentry_sent">Послато преко Sentry-ја. Хвала!</string>
-
     <!-- Accessibility labels (contentDescription only) -->
     <string name="cd_menu">Мени</string>
     <string name="cd_search">Претрага</string>
@@ -341,7 +331,6 @@
     <string name="delete_from_disk_message">„%1$s“ ће бити трајно избрисана са овог уређаја. Ово не може да се опозове.</string>
     <string name="delete_from_disk_confirm">Избриши</string>
     <string name="dialog_cancel">Откажи</string>
-
     <!-- YouTube sign-in -->
     <string name="signin_preface_title">Пријавите се преко YouTube-а</string>
     <string name="signin_preface_subtitle">и добијте све YouTube функције у Kane Music 金-у</string>
@@ -415,7 +404,6 @@
     <string name="account_liked_videos">Видеи који ми се свиђају</string>
     <string name="account_subscriptions">Праћења</string>
     <string name="account_library_empty">Ваша библиотека је празна</string>
-
     <!-- Updates -->
     <string name="settings_auto_update">Аутоматски преузимај ажурирања</string>
     <string name="settings_auto_update_hint">Преузима нове верзије у позадини и инсталира их при следећем покретању.</string>
@@ -578,7 +566,6 @@
     <string name="sound_bass">Бас</string>
     <string name="sound_virtualizer_title">Виртуелизатор</string>
     <string name="sound_eq_hint">Превуците клизач да бисте обликовали звук</string>
-
     <!-- Play again -->
     <string name="play_again_empty">Редови које пуштате појављују се овде, да бисте наставили где сте стали.</string>
     <string name="menu_play_from_beginning">Пусти од почетка</string>
@@ -674,7 +661,6 @@
     <string name="download_quality_medium">Средњи</string>
     <string name="download_quality_best">Најбољи</string>
     <string name="download_kbps">%1$d kbps</string>
-
     <!-- Windows refused a native library (desktop) -->
     <string name="native_blocked">Windows је блокирао део апликације Kane Music 金.</string>
     <string name="media_engine_unavailable">Музика и видео снимци се овде не могу пуштати, али и даље можете да прегледате и претражујете.</string>
@@ -753,4 +739,55 @@
     <string name="donation_error_status_empty">Празан одговор о статусу QRIS-а</string>
     <string name="donation_qris_saved_toast">QRIS је сачуван у %1$s</string>
     <string name="donation_qris_save_failed">Чување QRIS слике није успело</string>
+    <string name="local_playlist_create">Create local playlist</string>
+    <string name="local_playlist_desc">Make an offline playlist of the videos in this playlist you've already downloaded.</string>
+    <string name="local_playlist_empty">None of the loaded videos are downloaded yet.</string>
+    <plurals name="local_playlist_downloaded">
+        <item quantity="one">%1$d downloaded video</item>
+        <item quantity="other">%1$d downloaded videos</item>
+    </plurals>
+    <string name="playlist_menu_import_device">Import from device</string>
+    <string name="playlist_menu_backup">Back up playlists</string>
+    <string name="playlist_menu_restore">Restore playlists</string>
+    <string name="playlist_import_title">Import playlists</string>
+    <string name="playlist_import_desc">Playlists from other music apps on this device.</string>
+    <string name="playlist_import_select_all">Select all</string>
+    <string name="playlist_import_hint">Only songs already in your Library are added. Playlists with the same name are merged.</string>
+    <string name="playlist_import_confirm">Import</string>
+    <string name="playlist_import_confirm_count">Import (%1$d)</string>
+    <string name="playlist_import_empty">No playlists found on this device.</string>
+    <string name="playlist_import_permission">Allow access to music to import playlists</string>
+    <string name="playlist_import_none_matched">None of these songs are in your Library</string>
+    <plurals name="playlist_import_result">
+        <item quantity="one">Imported %1$d playlist · %2$d of %3$d songs</item>
+        <item quantity="other">Imported %1$d playlists · %2$d of %3$d songs</item>
+    </plurals>
+    <plurals name="playlist_backup_result">
+        <item quantity="one">Backed up %1$d playlist</item>
+        <item quantity="other">Backed up %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_title">Restore playlists</string>
+    <string name="playlist_restore_merge">Merge</string>
+    <string name="playlist_restore_merge_desc">Add songs to playlists with the same name. Your other playlists stay.</string>
+    <string name="playlist_restore_replace">Replace</string>
+    <plurals name="playlist_restore_replace_desc">
+        <item quantity="one">Delete your %1$d playlist and restore the backup exactly.</item>
+        <item quantity="other">Delete your %1$d playlists and restore the backup exactly.</item>
+    </plurals>
+    <string name="playlist_restore_replace_desc_none">Restore the backup exactly.</string>
+    <string name="playlist_restore_confirm">Restore</string>
+    <plurals name="playlist_restore_result">
+        <item quantity="one">Restored %1$d playlist</item>
+        <item quantity="other">Restored %1$d playlists</item>
+    </plurals>
+    <string name="playlist_restore_failed_title">Can’t restore</string>
+    <string name="error_playlist_backup_invalid">This file isn’t a Kane Music 金 playlist backup.</string>
+    <string name="error_playlist_backup_newer">This backup was made by a newer version of Kane Music 金. Update the app to restore it.</string>
+    <plurals name="n_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <string name="playlists_empty_title">No playlists yet</string>
+    <string name="playlists_empty_desc">Bring your playlists over from another music app, or restore a backup.</string>
+    <string name="playlists_empty_restore">Restore backup</string>
 </resources>
