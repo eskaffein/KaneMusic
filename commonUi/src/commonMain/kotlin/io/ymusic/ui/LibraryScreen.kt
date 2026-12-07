@@ -1474,6 +1474,7 @@ private fun PlaylistItemDetail.toFeedItem(): YtFeedItem {
             duration = formatDuration(meta.durationMs),
             durationMs = meta.durationMs,
             live = meta.live,
+            musicVideo = !meta.live,
         )
     }
     val videoId = mediaItem.youtubeVid
@@ -1488,6 +1489,7 @@ private fun PlaylistItemDetail.toFeedItem(): YtFeedItem {
         thumbs = if (art != null) listOf(YtThumb(art)) else emptyList(),
         duration = formatDuration(mediaItem.durationMs),
         durationMs = mediaItem.durationMs,
+        musicVideo = true,
     )
 }
 
@@ -2514,13 +2516,8 @@ internal fun LibraryThumb(
     }
 }
 
-private fun formatDuration(ms: Long?): String? {
-    if (ms == null || ms <= 0) return null
-    val totalSec = ms / 1000
-    val min = totalSec / 60
-    val sec = totalSec % 60
-    return "$min:${sec.toString().padStart(2, '0')}"
-}
+private fun formatDuration(ms: Long?): String? =
+    ms?.takeIf { it > 0L }?.let(::formatMillis)
 
 /** Standalone local Playlists view hosted inside Discover's 5th tab ("Playlists"), available without sign-in. */
 @Composable
