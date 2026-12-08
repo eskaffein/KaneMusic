@@ -157,7 +157,7 @@ private fun AddToYtPlaylistDialog(
             }
             else -> LazyColumn(state = listState, modifier = Modifier.fillMaxWidth()) {
                 item("new") {
-                    YtPlaylistRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Accent, busy = false) {
+                    YtPlaylistRow(Icons.Default.Add, stringResource(Res.string.add_to_playlist_new), DesignColors.Ink, busy = false) {
                         if (adding == null) onCreate()
                     }
                 }

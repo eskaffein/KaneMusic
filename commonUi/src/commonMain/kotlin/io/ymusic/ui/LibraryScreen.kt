@@ -1797,8 +1797,8 @@ internal fun AddToPlaylistDialog(
                     PlaylistPickRow(
                         icon = Icons.Default.Add,
                         label = stringResource(Res.string.add_to_playlist_new),
-                        labelColor = DesignColors.Accent,
-                        iconTint = DesignColors.Accent,
+                        labelColor = DesignColors.Ink,
+                        iconTint = DesignColors.Ink,
                     ) { creating = true }
                 }
                 items(loaded, key = { it.id }) { pl ->
@@ -1806,7 +1806,7 @@ internal fun AddToPlaylistDialog(
                         icon = Icons.AutoMirrored.Outlined.QueueMusic,
                         label = pl.name,
                         labelColor = DesignColors.Ink,
-                        iconTint = DesignColors.Accent,
+                        iconTint = DesignColors.Ink,
                     ) {
                         scope.launch {
                             store.addToPlaylist(pl.id, songs)

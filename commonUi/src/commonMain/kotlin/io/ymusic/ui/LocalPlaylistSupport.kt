@@ -359,11 +359,11 @@ private fun LocalVideoPlaylistPicker(
                                 .border(BorderStroke(1.dp, DesignColors.OutlineSoft), RoundedCornerShape(8.dp)),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Icon(Icons.Default.Add, null, Modifier.size(20.dp), tint = DesignColors.Accent)
+                            Icon(Icons.Default.Add, null, Modifier.size(20.dp), tint = DesignColors.Ink)
                         }
                         Text(
                             stringResource(Res.string.add_to_playlist_new),
-                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DesignColors.Accent),
+                            style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = DesignColors.Ink),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -395,7 +395,7 @@ private fun LocalVideoPlaylistPicker(
                                 Icons.AutoMirrored.Outlined.QueueMusic,
                                 null,
                                 Modifier.size(20.dp),
-                                tint = DesignColors.Accent,
+                                tint = DesignColors.Ink,
                             )
                         }
                         Text(
