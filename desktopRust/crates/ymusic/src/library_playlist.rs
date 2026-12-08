@@ -4,7 +4,7 @@
 
 use std::rc::Rc;
 
-use gpui_kit::component::button::Button;
+use gpui_kit::gpui_base::StyledExt;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, Sizable, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
@@ -17,7 +17,7 @@ use crate::action_icon::{HIT, auto_mirrored, sized_action_icon};
 use crate::assets::MaterialIcon;
 use crate::elevated_dialog::{
     ConfirmDialog, DEFAULT_WIDTH, ROW_HORIZONTAL, ROW_VERTICAL, bar_spinner, button_bar, chrome, message, press,
-    scroll_body, text_button, title_bar, title_bar_with,
+    scroll_body, text_button, title_bar,
 };
 use crate::graph::{AppGraph, on_core};
 use crate::lazy_rows::LazyRows;
@@ -735,7 +735,6 @@ impl ArrangePlaylist {
             .justify_center()
             .cursor_grab()
             .text_color(theme.input)
-            .tooltip(t(Str::CdDragToReorder))
             .child(Icon::new(MaterialIcon::DragHandle).with_size(px(QUEUE_HANDLE_ICON)))
             .on_mouse_down(
                 MouseButton::Left,
