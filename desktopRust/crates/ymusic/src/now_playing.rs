@@ -50,17 +50,18 @@ const QUEUE_ROW_ESTIMATE: f32 = 64.;
 const SEEK_KEY_STEP_MS: i64 = 5_000;
 
 const STOP_CLOSE: usize = 0;
-const STOP_DOWNLOAD: usize = 1;
-const STOP_SPONSOR_BLOCK: usize = 2;
-const STOP_SLEEP: usize = 3;
-const STOP_QUALITY: usize = 4;
-const STOP_MORE: usize = 5;
-const STOP_REPEAT: usize = 6;
-const STOP_SHUFFLE: usize = 7;
-const STOP_CHANNEL: usize = 8;
-const STOP_CHANNEL_OVERLAY: usize = 9;
-const STOP_QUEUE_MORE: usize = 10;
-const STOP_LOCATE: usize = 11;
+const STOP_FAVORITE: usize = 1;
+const STOP_DOWNLOAD: usize = 2;
+const STOP_SPONSOR_BLOCK: usize = 3;
+const STOP_SLEEP: usize = 4;
+const STOP_QUALITY: usize = 5;
+const STOP_MORE: usize = 6;
+const STOP_REPEAT: usize = 7;
+const STOP_SHUFFLE: usize = 8;
+const STOP_CHANNEL: usize = 9;
+const STOP_CHANNEL_OVERLAY: usize = 10;
+const STOP_QUEUE_MORE: usize = 11;
+const STOP_LOCATE: usize = 12;
 /// The video controls, as arrow stops of their own list, in their rows' order: transport, the time row,
 /// the seek bar, video-only full screen's actions row, the failure's actions.
 const OVERLAY_REWIND: usize = 0;
@@ -174,6 +175,8 @@ pub struct NowPlaying {
     /// The JVM `videoFillScreen`: full screen takes the whole screen as the picture; never saved, off
     /// whenever full screen ends or shows the queue.
     video_fill: bool,
+    liked_playlist_id: Option<i64>,
+    liked_codes: std::collections::HashSet<String>,
     _subscriptions: Vec<Subscription>,
     _controls_timer: Task<()>,
 }
@@ -326,6 +329,23 @@ fn video_chrome(button: Button, over_video: bool, cx: &App) -> Button {
 }
 
 /// The current item's download, None unless it is a YouTube video that is not live.
+fn playable_code_and_meta(current: &QueueItem) -> Option<(String, Option<ym_store::OnlinePlaylistMeta>)> {
+    match &current.source {
+        crate::playback::Source::YouTube(video_id) => Some((
+            video_id.clone(),
+            Some(ym_store::OnlinePlaylistMeta {
+                code: video_id.clone(),
+                title: current.title.clone(),
+                artist: current.artist.clone(),
+                thumbnail_url: current.display_thumbnail_url().map(|url| url.to_string()),
+                duration_ms: current.duration_ms,
+                live: current.live,
+            }),
+        )),
+        crate::playback::Source::Local(_) => current.history_code.clone().map(|code| (code, None)),
+    }
+}
+
 fn download_target(current: &QueueItem) -> Option<DownloadTarget> {
     current.downloadable().map(|video_id| DownloadTarget {
         video_id: video_id.to_owned(),
@@ -421,7 +441,7 @@ impl NowPlaying {
         let queue_scroll = ScrollHandle::new();
         let video_box = Rc::new(Cell::new((0, 0)));
         let audio_only_art = cx.new(|_| AudioOnlyArt::new(playback.clone(), video_box.clone()));
-        Self {
+        let mut view = Self {
             playback,
             sponsor_block,
             queue_scroll: queue_scroll.clone(),
@@ -454,10 +474,14 @@ impl NowPlaying {
             fullscreen_queue: false,
             fullscreen_confirmed: false,
             video_fill: false,
+            liked_playlist_id: None,
+            liked_codes: std::collections::HashSet::new(),
             live_rows: Default::default(),
             _subscriptions: subscriptions,
             _controls_timer: controls_timer,
-        }
+        };
+        view.refresh_liked(cx);
+        view
     }
 
     /// Debug: `YMUSIC_DEV_NOWPLAYING=captions[:key,key*n,…]` opens the caption picker once the video's
@@ -1388,9 +1412,93 @@ impl NowPlaying {
             }))
     }
 
-    /// Close, then download · SponsorBlock · sleep · quality · ⋮ on the right.
+    fn refresh_liked(&mut self, cx: &mut Context<Self>) {
+        let graph = cx.global::<AppGraph>();
+        let (store, settings) = (graph.media.clone(), graph.settings.clone());
+        let load = crate::graph::on_core(cx, async move {
+            tokio::task::spawn_blocking(move || {
+                let playlist = crate::library_playlist::ensure_liked_songs_playlist(&store, &settings).ok()?;
+                let codes = store.playlist_codes(playlist.id).ok()?.into_iter().collect::<std::collections::HashSet<_>>();
+                Some((playlist.id, codes))
+            })
+            .await
+        });
+        cx.spawn(async move |this, cx| {
+            if let Some(Ok(Some((playlist_id, codes)))) = load.await {
+                let _ = this.update(cx, |view, cx| {
+                    view.liked_playlist_id = Some(playlist_id);
+                    view.liked_codes = codes;
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
+    fn toggle_liked(&mut self, current: &QueueItem, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((code, meta)) = playable_code_and_meta(current) else { return };
+        let was_liked = self.liked_codes.contains(&code);
+        if was_liked {
+            self.liked_codes.remove(&code);
+            window.push_notification(t(Str::LikedSongsRemoved), cx);
+        } else {
+            self.liked_codes.insert(code.clone());
+            window.push_notification(t(Str::LikedSongsAdded), cx);
+        }
+        cx.notify();
+        let graph = cx.global::<AppGraph>();
+        let (store, settings) = (graph.media.clone(), graph.settings.clone());
+        let known_id = self.liked_playlist_id;
+        let task = crate::graph::on_core(cx, async move {
+            tokio::task::spawn_blocking(move || {
+                let playlist_id = match known_id {
+                    Some(id) => id,
+                    None => crate::library_playlist::ensure_liked_songs_playlist(&store, &settings).ok()?.id,
+                };
+                if was_liked {
+                    store.remove_codes_from_playlist(playlist_id, std::slice::from_ref(&code)).ok()?;
+                } else {
+                    if let Some(meta) = meta {
+                        let _ = store.upsert_online_playlist_meta(std::slice::from_ref(&meta));
+                    }
+                    store.add_codes_to_playlist(playlist_id, std::slice::from_ref(&code)).ok()?;
+                }
+                let codes = store.playlist_codes(playlist_id).ok()?.into_iter().collect::<std::collections::HashSet<_>>();
+                Some((playlist_id, codes))
+            })
+            .await
+        });
+        cx.spawn(async move |this, cx| {
+            if let Some(Ok(Some((playlist_id, codes)))) = task.await {
+                let _ = this.update(cx, |view, cx| {
+                    view.liked_playlist_id = Some(playlist_id);
+                    view.liked_codes = codes;
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// Close, then favorite · download · SponsorBlock · sleep · quality · ⋮ on the right.
     fn render_top_bar(&self, current: &QueueItem, cx: &mut Context<Self>) -> AnyElement {
         let target = download_target(current);
+        let fav_info = playable_code_and_meta(current);
+        let is_liked = fav_info.as_ref().is_some_and(|(code, _)| self.liked_codes.contains(code));
+        let fav_current = current.clone();
+        let favorite = fav_info.map(|_| {
+            let button = sized_action_icon(
+                "np-favorite",
+                if is_liked { MaterialIcon::Favorite } else { MaterialIcon::FavoriteBorderOutlined },
+                t(Str::CdFavorite),
+                ICON,
+                HIT,
+            )
+            .toggled(is_liked)
+            .when(is_liked, |button| button.text_color(cx.theme().primary))
+            .on_click(cx.listener(move |view, _, window, cx| view.toggle_liked(&fav_current, window, cx)));
+            self.bar_focus.button(STOP_FAVORITE, button, cx)
+        });
         let sleep = self.bar_focus.button(STOP_SLEEP, self.sleep_button("np-sleep", ICON, HIT, false, cx), cx);
 
         let quality = self
@@ -1543,6 +1651,7 @@ impl NowPlaying {
                 ),
             )
             .child(div().flex_1())
+            .children(favorite)
             .when_some(target, |bar, target| {
                 bar.child(self.bar_focus.button(
                     STOP_DOWNLOAD,

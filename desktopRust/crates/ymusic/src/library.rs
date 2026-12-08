@@ -348,6 +348,7 @@ struct Loaded {
     recent: Vec<MediaItem>,
     top: Vec<MediaItem>,
     playlists: Vec<(Playlist, Vec<PlaylistItemDetail>)>,
+    liked_songs_id: Option<i64>,
     folders_added: bool,
     ready: bool,
 }
@@ -379,6 +380,7 @@ fn sort_songs(items: &mut [MediaItem], state: SortState) {
 pub struct LibraryView {
     store: Arc<MediaStore>,
     history: Arc<ym_history::PlayHistory>,
+    playlists_only: bool,
     tab: Tab,
     loaded: Loaded,
     /// The artist, album or genre opened from its tab.
@@ -437,6 +439,14 @@ impl EventEmitter<QueueLocal> for LibraryView {}
 
 impl LibraryView {
     pub fn new(store: Arc<MediaStore>, cx: &mut Context<Self>) -> Self {
+        Self::new_inner(store, false, cx)
+    }
+
+    pub fn new_playlists(store: Arc<MediaStore>, cx: &mut Context<Self>) -> Self {
+        Self::new_inner(store, true, cx)
+    }
+
+    fn new_inner(store: Arc<MediaStore>, playlists_only: bool, cx: &mut Context<Self>) -> Self {
         let graph = cx.global::<AppGraph>();
         let history = graph.history.clone();
         let settings = graph.settings.clone();
@@ -448,18 +458,23 @@ impl LibraryView {
                 (id, SortState::decode(raw.as_deref(), default))
             })
             .collect();
-        let tab = settings
-            .get_raw(LAST_LIBRARY_TAB_KEY)
-            .ok()
-            .flatten()
-            .as_deref()
-            .and_then(Tab::from_key)
-            .unwrap_or(Tab::Folders);
+        let tab = if playlists_only {
+            Tab::Playlists
+        } else {
+            settings
+                .get_raw(LAST_LIBRARY_TAB_KEY)
+                .ok()
+                .flatten()
+                .as_deref()
+                .and_then(Tab::from_key)
+                .unwrap_or(Tab::Folders)
+        };
         let saved_folder = settings.get_raw(OPEN_FOLDER_KEY).ok().flatten().and_then(|raw| raw.parse::<i64>().ok());
         let scroll = ScrollHandle::new();
         let mut view = Self {
             store,
             history,
+            playlists_only,
             tab,
             loaded: Loaded::default(),
             group: None,
@@ -604,9 +619,12 @@ impl LibraryView {
 
     /// Every file, the play-history lists and the user's playlists with their resolved members.
     fn refresh_all(&mut self, cx: &mut Context<Self>) {
-        let (store, history) = (self.store.clone(), self.history.clone());
+        let (store, history, settings) =
+            (self.store.clone(), self.history.clone(), cx.global::<AppGraph>().settings.clone());
         let load = on_core(cx, async move {
             tokio::task::spawn_blocking(move || {
+                let liked_songs_id =
+                    library_playlist::ensure_liked_songs_playlist(&store, &settings).ok().map(|playlist| playlist.id);
                 let mut items = store.all_items().map_err(|error| error.to_string())?;
                 items.sort_by_key(|item| item.title.to_lowercase());
                 let recent = history.local_recent(ym_history::RETAIN).map_err(|error| error.to_string())?;
@@ -622,6 +640,7 @@ impl LibraryView {
                     top: by_codes(&items, &top),
                     items,
                     playlists,
+                    liked_songs_id,
                     folders_added,
                     ready: true,
                 })
@@ -822,7 +841,10 @@ impl LibraryView {
 
     /// The user playlists, sorted, with their song count and the art of the newest member with some.
     fn playlist_cards(&self) -> Vec<(Playlist, usize, Option<MediaItem>)> {
-        let mut playlists: Vec<_> = self.loaded.playlists.iter().collect();
+        let liked_id = self.loaded.liked_songs_id;
+        let liked = liked_id.and_then(|id| self.loaded.playlists.iter().find(|(playlist, _)| playlist.id == id));
+        let mut playlists: Vec<_> =
+            self.loaded.playlists.iter().filter(|(playlist, _)| Some(playlist.id) != liked_id).collect();
         let state = self.sort_state("playlists");
         if state.index == 1 {
             playlists.sort_by_key(|(playlist, _)| playlist.created_at);
@@ -832,7 +854,12 @@ impl LibraryView {
         if state.descending {
             playlists.reverse();
         }
-        playlists
+        let mut ordered = Vec::with_capacity(self.loaded.playlists.len());
+        if let Some(liked) = liked {
+            ordered.push(liked);
+        }
+        ordered.extend(playlists);
+        ordered
             .into_iter()
             .map(|(playlist, details)| {
                 let mut newest: Vec<&PlaylistItemDetail> = details.iter().collect();
@@ -2513,27 +2540,45 @@ impl LibraryView {
         }
         let position = index - SYSTEM_PLAYLISTS.len();
         let (playlist, count, art_item) = playlists[position].clone();
-        let art = art_item.map(|item| crate::local_art::local_art_url(item.id).into());
+        let is_liked = Some(playlist.id) == self.loaded.liked_songs_id;
+        let art = art_item.map(|item| {
+            if item.id > 0 {
+                crate::local_art::local_art_url(item.id).into()
+            } else if let Some(vid) = item.youtube_vid.as_deref() {
+                crate::local_art::youtube_art_url(vid).into()
+            } else {
+                crate::local_art::local_art_url(item.id).into()
+            }
+        });
         let subtitle = ym_i18n::plural(ym_i18n::Plural::NSongs, count as i64, &[&count]);
         let view = cx.entity().downgrade();
         let menu_playlist = playlist.clone();
-        let more = self.card_focus.menu_button(index, more_button(("playlist-more", position)), cx);
-        let menu = ItemMenu::new(move |menu, _, _| {
-            let (rename_view, delete_view) = (view.clone(), view.clone());
-            let (renamed, deleted) = (menu_playlist.clone(), menu_playlist.clone());
-            menu.item(PopupMenuItem::new(t(Str::MenuRename)).on_click(move |_, window, cx| {
-                rename_view.update(cx, |view, cx| view.rename_playlist(renamed.clone(), window, cx)).ok();
-            }))
-            .item(PopupMenuItem::new(t(Str::MenuDeletePlaylist)).on_click(move |_, window, cx| {
-                delete_view.update(cx, |view, cx| view.delete_playlist(deleted.clone(), window, cx)).ok();
-            }))
+        let menu = (!is_liked).then(|| {
+            ItemMenu::new(move |menu, _, _| {
+                let (rename_view, delete_view) = (view.clone(), view.clone());
+                let (renamed, deleted) = (menu_playlist.clone(), menu_playlist.clone());
+                menu.item(PopupMenuItem::new(t(Str::MenuRename)).on_click(move |_, window, cx| {
+                    rename_view.update(cx, |view, cx| view.rename_playlist(renamed.clone(), window, cx)).ok();
+                }))
+                .item(PopupMenuItem::new(t(Str::MenuDeletePlaylist)).on_click(move |_, window, cx| {
+                    delete_view.update(cx, |view, cx| view.delete_playlist(deleted.clone(), window, cx)).ok();
+                }))
+            })
         });
-        let more = menu.dropdown(more, Anchor::TopRight);
+        let more = menu.as_ref().map(|menu| {
+            let trigger = self.card_focus.menu_button(index, more_button(("playlist-more", position)), cx);
+            menu.dropdown(trigger, Anchor::TopRight)
+        });
+        let badge_icon = if is_liked {
+            Icon::new(MaterialIcon::Favorite).text_color(theme.foreground)
+        } else {
+            auto_mirrored(MaterialIcon::QueueMusicOutlined).text_color(theme.foreground)
+        };
         let card = if grid {
             Self::card(
                 ("user-playlist", position).into(),
                 index,
-                auto_mirrored(MaterialIcon::QueueMusicOutlined).text_color(theme.foreground),
+                badge_icon,
                 art,
                 playlist.name.clone(),
                 Some(subtitle),
@@ -2544,7 +2589,7 @@ impl LibraryView {
                 cx,
             )
             .relative()
-            .child(div().absolute().top(px(8.)).right(px(8.)).child(more))
+            .when_some(more, |card, more| card.child(div().absolute().top(px(8.)).right(px(8.)).child(more)))
         } else {
             list_item(h_flex().id(("user-playlist", position)), index)
                 .aria_label(format!("{}, {subtitle}", playlist.name))
@@ -2557,7 +2602,7 @@ impl LibraryView {
                 .rounded(px(10.))
                 .cursor_pointer()
                 .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
-                .child(auto_mirrored(MaterialIcon::QueueMusicOutlined).size(px(24.)).text_color(theme.foreground))
+                .child(badge_icon.size(px(24.)))
                 .child(
                     v_flex()
                         .flex_1()
@@ -2565,13 +2610,13 @@ impl LibraryView {
                         .child(div().text_sm().line_clamp(2).child(playlist.name.clone()))
                         .child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(subtitle)),
                 )
-                .child(more)
+                .children(more)
         }
         .on_click(cx.listener(move |view, _, _, cx| {
             view.set_open_playlist(Some(OpenPlaylist::User(playlist.clone())));
             cx.notify();
         }));
-        on_right_click(self.card_focus.item(index, card, cx), Some(&menu)).into_any_element()
+        on_right_click(self.card_focus.item(index, card, cx), menu.as_ref()).into_any_element()
     }
 
     fn group_card(
@@ -2632,6 +2677,8 @@ impl Render for LibraryView {
         let view = cx.entity().downgrade();
         let tabs = if self.selecting() {
             self.selection_bar(cx)
+        } else if self.playlists_only {
+            div().into_any_element()
         } else {
             div()
                 .w_full()
@@ -2656,7 +2703,7 @@ impl Render for LibraryView {
         let Some(folders_added) = self.folders_added else {
             return div().size_full().into_any_element();
         };
-        if !folders_added && !self.scanning {
+        if !self.playlists_only && !folders_added && !self.scanning {
             return v_flex()
                 .size_full()
                 .child(

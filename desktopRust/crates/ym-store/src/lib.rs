@@ -823,6 +823,37 @@ impl MediaStore {
         Ok(())
     }
 
+    /// Stores or refreshes metadata for online YouTube items saved in local playlists.
+    pub fn upsert_online_playlist_meta(&self, items: &[OnlinePlaylistMeta]) -> Result<(), StoreError> {
+        if items.is_empty() {
+            return Ok(());
+        }
+        let mut db = self.db.lock().unwrap();
+        let transaction = db.transaction()?;
+        let now = now_millis();
+        for item in items {
+            transaction.execute(
+                "INSERT INTO playlistOnlineMeta(code, title, artist, thumbnailUrl, durationMs, live, updatedAt) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) \
+                 ON CONFLICT(code) DO UPDATE SET \
+                 title = excluded.title, artist = excluded.artist, thumbnailUrl = excluded.thumbnailUrl, \
+                 durationMs = excluded.durationMs, live = excluded.live, updatedAt = excluded.updatedAt",
+                params![
+                    item.code,
+                    item.title,
+                    item.artist,
+                    item.thumbnail_url,
+                    item.duration_ms,
+                    i32::from(item.live),
+                    now
+                ],
+            )?;
+        }
+        transaction.commit()?;
+        self.changed();
+        Ok(())
+    }
+
     /// The members the library can resolve now, in playlist order.
     pub fn playlist_item_details(&self, playlist_id: i64) -> Result<Vec<PlaylistItemDetail>, StoreError> {
         let db = self.db.lock().unwrap();
@@ -834,6 +865,8 @@ impl MediaStore {
         let mut details = Vec::with_capacity(rows.len());
         for (code, added_at) in rows {
             if let Some(item) = resolve_code(&db, &code)? {
+                details.push(PlaylistItemDetail { code, added_at, item });
+            } else if let Some(item) = resolve_online_meta(&db, &code, added_at)? {
                 details.push(PlaylistItemDetail { code, added_at, item });
             }
         }
@@ -928,6 +961,38 @@ fn code_held_by_other(db: &Connection, code: &str, except_id: i64) -> rusqlite::
         params![code, except_id],
         |row| row.get(0),
     )
+}
+
+fn synthetic_online_id(code: &str) -> i64 {
+    let mut hash: u32 = 0;
+    for byte in code.bytes() {
+        hash = hash.wrapping_mul(31).wrapping_add(byte as u32);
+    }
+    -((hash & 0x7FFF_FFFF).max(1) as i64)
+}
+
+fn resolve_online_meta(db: &Connection, code: &str, added_at: i64) -> Result<Option<MediaItem>, StoreError> {
+    let vid = code.strip_prefix("yt:").unwrap_or(code);
+    let row: Option<(String, Option<String>, Option<i64>, i32)> = db
+        .query_row(
+            "SELECT title, artist, durationMs, live FROM playlistOnlineMeta WHERE code = ?1 OR code = ?2 LIMIT 1",
+            params![code, vid],
+            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+        )
+        .optional()?;
+    Ok(row.map(|(title, artist, duration_ms, live)| MediaItem {
+        id: synthetic_online_id(vid),
+        uri: format!("yt://video/{vid}"),
+        title,
+        mime_type: "audio/webm".to_owned(),
+        artist,
+        duration_ms,
+        video_codec: (live != 0).then(|| "live".to_owned()),
+        youtube_vid: Some(vid.to_owned()),
+        last_modified: added_at,
+        created_at: added_at,
+        ..MediaItem::default()
+    }))
 }
 
 /// The inverse of [`MediaItem::playlist_code`]; on a fingerprint collision the first match wins.

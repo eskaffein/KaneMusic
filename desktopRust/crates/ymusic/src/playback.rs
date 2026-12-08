@@ -218,8 +218,23 @@ impl QueueItem {
         }
     }
 
-    /// A Library item.
+    /// A Library item (or synthetic online entry saved inside a local playlist).
     pub fn from_local(item: &ym_store::MediaItem) -> Self {
+        if let Some(vid) = item.uri.strip_prefix("yt://video/") {
+            return Self {
+                source: Source::YouTube(vid.to_owned()),
+                title: item.title.clone(),
+                artist: item.artist.clone(),
+                duration_ms: item.duration_ms,
+                duration_label: item.duration_ms.map(crate::mini_player::clock),
+                thumbs: art_thumb(crate::local_art::youtube_art_url(vid)),
+                media_id: None,
+                history_code: Some(vid.to_owned()),
+                youtube_vid: Some(vid.to_owned()),
+                loudness_gain_db: item.loudness_gain_db,
+                live: item.video_codec.as_deref() == Some("live"),
+            };
+        }
         let thumbs = art_thumb(crate::local_art::local_art_url(item.id));
         Self { media_id: Some(item.id), thumbs, ..Self::from_file(item) }
     }

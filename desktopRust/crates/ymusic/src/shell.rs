@@ -61,7 +61,8 @@ const CHROME_BACK: usize = 1;
 const CHROME_FILTER: usize = 2;
 const CHROME_LAYER_SEARCH: usize = 3;
 const CHROME_DRAWER: usize = 4;
-const CHROME_SEARCH: usize = 5;
+const CHROME_ACCOUNT: usize = 5;
+const CHROME_SEARCH: usize = 6;
 
 /// The visible page's scroll container: the bars lift while it is scrolled from its top (the JVM
 /// app's `ScrollHost`).
@@ -285,7 +286,7 @@ enum DiscoverTab {
     Trending,
     Recommended,
     TopTracks,
-    Account,
+    Playlists,
 }
 
 impl DiscoverTab {
@@ -294,14 +295,14 @@ impl DiscoverTab {
         DiscoverTab::Trending,
         DiscoverTab::Recommended,
         DiscoverTab::TopTracks,
-        DiscoverTab::Account,
+        DiscoverTab::Playlists,
     ];
 
-    /// A guest has no account and keeps no YouTube play history: no Account, no Top tracks.
+    /// A guest keeps no YouTube play history (no Top tracks), while local Playlists stay available.
     fn listed(guest: bool) -> Vec<DiscoverTab> {
         Self::ALL
             .into_iter()
-            .filter(|tab| !guest || !matches!(tab, DiscoverTab::Account | DiscoverTab::TopTracks))
+            .filter(|tab| !guest || !matches!(tab, DiscoverTab::TopTracks))
             .collect()
     }
 
@@ -311,7 +312,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => 2,
             DiscoverTab::Recommended => 3,
             DiscoverTab::TopTracks => 4,
-            DiscoverTab::Account => 5,
+            DiscoverTab::Playlists => 5,
         }
     }
 
@@ -321,7 +322,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => Icon::new(MaterialIcon::MusicNoteOutlined),
             DiscoverTab::Recommended => Icon::new(MaterialIcon::StarBorder),
             DiscoverTab::TopTracks => auto_mirrored(MaterialIcon::TrendingUpOutlined),
-            DiscoverTab::Account => Icon::new(MaterialIcon::PersonOutlined),
+            DiscoverTab::Playlists => auto_mirrored(MaterialIcon::PlaylistPlay),
         }
     }
 
@@ -332,7 +333,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => "music",
             DiscoverTab::Recommended => "recommended",
             DiscoverTab::TopTracks => "top_tracks",
-            DiscoverTab::Account => "account",
+            DiscoverTab::Playlists => "playlists",
         }
     }
 
@@ -346,7 +347,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => Str::TabMusic,
             DiscoverTab::Recommended => Str::TabRecommended,
             DiscoverTab::TopTracks => Str::TabTopTracks,
-            DiscoverTab::Account => Str::TabAccountLibrary,
+            DiscoverTab::Playlists => Str::TabPlaylists,
         })
     }
 
@@ -356,7 +357,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => FeedSource::Trending,
             DiscoverTab::Recommended => FeedSource::Recommended,
             DiscoverTab::TopTracks => FeedSource::TopTracks,
-            DiscoverTab::Account => FeedSource::Account,
+            DiscoverTab::Playlists => FeedSource::Home,
         }
     }
 }
@@ -406,6 +407,7 @@ enum Layer {
     LibrarySearch(Entity<LibrarySearchView>),
     SignIn(Entity<SignInView>),
     PlaylistDownload(Entity<PlaylistDownload>),
+    Account(Entity<AccountView>),
 }
 
 /// What a pushed page's search button does.
@@ -457,6 +459,7 @@ pub struct Shell {
     /// The page last drawn, by section, depth and tab: a new one drops the old page's scroll.
     shown_page: (i32, usize, i32, &'static str),
     library: Option<Entity<LibraryView>>,
+    discover_playlists: Option<Entity<LibraryView>>,
     account: Option<Entity<AccountView>>,
     music_library: Option<Entity<AccountView>>,
     play_again: Option<Entity<PlayAgainView>>,
@@ -665,6 +668,7 @@ impl Shell {
             now_playing_opener: None,
             shown_page: (0, 0, 0, ""),
             library: None,
+            discover_playlists: None,
             account: None,
             music_library: None,
             play_again: None,
@@ -1178,6 +1182,35 @@ impl Shell {
         self._subscriptions.extend([play, queue]);
         self.library = Some(view.clone());
         view
+    }
+
+    fn discover_playlists_view(&mut self, cx: &mut Context<Self>) -> Entity<LibraryView> {
+        if let Some(view) = &self.discover_playlists {
+            return view.clone();
+        }
+        let store = cx.global::<AppGraph>().media.clone();
+        let view = cx.new(|cx| LibraryView::new_playlists(store, cx));
+        let play = cx.subscribe(&view, |shell, _, event: &PlayLocal, cx| {
+            let (items, index, shuffle) = (event.items.clone(), event.index, event.shuffle);
+            shell.playback.update(cx, |playback, cx| playback.play_queue(items, index, shuffle, cx));
+        });
+        let queue = cx.subscribe(&view, |shell, _, event: &QueueLocal, cx| {
+            let (items, next) = (event.items.clone(), event.next);
+            shell.playback.update(cx, |playback, cx| {
+                if next { playback.queue_next(items, cx) } else { playback.queue_last(items, cx) }
+            });
+        });
+        self._subscriptions.extend([play, queue]);
+        self.discover_playlists = Some(view.clone());
+        view
+    }
+
+    fn open_account(&mut self, cx: &mut Context<Self>) {
+        if matches!(self.stacks.get(&self.section).and_then(|stack| stack.pushed.last()), Some(Layer::Account(_))) {
+            return;
+        }
+        let view = self.account_view(cx);
+        self.push_layer(Layer::Account(view), cx);
     }
 
     /// Debug route: signs in with a cookie paste read from a file; the outcome goes to the log.
@@ -1779,7 +1812,9 @@ impl Shell {
     /// The section's root surface (below its top bar).
     fn root_content(&mut self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         match self.section {
-            Section::Discover if self.discover_tab == DiscoverTab::Account => page(self.account_view(cx), window),
+            Section::Discover if self.discover_tab == DiscoverTab::Playlists => {
+                page(self.discover_playlists_view(cx), window)
+            }
             Section::Discover => page(self.root(self.discover_tab.source(), cx), window),
             Section::YtMusic if self.music_tab == MusicTab::Library => page(self.music_library_view(cx), window),
             Section::YtMusic => page(self.root(self.music_tab.source(), cx), window),
@@ -1813,6 +1848,14 @@ impl Shell {
             }
             Some(Layer::LibrarySearch(view)) => return page(view.clone(), window),
             Some(Layer::SignIn(view)) => return page(view.clone(), window),
+            Some(Layer::Account(view)) => {
+                let view = view.clone();
+                return v_flex()
+                    .size_full()
+                    .child(self.detail_bar(t(Str::CdAccount).into(), None, None, cx))
+                    .child(div().flex_1().min_h_0().relative().child(page(view, window)).children(bar_shadow(cx)))
+                    .into_any_element();
+            }
             Some(Layer::PlaylistDownload(view)) => {
                 let view = view.clone();
                 return v_flex()
@@ -1946,6 +1989,16 @@ impl Shell {
                 // Over the bar's padding, so the underline sits on the bar's bottom edge.
                 let slot = div().pl_4().flex_1().flex().self_stretch().mt(px(-BAR_PAD_TOP)).mb(px(-BAR_PAD_BOTTOM));
                 bar.child(slot.child(self.discover_tabs(true, cx)))
+            })
+            .when(discover && !self.guest, |bar| {
+                bar.child(
+                    self.chrome_focus.button(
+                        CHROME_ACCOUNT,
+                        action_icon("open-account", MaterialIcon::AccountCircleOutlined, t(Str::CdAccount))
+                            .on_click(cx.listener(|shell, _, _, cx| shell.open_account(cx))),
+                        cx,
+                    ),
+                )
             })
             .when(searchable, |bar| {
                 bar.child(

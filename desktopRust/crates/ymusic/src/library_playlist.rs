@@ -76,6 +76,39 @@ fn pick_row(id: impl Into<ElementId>, icon: Icon, label: String, accent: bool, c
         .child(div().flex_1().min_w_0().truncate().text_size(px(14.)).child(label))
 }
 
+/// Shared with Android `AppSettings.likedSongsPlaylistId`.
+pub const LIKED_SONGS_PLAYLIST_KEY: &str = "playlist.likedSongsId";
+
+/// Ensures the built-in "Liked songs" ("Lagu Favorit") local playlist exists and returns it.
+pub fn ensure_liked_songs_playlist(
+    store: &ym_store::MediaStore,
+    settings: &ym_settings::SettingsStore,
+) -> Result<Playlist, ym_store::StoreError> {
+    let all = store.playlists()?;
+    if let Some(saved_id) = settings
+        .get_raw(LIKED_SONGS_PLAYLIST_KEY)
+        .ok()
+        .flatten()
+        .and_then(|raw| raw.trim().parse::<i64>().ok())
+        && let Some(found) = all.iter().find(|playlist| playlist.id == saved_id)
+    {
+        return Ok(found.clone());
+    }
+    let default_name = t(Str::LikedSongsPlaylistName);
+    if let Some(existing) = all.iter().find(|playlist| {
+        let name = playlist.name.trim();
+        name.eq_ignore_ascii_case("Lagu Favorit")
+            || name.eq_ignore_ascii_case("Liked songs")
+            || name.eq_ignore_ascii_case(default_name)
+    }) {
+        let _ = settings.put_raw(LIKED_SONGS_PLAYLIST_KEY, existing.id.to_string());
+        return Ok(existing.clone());
+    }
+    let created = store.create_playlist(default_name)?;
+    let _ = settings.put_raw(LIKED_SONGS_PLAYLIST_KEY, created.id.to_string());
+    Ok(created)
+}
+
 /// The user's playlists plus New playlist…; picking one appends `codes` and closes.
 pub struct AddToLocalPlaylist {
     codes: Vec<String>,
