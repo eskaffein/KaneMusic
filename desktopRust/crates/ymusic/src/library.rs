@@ -187,11 +187,6 @@ const THUMB_ICON: f32 = 21.;
 const GRID_CARD_ICON: f32 = 28.;
 pub const SONG_ROW_ESTIMATE: f32 = 72.;
 const CARD_ROW_ESTIMATE: f32 = 72.;
-/// The Playlists tab's first cards, ahead of the user's playlists.
-const SYSTEM_PLAYLISTS: [(OpenPlaylist, MaterialIcon, Str); 2] = [
-    (OpenPlaylist::Recent, MaterialIcon::History, Str::PlaylistRecentPlayDesc),
-    (OpenPlaylist::Top, MaterialIcon::Whatshot, Str::PlaylistTopTracksDesc),
-];
 
 /// The cards a Library tab lists: its folders, playlists or artist / album / genre groups.
 enum Cards {
@@ -206,7 +201,7 @@ impl Cards {
         match self {
             Cards::None => 0,
             Cards::Folders(folders) => folders.len(),
-            Cards::Playlists(playlists) => SYSTEM_PLAYLISTS.len() + playlists.len(),
+            Cards::Playlists(playlists) => playlists.len(),
             Cards::Groups(groups) => groups.len(),
         }
     }
@@ -325,6 +320,7 @@ impl Tab {
 
 /// The Playlists tab's opened list: a computed one from play history, or one of the user's.
 #[derive(Clone, PartialEq)]
+#[allow(dead_code)]
 enum OpenPlaylist {
     Recent,
     Top,
@@ -1627,14 +1623,10 @@ impl LibraryView {
             "tab" => self.select_tab_index(index, cx),
             "playlist" => {
                 self.tab = Tab::Playlists;
-                let open = match index {
-                    0 => Some(OpenPlaylist::Recent),
-                    1 => Some(OpenPlaylist::Top),
-                    _ => self
-                        .playlist_cards()
-                        .get(index - 2)
-                        .map(|(playlist, _, _)| OpenPlaylist::User(playlist.clone())),
-                };
+                let open = self
+                    .playlist_cards()
+                    .get(index)
+                    .map(|(playlist, _, _)| OpenPlaylist::User(playlist.clone()));
                 self.set_open_playlist(open);
                 self.refresh_all(cx);
             }
@@ -2494,51 +2486,7 @@ impl LibraryView {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let theme = cx.theme();
-        if let Some((open, icon, description)) = SYSTEM_PLAYLISTS.get(index).cloned() {
-            let card = if grid {
-                Self::card(
-                    ("system-playlist", index).into(),
-                    index,
-                    Icon::new(icon).text_color(theme.foreground),
-                    None,
-                    open.title(),
-                    Some(t(description).to_owned()),
-                    None,
-                    true,
-                    false,
-                    false,
-                    cx,
-                )
-            } else {
-                let title = open.title();
-                let desc = t(description).to_owned();
-                list_item(h_flex().id(("system-playlist", index)), index)
-                    .aria_label(format!("{title}, {desc}"))
-                    .w_full()
-                    .pl(px(20.))
-                    .pr(px(8.))
-                    .py(px(12.))
-                    .gap(px(20.))
-                    .items_center()
-                    .rounded(px(10.))
-                    .cursor_pointer()
-                    .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
-                    .child(Icon::new(icon).size(px(24.)).text_color(theme.foreground))
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .child(div().text_sm().line_clamp(2).child(title))
-                            .child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(desc)),
-                    )
-            }
-            .on_click(cx.listener(move |view, _, _, cx| {
-                view.set_open_playlist(Some(open.clone()));
-                cx.notify();
-            }));
-            return self.card_focus.item(index, card, cx).into_any_element();
-        }
-        let position = index - SYSTEM_PLAYLISTS.len();
+        let position = index;
         let (playlist, count, art_item) = playlists[position].clone();
         let is_liked = Some(playlist.id) == self.loaded.liked_songs_id;
         let art = art_item.map(|item| {
