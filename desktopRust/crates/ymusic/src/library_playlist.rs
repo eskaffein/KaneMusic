@@ -4,7 +4,6 @@
 
 use std::rc::Rc;
 
-use gpui_kit::gpui_base::StyledExt;
 use gpui_kit::component::input::{Input, InputEvent, InputState};
 use gpui_kit::component::{ActiveTheme, Disableable, Icon, Sizable, WindowExt, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder;
@@ -796,7 +795,7 @@ impl ArrangePlaylist {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .child(div().text_size(px(12.5)).font_semibold().truncate().child(song.title.clone()))
+                    .child(div().text_size(px(12.5)).font_weight(FontWeight::SEMIBOLD).truncate().child(song.title.clone()))
                     .when(!detail.is_empty(), |column| {
                         column.child(
                             div()
