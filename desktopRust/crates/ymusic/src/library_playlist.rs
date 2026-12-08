@@ -82,7 +82,7 @@ pub const LIKED_SONGS_PLAYLIST_KEY: &str = "playlist.likedSongsId";
 /// Ensures the built-in "Liked songs" ("Lagu Favorit") local playlist exists and returns it.
 pub fn ensure_liked_songs_playlist(
     store: &ym_store::MediaStore,
-    settings: &ym_settings::SettingsStore,
+    settings: &dyn ym_settings::SettingsStore,
 ) -> Result<Playlist, ym_store::StoreError> {
     let all = store.playlists()?;
     if let Some(saved_id) = settings
