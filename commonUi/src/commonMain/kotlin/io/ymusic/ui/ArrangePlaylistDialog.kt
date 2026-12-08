@@ -236,8 +236,10 @@ private fun ArrangeRow(
                 tint = DesignColors.Outline,
             )
         }
+        val artUrl = item.onlineMeta?.let { it.thumbnailUrl ?: youtubeThumbUrl(it.code) }
+            ?: if (song.id > 0L) localArtUrl(song) else song.youtubeVid?.let { youtubeThumbUrl(it) }
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(6.dp)), contentAlignment = Alignment.Center) {
-            ArtImage(localArtUrl(song), RoundedCornerShape(6.dp)) { ThumbPlaceholder(Icons.Default.MusicNote, 18.dp) }
+            ArtImage(artUrl, RoundedCornerShape(6.dp)) { ThumbPlaceholder(Icons.Default.MusicNote, 18.dp) }
         }
         Column(Modifier.weight(1f)) {
             Text(

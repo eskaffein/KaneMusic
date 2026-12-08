@@ -753,7 +753,14 @@ impl ArrangePlaylist {
             .justify_center()
             .child(crate::library::art_or_icon(
                 Icon::new(MaterialIcon::MusicNote),
-                Some(crate::local_art::local_art_url(song.id).into()),
+                if song.id > 0 {
+                    Some(crate::local_art::local_art_url(song.id).into())
+                } else {
+                    song.youtube_vid
+                        .as_deref()
+                        .or_else(|| item.code.strip_prefix("yt:"))
+                        .map(|vid| crate::local_art::youtube_art_url(vid).into())
+                },
                 px(18.),
                 6.,
                 cx,
