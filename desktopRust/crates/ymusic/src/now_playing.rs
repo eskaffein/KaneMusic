@@ -1417,7 +1417,7 @@ impl NowPlaying {
         let (store, settings) = (graph.media.clone(), graph.settings.clone());
         let load = crate::graph::on_core(cx, async move {
             tokio::task::spawn_blocking(move || {
-                let playlist = crate::library_playlist::ensure_liked_songs_playlist(&store, &settings).ok()?;
+                let playlist = crate::library_playlist::ensure_liked_songs_playlist(&store, settings.as_ref()).ok()?;
                 let codes = store.playlist_codes(playlist.id).ok()?.into_iter().collect::<std::collections::HashSet<_>>();
                 Some((playlist.id, codes))
             })
@@ -1453,7 +1453,7 @@ impl NowPlaying {
             tokio::task::spawn_blocking(move || {
                 let playlist_id = match known_id {
                     Some(id) => id,
-                    None => crate::library_playlist::ensure_liked_songs_playlist(&store, &settings).ok()?.id,
+                    None => crate::library_playlist::ensure_liked_songs_playlist(&store, settings.as_ref()).ok()?.id,
                 };
                 if was_liked {
                     store.remove_codes_from_playlist(playlist_id, std::slice::from_ref(&code)).ok()?;

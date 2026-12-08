@@ -624,7 +624,7 @@ impl LibraryView {
         let load = on_core(cx, async move {
             tokio::task::spawn_blocking(move || {
                 let liked_songs_id =
-                    library_playlist::ensure_liked_songs_playlist(&store, &settings).ok().map(|playlist| playlist.id);
+                    library_playlist::ensure_liked_songs_playlist(&store, settings.as_ref()).ok().map(|playlist| playlist.id);
                 let mut items = store.all_items().map_err(|error| error.to_string())?;
                 items.sort_by_key(|item| item.title.to_lowercase());
                 let recent = history.local_recent(ym_history::RETAIN).map_err(|error| error.to_string())?;
