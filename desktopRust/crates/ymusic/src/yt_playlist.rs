@@ -162,7 +162,7 @@ impl Render for AddToPlaylist {
                     let first = self.focus.handle(0, cx);
                     window.defer(cx, move |window, cx| window.focus(&first, cx));
                 }
-                let new_icon = Icon::new(MaterialIcon::Add).text_color(theme.primary);
+                let new_icon = Icon::new(MaterialIcon::Add).text_color(theme.foreground);
                 let new_row =
                     Self::row("new-playlist", new_icon, t(Str::AddToPlaylistNew).to_owned(), false, false, cx)
                         .on_click(cx.listener(|view, _, window, cx| view.create_new(window, cx)))

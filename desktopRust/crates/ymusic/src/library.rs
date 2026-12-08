@@ -761,6 +761,11 @@ impl LibraryView {
         self.transfer.open_restore(source, self.loaded.playlists.len(), changed, window, cx);
     }
 
+    fn share_playlists(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.transfer.share(window, cx);
+        cx.notify();
+    }
+
     /// Each group's name and members, by name; an untagged file falls under the tab's unknown name.
     fn grouped(&self) -> Vec<(String, Vec<&MediaItem>)> {
         let mut groups: std::collections::BTreeMap<String, Vec<&MediaItem>> = std::collections::BTreeMap::new();
@@ -1625,6 +1630,7 @@ impl LibraryView {
             "arrange" => self.arrange(window, cx),
             "backup" => self.backup_playlists(Some(PathBuf::from(argument)), window, cx),
             "restore" => self.restore_playlists(Some(PathBuf::from(argument)), window, cx),
+            "share" => self.share_playlists(window, cx),
             "transfermenu" => window.focus(&self.tool_focus.handle(TOOL_PLAYLIST_MENU, cx), cx),
             "rescan" => self.rescan(cx),
             "sort" => {
@@ -2013,18 +2019,21 @@ impl LibraryView {
             .items_center()
             .justify_center()
             .child(art_or_icon(icon, art, px(THUMB_ICON), 10., cx))
-            .when_some(duration_ms, |thumb, duration| {
+            .when_some(duration_ms.filter(|&d| d > 0), |thumb, duration| {
                 thumb.child(
-                    div()
+                    h_flex()
                         .absolute()
                         .bottom(px(4.))
                         .right(px(4.))
                         .px(px(4.))
                         .py(px(1.))
+                        .gap(px(2.))
+                        .items_center()
                         .rounded(px(3.))
                         .bg(black().opacity(0.7))
                         .text_color(white())
                         .text_size(px(10.))
+                        .child(Icon::new(MaterialIcon::MusicNote).size(px(11.)).text_color(white()))
                         .child(clock(duration)),
                 )
             })
@@ -2314,17 +2323,20 @@ impl LibraryView {
         let more = more_button("playlist-transfer-more")
             .track_focus(&self.tool_focus.handle(TOOL_PLAYLIST_MENU, cx))
             .dropdown_menu_with_anchor(Anchor::TopRight, move |menu, _, _| {
-                let (backup_view, restore_view) = (view.clone(), view.clone());
-                menu.when(can_backup, |menu| {
-                    menu.item(PopupMenuItem::new(t(Str::PlaylistMenuBackup)).on_click(move |_, window, cx| {
-                        backup_view.update(cx, |view, cx| view.backup_playlists(None, window, cx)).ok();
-                    }))
-                })
-                .item(PopupMenuItem::new(t(Str::PlaylistMenuRestore)).on_click(
+                let (restore_view, backup_view, share_view) = (view.clone(), view.clone(), view.clone());
+                menu.item(PopupMenuItem::new(t(Str::PlaylistMenuRestore)).on_click(
                     move |_, window, cx| {
                         restore_view.update(cx, |view, cx| view.restore_playlists(None, window, cx)).ok();
                     },
                 ))
+                .when(can_backup, |menu| {
+                    menu.item(PopupMenuItem::new(t(Str::PlaylistMenuBackup)).on_click(move |_, window, cx| {
+                        backup_view.update(cx, |view, cx| view.backup_playlists(None, window, cx)).ok();
+                    }))
+                    .item(PopupMenuItem::new(t(Str::PlaylistMenuShare)).on_click(move |_, window, cx| {
+                        share_view.update(cx, |view, cx| view.share_playlists(window, cx)).ok();
+                    }))
+                })
             });
         self.tool_focus.wrap(TOOL_PLAYLIST_MENU, more, cx)
     }
@@ -2334,7 +2346,7 @@ impl LibraryView {
         let theme = cx.theme().clone();
         let restore = Button::new("playlists-empty-restore")
             .outline()
-            .label(t(Str::PlaylistsEmptyRestore))
+            .label(t(Str::PlaylistMenuRestore))
             .disabled(self.transfer.busy())
             .on_click(cx.listener(|view, _, window, cx| view.restore_playlists(None, window, cx)));
         v_flex()
@@ -2454,20 +2466,45 @@ impl LibraryView {
         grid: bool,
         cx: &mut Context<Self>,
     ) -> AnyElement {
+        let theme = cx.theme();
         if let Some((open, icon, description)) = SYSTEM_PLAYLISTS.get(index).cloned() {
-            let card = Self::card(
-                ("system-playlist", index).into(),
-                index,
-                Icon::new(icon),
-                None,
-                open.title(),
-                Some(t(description).to_owned()),
-                None,
-                grid,
-                false,
-                false,
-                cx,
-            )
+            let card = if grid {
+                Self::card(
+                    ("system-playlist", index).into(),
+                    index,
+                    Icon::new(icon).text_color(theme.foreground),
+                    None,
+                    open.title(),
+                    Some(t(description).to_owned()),
+                    None,
+                    true,
+                    false,
+                    false,
+                    cx,
+                )
+            } else {
+                let title = open.title();
+                let desc = t(description).to_owned();
+                list_item(h_flex().id(("system-playlist", index)), index)
+                    .aria_label(format!("{title}, {desc}"))
+                    .w_full()
+                    .pl(px(20.))
+                    .pr(px(8.))
+                    .py(px(12.))
+                    .gap(px(20.))
+                    .items_center()
+                    .rounded(px(10.))
+                    .cursor_pointer()
+                    .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
+                    .child(Icon::new(icon).size(px(24.)).text_color(theme.foreground))
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .child(div().text_sm().line_clamp(2).child(title))
+                            .child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(desc)),
+                    )
+            }
             .on_click(cx.listener(move |view, _, _, cx| {
                 view.set_open_playlist(Some(open.clone()));
                 cx.notify();
@@ -2492,21 +2529,44 @@ impl LibraryView {
             }))
         });
         let more = menu.dropdown(more, Anchor::TopRight);
-        let card = Self::card(
-            ("user-playlist", position).into(),
-            index,
-            auto_mirrored(MaterialIcon::PlaylistPlay),
-            art,
-            playlist.name.clone(),
-            Some(subtitle),
-            None,
-            grid,
-            false,
-            false,
-            cx,
-        )
-        .relative()
-        .child(div().absolute().top(px(8.)).right(px(if grid { 8. } else { 4. })).child(more))
+        let card = if grid {
+            Self::card(
+                ("user-playlist", position).into(),
+                index,
+                auto_mirrored(MaterialIcon::QueueMusicOutlined).text_color(theme.foreground),
+                art,
+                playlist.name.clone(),
+                Some(subtitle),
+                None,
+                true,
+                false,
+                false,
+                cx,
+            )
+            .relative()
+            .child(div().absolute().top(px(8.)).right(px(8.)).child(more))
+        } else {
+            list_item(h_flex().id(("user-playlist", position)), index)
+                .aria_label(format!("{}, {subtitle}", playlist.name))
+                .w_full()
+                .pl(px(20.))
+                .pr(px(8.))
+                .py(px(12.))
+                .gap(px(20.))
+                .items_center()
+                .rounded(px(10.))
+                .cursor_pointer()
+                .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
+                .child(auto_mirrored(MaterialIcon::QueueMusicOutlined).size(px(24.)).text_color(theme.foreground))
+                .child(
+                    v_flex()
+                        .flex_1()
+                        .min_w_0()
+                        .child(div().text_sm().line_clamp(2).child(playlist.name.clone()))
+                        .child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(subtitle)),
+                )
+                .child(more)
+        }
         .on_click(cx.listener(move |view, _, _, cx| {
             view.set_open_playlist(Some(OpenPlaylist::User(playlist.clone())));
             cx.notify();

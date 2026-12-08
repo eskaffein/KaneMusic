@@ -271,6 +271,36 @@ impl PlaylistTransfer {
             .detach();
     }
 
+    /// Writes the JSON backup to a temp file and reveals it in the system file manager for sharing.
+    pub fn share(&self, window: &mut Window, cx: &mut App) {
+        if self.busy.replace(true) {
+            return;
+        }
+        let busy = self.busy.clone();
+        let path = std::env::temp_dir().join(backup_file_name());
+        let share_path = path.clone();
+        let request = blocking(cx, move |store| write_backup(store, &path, APP_VERSION_NAME));
+        window
+            .spawn(cx, async move |cx| {
+                let result = request.await;
+                cx.update(|window, cx| {
+                    busy.set(false);
+                    match result {
+                        Ok(count) => {
+                            cx.reveal_path(&share_path);
+                            window.push_notification(plural(Plural::PlaylistBackupResult, count as i64, &[&count]), cx);
+                        }
+                        Err(error) => {
+                            let message = classify("R90803", "playlist share failed", &error, cx);
+                            window.push_notification(message, cx);
+                        }
+                    }
+                })
+                .ok();
+            })
+            .detach();
+    }
+
     /// Reads the backup at `source`, or the one the open panel picks, and previews it.
     pub fn open_restore(
         &self,

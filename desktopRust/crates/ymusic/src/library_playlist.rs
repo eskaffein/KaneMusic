@@ -212,7 +212,7 @@ impl Render for AddToLocalPlaylist {
                     "new-local-playlist",
                     Icon::new(MaterialIcon::Add),
                     t(Str::AddToPlaylistNew).to_owned(),
-                    true,
+                    false,
                     cx,
                 )
                 .on_click(cx.listener(|view, _, window, cx| view.activate(0, window, cx)));
@@ -493,30 +493,18 @@ pub fn confirm_delete_from_disk(item: MediaItem, changed: Option<Changed>, windo
     });
 }
 
-/// The working copy: the first `stack` rows are the stack Move to top builds, and a move across its
-/// edge grows or shrinks it. Every edit but a stack reset can be undone.
+/// The working copy behind [ArrangePlaylist]. Every reorder or removal can be undone one at a time.
 struct ArrangeState {
     original: Vec<String>,
     items: Vec<PlaylistItemDetail>,
-    stack: usize,
-    history: Vec<(Vec<PlaylistItemDetail>, usize)>,
-    /// The rows and stack as a drag found them: the drop records them as one edit.
-    drag_start: Option<(Vec<PlaylistItemDetail>, usize)>,
+    history: Vec<Vec<PlaylistItemDetail>>,
+    /// The rows as a drag found them: the drop records them as one edit.
+    drag_start: Option<Vec<PlaylistItemDetail>>,
 }
 
 impl ArrangeState {
     fn record(&mut self) {
-        self.history.push((self.items.clone(), self.stack));
-    }
-
-    fn move_to_top(&mut self, index: usize) {
-        if index < self.stack || index >= self.items.len() {
-            return;
-        }
-        self.record();
-        let item = self.items.remove(index);
-        self.items.insert(self.stack, item);
-        self.stack += 1;
+        self.history.push(self.items.clone());
     }
 
     fn remove(&mut self, index: usize) {
@@ -525,9 +513,6 @@ impl ArrangeState {
         }
         self.record();
         self.items.remove(index);
-        if index < self.stack {
-            self.stack -= 1;
-        }
     }
 
     fn move_item(&mut self, from: usize, to: usize) {
@@ -537,21 +522,10 @@ impl ArrangeState {
         self.record();
         let item = self.items.remove(from);
         self.items.insert(to, item);
-        self.cross_stack_edge(from, to);
-    }
-
-    /// A row moved from `from` to `to` leaves the stack when it lands below its edge and joins it
-    /// when it lands above.
-    fn cross_stack_edge(&mut self, from: usize, to: usize) {
-        if from < self.stack && to >= self.stack {
-            self.stack -= 1;
-        } else if from >= self.stack && to < self.stack {
-            self.stack += 1;
-        }
     }
 
     fn drag_started(&mut self) {
-        self.drag_start = Some((self.items.clone(), self.stack));
+        self.drag_start = Some(self.items.clone());
     }
 
     fn drag_moved(&mut self, from: usize, to: usize) {
@@ -561,19 +535,17 @@ impl ArrangeState {
         }
     }
 
-    /// The drop: one undoable edit, the stack judged against its size before the drag.
+    /// The drop: one undoable edit.
     fn drag_ended(&mut self, from: usize, to: usize) {
         let Some(start) = self.drag_start.take() else { return };
         if from != to {
             self.history.push(start);
-            self.cross_stack_edge(from, to);
         }
     }
 
     fn undo(&mut self) {
-        if let Some((items, stack)) = self.history.pop() {
+        if let Some(items) = self.history.pop() {
             self.items = items;
-            self.stack = stack;
         }
     }
 
@@ -583,14 +555,13 @@ impl ArrangeState {
     }
 }
 
-/// Reorder (drag the handle, Alt+Up/Down, Move to top) and remove a playlist's songs; nothing is
-/// written until Save.
+/// Reorder (drag the handle, Alt+Up/Down) and remove a playlist's songs; nothing is written until Save.
 pub struct ArrangePlaylist {
     playlist_id: i64,
     state: ArrangeState,
     changed: Option<Changed>,
     busy: bool,
-    /// The footer and stack chip at `CONTROL_*`, then per row its item, Move to top and Remove.
+    /// The footer controls at CONTROL_*, then per row its item and Remove button.
     focus: FocusList,
     scroll: ScrollHandle,
     reorder: Reorder,
@@ -598,17 +569,25 @@ pub struct ArrangePlaylist {
     focused_first: bool,
 }
 
-const ARRANGE_ICON: f32 = 22.;
+const ARRANGE_ICON: f32 = 20.;
+const QUEUE_HANDLE_ICON: f32 = 18.;
 const PICK_ROW_ESTIMATE: f32 = 48.;
-const ARRANGE_ROW_ESTIMATE: f32 = 52.;
+const ARRANGE_ROW_ESTIMATE: f32 = 64.;
 const CONTROL_UNDO: usize = 0;
 const CONTROL_CANCEL: usize = 1;
 const CONTROL_SAVE: usize = 2;
-const CONTROL_STACK: usize = 3;
-const CONTROL_ROWS: usize = 4;
+const CONTROL_ROWS: usize = 3;
 
 fn row_stop(index: usize) -> usize {
-    CONTROL_ROWS + index * 3
+    CONTROL_ROWS + index * 2
+}
+
+fn format_queue_duration(ms: Option<i64>) -> Option<String> {
+    let total_sec = ms.filter(|&ms| ms > 0)?.div_euclid(1000);
+    let h = total_sec / 3600;
+    let m = (total_sec % 3600) / 60;
+    let s = total_sec % 60;
+    Some(if h > 0 { format!("{h}.{m:02}.{s:02}") } else { format!("{m}.{s:02}") })
 }
 
 impl ArrangePlaylist {
@@ -626,7 +605,6 @@ impl ArrangePlaylist {
                 state: ArrangeState {
                     original: items.iter().map(|item| item.code.clone()).collect(),
                     items,
-                    stack: 0,
                     history: Vec::new(),
                     drag_start: None,
                 },
@@ -660,14 +638,11 @@ impl ArrangePlaylist {
             CONTROL_UNDO => self.edit(cx, ArrangeState::undo),
             CONTROL_CANCEL if !self.busy => window.close_dialog(cx),
             CONTROL_SAVE => self.save(window, cx),
-            CONTROL_STACK => self.edit(cx, |state| state.stack = 0),
             CONTROL_CANCEL => {}
             row_control => {
-                let index = (row_control - CONTROL_ROWS) / 3;
-                match (row_control - CONTROL_ROWS) % 3 {
-                    1 => self.move_to_top(index, cx),
-                    2 => self.edit(cx, |state| state.remove(index)),
-                    _ => {}
+                let index = (row_control - CONTROL_ROWS) / 2;
+                if (row_control - CONTROL_ROWS) % 2 == 1 {
+                    self.edit(cx, |state| state.remove(index));
                 }
             }
         }
@@ -699,13 +674,6 @@ impl ArrangePlaylist {
         self.edit(cx, |state| state.move_item(index, target));
         let handle = self.focus.handle(row_stop(target), cx);
         window.focus(&handle, cx);
-    }
-
-    fn move_to_top(&mut self, index: usize, cx: &mut Context<Self>) {
-        if !self.busy && index >= self.state.stack {
-            self.reorder.moved(index, self.state.stack, cx);
-        }
-        self.edit(cx, |state| state.move_to_top(index));
     }
 
     fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -752,18 +720,23 @@ impl ArrangePlaylist {
     fn row(&self, index: usize, item: &PlaylistItemDetail, cx: &mut Context<Self>) -> AnyElement {
         let theme = cx.theme().clone();
         let song = &item.item;
-        let stacked = index < self.state.stack;
-        let detail = [song.artist.clone(), song.album.clone()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+        let detail = [format_queue_duration(song.duration_ms), song.artist.clone()]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(" · ");
         let handle = div()
             .id(("arrange-handle", index))
-            .size(px(40.))
+            .w(px(28.))
+            .h(px(48.))
             .flex_shrink_0()
             .flex()
             .items_center()
             .justify_center()
             .cursor_grab()
-            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(t(Str::CdDragToReorder)).build(window, cx))
-            .child(Icon::new(MaterialIcon::DragHandle).size(px(20.)).text_color(theme.muted_foreground))
+            .text_color(theme.input)
+            .tooltip(t(Str::CdDragToReorder))
+            .child(Icon::new(MaterialIcon::DragHandle).with_size(px(QUEUE_HANDLE_ICON)))
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(move |view, event: &MouseDownEvent, window, cx| {
@@ -772,60 +745,29 @@ impl ArrangePlaylist {
                 }),
             );
         let thumb = div()
-            .relative()
-            .size(px(44.))
+            .size(px(48.))
             .flex_shrink_0()
-            .child(
-                div()
-                    .size_full()
-                    .rounded(px(6.))
-                    .overflow_hidden()
-                    .bg(theme.secondary)
-                    .flex()
-                    .items_center()
-                    .justify_center()
-                    .child(crate::library::art_or_icon(
-                        Icon::new(MaterialIcon::MusicNote),
-                        Some(crate::local_art::local_art_url(song.id).into()),
-                        px(18.),
-                        6.,
-                        cx,
-                    )),
-            )
-            .when(stacked, |thumb| {
-                thumb.child(
-                    div()
-                        .absolute()
-                        .top(px(-4.))
-                        .left(px(-4.))
-                        .size(px(18.))
-                        .rounded_full()
-                        .bg(theme.primary)
-                        .text_color(theme.primary_foreground)
-                        .text_size(px(11.))
-                        .font_weight(FontWeight::BOLD)
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .child((index + 1).to_string()),
-                )
-            });
-        let top = sized_action_icon(
-            ("arrange-top", index),
-            MaterialIcon::VerticalAlignTop,
-            t(Str::CdMoveToTop),
-            ARRANGE_ICON,
-            HIT,
-        )
-        .disabled(stacked || self.busy)
-        .on_click(cx.listener(move |view, _, _, cx| view.move_to_top(index, cx)));
+            .rounded(px(6.))
+            .overflow_hidden()
+            .bg(theme.secondary)
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(crate::library::art_or_icon(
+                Icon::new(MaterialIcon::MusicNote),
+                Some(crate::local_art::local_art_url(song.id).into()),
+                px(18.),
+                6.,
+                cx,
+            ));
         let remove = sized_action_icon(
             ("arrange-remove", index),
-            MaterialIcon::RemoveCircleOutlineOutlined,
+            MaterialIcon::DeleteOutlined,
             t(Str::MenuRemoveFromPlaylist),
             ARRANGE_ICON,
             HIT,
         )
+        .text_color(theme.muted_foreground)
         .disabled(self.busy)
         .on_click(cx.listener(move |view, _, _, cx| view.edit(cx, |state| state.remove(index))));
         let label = [Some(song.title.clone()), (!detail.is_empty()).then(|| detail.clone())]
@@ -837,11 +779,10 @@ impl ArrangePlaylist {
         let row = crate::a11y::list_item(h_flex().id(("arrange-row", index)), index)
             .aria_label(label)
             .w_full()
-            .gap_3()
-            .px_2()
-            .py_1()
+            .gap(px(8.))
+            .px(px(16.))
+            .py(px(8.))
             .items_center()
-            .when(stacked, |row| row.bg(theme.primary.opacity(0.08)))
             .when(self.reorder.lifted() == Some(index), |row| crate::reorder::lift(row, cx))
             .on_key_down(cx.listener(move |view, event: &KeyDownEvent, window, cx| {
                 let keystroke = &event.keystroke;
@@ -856,14 +797,19 @@ impl ArrangePlaylist {
                 v_flex()
                     .flex_1()
                     .min_w_0()
-                    .pl_1()
-                    .child(div().text_sm().truncate().child(song.title.clone()))
+                    .child(div().text_size(px(12.5)).font_semibold().truncate().child(song.title.clone()))
                     .when(!detail.is_empty(), |column| {
-                        column.child(div().text_xs().text_color(theme.muted_foreground).truncate().child(detail))
+                        column.child(
+                            div()
+                                .pt(px(2.))
+                                .text_size(px(11.))
+                                .text_color(theme.muted_foreground)
+                                .truncate()
+                                .child(detail),
+                        )
                     }),
             )
-            .child(self.focus.button(stop + 1, top, cx))
-            .child(self.focus.button(stop + 2, remove, cx));
+            .child(self.focus.button(stop + 1, remove, cx));
         self.reorder.row(index, self.focus.item(stop, row, cx)).into_any_element()
     }
 }
@@ -877,23 +823,9 @@ impl Render for ArrangePlaylist {
         }
         let items = self.state.items.clone();
         let focused_row =
-            self.focus.focused(window).filter(|stop| *stop >= CONTROL_ROWS).map(|stop| (stop - CONTROL_ROWS) / 3);
-        // Each row is its own Tab stop: the first and last stay built for Tab and Shift+Tab entering the list.
+            self.focus.focused(window).filter(|stop| *stop >= CONTROL_ROWS).map(|stop| (stop - CONTROL_ROWS) / 2);
         let kept = [Some(0), items.len().checked_sub(1), focused_row, self.reorder.lifted()].into_iter().flatten();
         let rows = self.rows.render(items.len(), 4., kept, window, |index| self.row(index, &items[index], cx));
-        let stacking = (self.state.stack > 0).then(|| {
-            let label = tf(Str::ArrangeStacking, &[&self.state.stack]);
-            let chip = Button::new("arrange-reset-stacking")
-                .small()
-                .outline()
-                .rounded_full()
-                .label(label.clone())
-                .icon(MaterialIcon::Close)
-                .accessibility_label(format!("{label}, {}", t(Str::CdResetStacking)))
-                .tooltip(t(Str::CdResetStacking))
-                .on_click(cx.listener(|view, _, _, cx| view.edit(cx, |state| state.stack = 0)));
-            self.focus.button(CONTROL_STACK, chip, cx)
-        });
         let tracker = self.reorder.tracker(
             items.len(),
             cx.listener(|view, event: &ReorderEvent, _, cx| {
@@ -947,7 +879,7 @@ impl Render for ArrangePlaylist {
             });
         v_flex()
             .w_full()
-            .child(title_bar_with(t(Str::ArrangeSongs), stacking, cx))
+            .child(title_bar(t(Str::ArrangeSongs), cx))
             .child(scroll_body("arrange-rows", &self.scroll, list, window, cx))
             .child(button_bar(footer, cx))
     }
