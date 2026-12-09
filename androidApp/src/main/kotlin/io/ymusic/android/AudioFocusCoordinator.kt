@@ -8,17 +8,24 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyManager
 import androidx.annotation.RequiresApi
 import androidx.car.app.connection.CarConnection
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
+import io.ymusic.player.PlaybackQueue
+import io.ymusic.player.PlaybackState
+import io.ymusic.player.PlaybackStatus
 import io.ymusic.player.Player
+import io.ymusic.player.isEnded
 import io.ymusic.player.isPlaying
 import io.ymusic.settings.AppSettings
 import io.ymusic.settings.SettingsStore
 import io.ymusic.settings.flow
+import java.util.concurrent.atomic.AtomicBoolean
 import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +56,8 @@ class AudioFocusCoordinator(
     private val log: Logger,
 ) {
     private val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val started = AtomicBoolean(false)
     private var focusRequest: AudioFocusRequest? = null
     private var hasFocus = false
 
@@ -59,7 +68,10 @@ class AudioFocusCoordinator(
     private var noisyRegistered = false
     private var resumeAfterCall = false
 
-    private fun playing(): Boolean = isPlaying(player.status.value, player.queue.value)
+    private fun activelyPlaying(status: PlaybackStatus, queue: PlaybackQueue): Boolean =
+        isPlaying(status, queue) && status.state !is PlaybackState.Error && !status.state.isEnded()
+
+    private fun playing(): Boolean = activelyPlaying(player.status.value, player.queue.value)
 
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         log.info("focus change ${focusChangeName(change)} playing=${playing()} resumeOnGain=$resumeOnGain ducked=$ducked")
@@ -73,6 +85,7 @@ class AudioFocusCoordinator(
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 hasFocus = false
+                restoreDuck()
                 if (playing()) {
                     resumeOnGain = true
                     player.pause()
@@ -85,7 +98,9 @@ class AudioFocusCoordinator(
                 restoreDuck()
                 if (resumeOnGain) {
                     resumeOnGain = false
-                    player.play()
+                    if (!playing() && player.queue.value.currentItem != null) {
+                        player.play()
+                    }
                 }
             }
         }
@@ -101,12 +116,17 @@ class AudioFocusCoordinator(
     }
 
     fun start() {
-        scope.launch {
-            combine(player.status, player.queue) { status, queue -> isPlaying(status, queue) }
-                .distinctUntilChanged()
-                .collect { playing -> if (playing) registerNoisy() else unregisterNoisy() }
+        if (!started.compareAndSet(false, true)) return
+        scope.launch(Dispatchers.Main.immediate) {
+            try {
+                combine(player.status, player.queue) { status, queue -> activelyPlaying(status, queue) }
+                    .distinctUntilChanged()
+                    .collect { active -> if (active) registerNoisy() else unregisterNoisy() }
+            } finally {
+                unregisterNoisy()
+            }
         }
-        scope.launch {
+        scope.launch(Dispatchers.Main.immediate) {
             combine(settings.flow(AppSettings.audioFocus), carConnected()) { mode, inCar ->
                 log.info("mode $mode car=$inCar")
                 mode != AppSettings.AUDIO_FOCUS_CALLS || inCar
@@ -125,13 +145,13 @@ class AudioFocusCoordinator(
     }.flowOn(Dispatchers.Main.immediate).distinctUntilChanged()
 
     /** Focus is requested on play and kept while paused (so a transient interruption can hand it
-     *  back); it is abandoned once the queue is empty. */
+     * back); it is abandoned once the queue is empty, ended, or errored. */
     private suspend fun followFocus() {
         try {
             combine(player.status, player.queue) { status, queue ->
                 when {
-                    queue.currentItem == null -> false
-                    isPlaying(status, queue) -> true
+                    queue.currentItem == null || status.state is PlaybackState.Error || status.state.isEnded() -> false
+                    activelyPlaying(status, queue) -> true
                     else -> null
                 }
             }.distinctUntilChanged().collect { want ->
@@ -166,7 +186,7 @@ class AudioFocusCoordinator(
             }
         } else if (resumeAfterCall) {
             resumeAfterCall = false
-            if (!playing()) player.play()
+            if (!playing() && player.queue.value.currentItem != null) player.play()
         }
     }
 
@@ -175,6 +195,9 @@ class AudioFocusCoordinator(
     private fun watchAudioMode(): () -> Unit {
         val listener = AudioManager.OnModeChangedListener { mode -> onCallChanged(mode != AudioManager.MODE_NORMAL) }
         audioManager.addOnModeChangedListener(ContextCompat.getMainExecutor(context), listener)
+        if (audioManager.mode != AudioManager.MODE_NORMAL) {
+            onCallChanged(true)
+        }
         return { audioManager.removeOnModeChangedListener(listener) }
     }
 
@@ -194,6 +217,8 @@ class AudioFocusCoordinator(
 
     /** Denied focus does not block playback — the user asked to play; the system just won't arbitrate. */
     private fun requestFocus() {
+        restoreDuck()
+        resumeOnGain = false
         if (hasFocus) return
         val result = if (Build.VERSION.SDK_INT >= 26) {
             val request = focusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -203,7 +228,7 @@ class AudioFocusCoordinator(
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )
-                .setOnAudioFocusChangeListener(focusListener)
+                .setOnAudioFocusChangeListener(focusListener, mainHandler)
                 .setWillPauseWhenDucked(false)
                 .build()
                 .also { focusRequest = it }
@@ -215,8 +240,6 @@ class AudioFocusCoordinator(
         hasFocus = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (hasFocus) {
             inFocusStack = true
-            resumeOnGain = false
-            restoreDuck()
         }
         log.info("focus request result=$result")
     }
@@ -262,8 +285,8 @@ class AudioFocusCoordinator(
 
     private fun unregisterNoisy() {
         if (!noisyRegistered) return
-        context.unregisterReceiver(noisyReceiver)
         noisyRegistered = false
+        runCatching { context.unregisterReceiver(noisyReceiver) }
     }
 
     private fun focusChangeName(change: Int): String = when (change) {
