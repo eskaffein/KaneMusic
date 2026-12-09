@@ -80,6 +80,9 @@ pub struct QueueLocal {
 /// Start a YouTube radio feed from an online item inside a local playlist.
 pub struct PlayRadio(pub ym_engine::yt::YtFeedItem);
 
+/// Emitted when local playlist membership changes so NowPlaying and sibling views stay in sync.
+pub struct PlaylistsChanged;
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum GroupKind {
     Artist,
@@ -443,6 +446,7 @@ pub struct LibraryView {
 impl EventEmitter<PlayLocal> for LibraryView {}
 impl EventEmitter<QueueLocal> for LibraryView {}
 impl EventEmitter<PlayRadio> for LibraryView {}
+impl EventEmitter<PlaylistsChanged> for LibraryView {}
 
 impl LibraryView {
     pub fn new(store: Arc<MediaStore>, cx: &mut Context<Self>) -> Self {
@@ -1432,24 +1436,49 @@ impl LibraryView {
 
     /// The picker adds every selected song; once they are in a playlist, the selection ends.
     fn add_selected_to_playlist(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let codes: Vec<String> = self.selected_songs().iter().map(MediaItem::playlist_code).collect();
+        let selected = self.selected_songs();
+        let codes: Vec<String> = selected.iter().map(MediaItem::playlist_code).collect();
+        let metas: Vec<ym_store::OnlinePlaylistMeta> = selected
+            .iter()
+            .filter(|song| song.id <= 0 || song.uri.starts_with("yt://"))
+            .filter_map(|song| {
+                let vid = song
+                    .youtube_vid
+                    .as_deref()
+                    .filter(|v| !v.trim().is_empty())
+                    .or_else(|| song.uri.strip_prefix("yt://video/"))?;
+                Some(ym_store::OnlinePlaylistMeta {
+                    code: song.playlist_code(),
+                    title: if song.title.trim().is_empty() { vid.to_owned() } else { song.title.clone() },
+                    artist: song.artist.clone(),
+                    thumbnail_url: Some(format!("https://i.ytimg.com/vi/{vid}/hqdefault.jpg")),
+                    duration_ms: song.duration_ms,
+                    live: song.video_codec.as_deref() == Some("live"),
+                })
+            })
+            .collect();
         let view = cx.entity().downgrade();
         let added: Changed = Rc::new(move |_, cx| {
             view.update(cx, |view, cx| {
                 view.clear_selection(cx);
                 view.reload(cx);
+                cx.emit(PlaylistsChanged);
             })
             .ok();
         });
-        AddToLocalPlaylist::open(codes, Some(added), window, cx);
+        AddToLocalPlaylist::open_with_meta(codes, metas, Some(added), window, cx);
     }
 
     fn delete_selected(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let targets: Vec<FileTarget> = self
             .selected_songs()
             .into_iter()
+            .filter(|item| item.id > 0 && !item.uri.starts_with("yt://"))
             .map(|item| FileTarget { key: item.id.to_string(), item_id: item.id, path: PathBuf::from(&item.uri) })
             .collect();
+        if targets.is_empty() {
+            return;
+        }
         let gone: HashSet<i64> = targets.iter().map(|target| target.item_id).collect();
         let view = cx.entity().downgrade();
         let spec = DeleteSelectedSpec {
@@ -1463,6 +1492,7 @@ impl LibraryView {
                     view.playlist_selection.clear_removing(gone.clone());
                     view.folder_selection.clear_removing(gone.clone());
                     view.reload(cx);
+                    cx.emit(PlaylistsChanged);
                     cx.notify();
                 })
                 .ok();
@@ -1497,6 +1527,8 @@ impl LibraryView {
         .border_b_1()
         .border_color(border);
         if self.tab == Tab::Playlists {
+            let has_local_selected =
+                self.selected_songs().iter().any(|item| item.id > 0 && !item.uri.starts_with("yt://"));
             let remove = action_icon(
                 "selection-remove-from-playlist",
                 MaterialIcon::PlaylistRemove,
@@ -1506,7 +1538,9 @@ impl LibraryView {
             let more = self.selection_more(PLAYLIST_SELECTION_MORE, cx);
             return bar
                 .child(self.selection_focus.button(PLAYLIST_SELECTION_REMOVE, remove, cx))
-                .child(self.selection_focus.button(PLAYLIST_SELECTION_DELETE, delete, cx))
+                .when(has_local_selected, |bar| {
+                    bar.child(self.selection_focus.button(PLAYLIST_SELECTION_DELETE, delete, cx))
+                })
                 .child(self.selection_focus.button(PLAYLIST_SELECTION_ADD_TO_PLAYLIST, add, cx))
                 .child(self.selection_focus.wrap(PLAYLIST_SELECTION_MORE, more, cx))
                 .into_any_element();
@@ -1741,7 +1775,10 @@ impl SongMenuHost for LibraryView {
                 })
                 .detach();
             }
-            SongAction::Changed => self.reload(cx),
+            SongAction::Changed => {
+                self.reload(cx);
+                cx.emit(PlaylistsChanged);
+            }
         }
     }
 

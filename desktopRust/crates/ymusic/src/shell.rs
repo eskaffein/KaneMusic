@@ -554,6 +554,14 @@ impl Shell {
                     shell.now_playing_open = false;
                     shell.pending_signin = true;
                 }
+                NowPlayingEvent::LikedChanged => {
+                    if let Some(library) = &shell.library {
+                        library.update(cx, |library, cx| library.reload(cx));
+                    }
+                    if let Some(discover) = &shell.discover_playlists {
+                        discover.update(cx, |discover, cx| discover.reload(cx));
+                    }
+                }
             }
             cx.notify();
         });
@@ -1183,7 +1191,13 @@ impl Shell {
             let item = event.0.clone();
             shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx));
         });
-        self._subscriptions.extend([play, queue, radio]);
+        let changed = cx.subscribe(&view, |shell, _, _: &crate::library::PlaylistsChanged, cx| {
+            shell.now_playing.update(cx, |np, cx| np.reload_liked(cx));
+            if let Some(discover) = &shell.discover_playlists {
+                discover.update(cx, |discover, cx| discover.reload(cx));
+            }
+        });
+        self._subscriptions.extend([play, queue, radio, changed]);
         self.library = Some(view.clone());
         view
     }
@@ -1208,7 +1222,13 @@ impl Shell {
             let item = event.0.clone();
             shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx));
         });
-        self._subscriptions.extend([play, queue, radio]);
+        let changed = cx.subscribe(&view, |shell, _, _: &crate::library::PlaylistsChanged, cx| {
+            shell.now_playing.update(cx, |np, cx| np.reload_liked(cx));
+            if let Some(library) = &shell.library {
+                library.update(cx, |library, cx| library.reload(cx));
+            }
+        });
+        self._subscriptions.extend([play, queue, radio, changed]);
         self.discover_playlists = Some(view.clone());
         view
     }

@@ -102,6 +102,7 @@ const TOP_BAR: f32 = 40.;
 pub enum NowPlayingEvent {
     Close,
     Download(DownloadTarget),
+    LikedChanged,
     OpenSpeedPitch,
     OpenEqualizer,
     /// A playback failure wants a signed-in viewer.
@@ -1470,6 +1471,30 @@ impl NowPlaying {
         });
         cx.spawn(async move |this, cx| {
             if let Some(Ok(Some((playlist_id, codes)))) = task.await {
+                let _ = this.update(cx, |view, cx| {
+                    view.liked_playlist_id = Some(playlist_id);
+                    view.liked_codes = codes;
+                    cx.emit(NowPlayingEvent::LikedChanged);
+                    cx.notify();
+                });
+            }
+        })
+        .detach();
+    }
+
+    pub fn reload_liked(&mut self, cx: &mut Context<Self>) {
+        let graph = cx.global::<AppGraph>();
+        let (store, settings) = (graph.media.clone(), graph.settings.clone());
+        let load = crate::graph::on_core(cx, async move {
+            tokio::task::spawn_blocking(move || {
+                let playlist = crate::library_playlist::ensure_liked_songs_playlist(&store, settings.as_ref()).ok()?;
+                let codes = store.playlist_codes(playlist.id).ok()?.into_iter().collect::<std::collections::HashSet<_>>();
+                Some((playlist.id, codes))
+            })
+            .await
+        });
+        cx.spawn(async move |this, cx| {
+            if let Some(Ok(Some((playlist_id, codes)))) = load.await {
                 let _ = this.update(cx, |view, cx| {
                     view.liked_playlist_id = Some(playlist_id);
                     view.liked_codes = codes;

@@ -852,6 +852,7 @@ impl ArrangePlaylist {
                 } else {
                     song.youtube_vid
                         .as_deref()
+                        .or_else(|| song.uri.strip_prefix("yt://video/"))
                         .or_else(|| item.code.strip_prefix("yt:"))
                         .map(|vid| crate::local_art::youtube_art_url(vid).into())
                 },
