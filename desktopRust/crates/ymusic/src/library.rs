@@ -1859,29 +1859,47 @@ pub fn grid_rows(cells: Vec<AnyElement>, columns: usize) -> Vec<AnyElement> {
     rows
 }
 
-/// A local song cell (thumbnail, title, artist · album, a More menu) that plays through `play`. With
-/// `select`, a long press or ⋮ → Select starts its list's multi-select, which swaps the ⋮ for a
-/// checkbox.
-pub fn song_cell<V: SongMenuHost>(
-    focus: &FocusList,
+#[derive(Clone, Copy)]
+struct FeedPlaylistLayout {
+    columns: usize,
+    margin: f32,
+    gutter: f32,
+    square: bool,
+    wide: bool,
+    compact_title: bool,
+}
+
+impl FeedPlaylistLayout {
+    fn for_width(width: f32) -> Self {
+        const FEED_CARD_MIN: f32 = 270.;
+        const FEED_GRID_MIN: f32 = 2. * FEED_CARD_MIN + 8. + 2. * 16.;
+        let (margin, gutter) = if width >= 840. { (24., 16.) } else { (16., 8.) };
+        let columns = if width < FEED_GRID_MIN {
+            1
+        } else {
+            (((width - 2. * margin + gutter) / (FEED_CARD_MIN + gutter)).floor() as usize).max(2)
+        };
+        let square = width < 320.;
+        let wide = columns == 1 && !square;
+        let compact_title = width < 360.;
+        Self { columns, margin, gutter, square, wide, compact_title }
+    }
+
+    fn inset(&self) -> f32 {
+        self.gutter / 2.
+    }
+}
+
+fn build_song_item_menu<V: SongMenuHost>(
     index: usize,
     item: &MediaItem,
-    play: fn(&mut V, usize, &mut Context<V>),
     menu: SongMenu,
     select: Option<SongSelect>,
-    cx: &mut Context<V>,
-) -> AnyElement {
-    let theme = cx.theme().clone();
-    let detail = [item.artist.clone(), item.album.clone()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
-    let label = [Some(item.title.clone()), item.artist.clone(), item.duration_ms.map(clock)]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(", ");
+    cx: &Context<V>,
+) -> ItemMenu {
     let view = cx.entity().downgrade();
     let song = item.clone();
-    let more = action_icon(("song-more", index), MaterialIcon::MoreVert, t(Str::CdMore));
-    let menu = ItemMenu::new(move |menu_list, _, cx| {
+    ItemMenu::new(move |menu_list, _, cx| {
         let local = QueueItem::from_local(&song);
         let path = PathBuf::from(&song.uri);
         let act = {
@@ -2076,8 +2094,283 @@ pub fn song_cell<V: SongMenuHost>(
                     view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
                 }))
             })
-    });
-    let more = menu.dropdown(focus.menu_button(index, more, cx), Anchor::TopRight);
+    })
+}
+
+fn finish_song_cell<V: SongMenuHost>(
+    cell: Stateful<Div>,
+    index: usize,
+    select: Option<SongSelect>,
+    menu: &ItemMenu,
+    cx: &mut Context<V>,
+) -> AnyElement {
+    let selecting = select.is_some_and(|select| select.selecting);
+    let checked = select.is_some_and(|select| select.checked);
+    if select.is_none() {
+        return on_right_click(cell, Some(menu)).into_any_element();
+    }
+    let cell = cell
+        .when(checked, |cell| cell.bg(crate::selection::selected_fill(cx)))
+        .on_mouse_down(
+            MouseButton::Left,
+            cx.listener(move |view, event: &MouseDownEvent, _, cx| {
+                view.song_select(SongSelectInput::Press(index, event.position), cx)
+            }),
+        )
+        .on_mouse_move(cx.listener(|view, event: &MouseMoveEvent, _, cx| {
+            if event.pressed_button == Some(MouseButton::Left) {
+                view.song_select(SongSelectInput::Moved(event.position), cx);
+            }
+        }))
+        .on_mouse_up(MouseButton::Left, cx.listener(|view, _, _, cx| view.song_select(SongSelectInput::Released, cx)))
+        .on_mouse_up_out(
+            MouseButton::Left,
+            cx.listener(|view, _, _, cx| view.song_select(SongSelectInput::Released, cx)),
+        );
+    on_right_click(cell, (!selecting).then_some(menu)).into_any_element()
+}
+
+/// Android's `FeedListItem` & `FeedGridCard` for items inside Liked Songs and user playlists:
+/// 92×92 square thumb below 320px, 160×90 (16:9) thumb below 580px, and 16:9 grid cards from 580px.
+fn playlist_song_cell<V: SongMenuHost>(
+    focus: &FocusList,
+    index: usize,
+    item: &MediaItem,
+    layout: FeedPlaylistLayout,
+    play: fn(&mut V, usize, &mut Context<V>),
+    menu: SongMenu,
+    select: Option<SongSelect>,
+    cx: &mut Context<V>,
+) -> AnyElement {
+    let theme = cx.theme().clone();
+    let detail = [item.artist.clone(), item.album.clone()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+    let is_live = item.video_codec.as_deref() == Some("live");
+    let badge_text = if is_live {
+        Some(t(Str::BadgeLive).to_owned())
+    } else {
+        item.duration_ms.filter(|&d| d > 0).map(clock)
+    };
+    let label = [Some(item.title.clone()), item.artist.clone(), badge_text.clone()]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(", ");
+    let art: Option<SharedString> = if item.id > 0 {
+        Some(crate::local_art::local_art_url(item.id).into())
+    } else {
+        item.youtube_vid.as_deref().map(|vid| crate::local_art::youtube_art_url(vid).into())
+    };
+    let item_menu = build_song_item_menu(index, item, menu, select, cx);
+    let more_btn = action_icon(("song-more", index), MaterialIcon::MoreVert, t(Str::CdMore));
+    let more = item_menu.dropdown(focus.menu_button(index, more_btn, cx), Anchor::TopRight);
+    let selecting = select.is_some_and(|select| select.selecting);
+    let checked = select.is_some_and(|select| select.checked);
+
+    if layout.columns > 1 {
+        let inset = layout.inset();
+        let trailing = if selecting {
+            crate::selection::check(
+                focus,
+                index,
+                ("song-check", index),
+                item.title.clone(),
+                checked,
+                move |view: &mut V, cx| view.song_select(SongSelectInput::Toggle(index), cx),
+                cx,
+            )
+        } else {
+            own_press(div().child(more))
+        };
+        let thumbnail = div()
+            .relative()
+            .w_full()
+            .aspect_ratio(16. / 9.)
+            .rounded(px(5.))
+            .overflow_hidden()
+            .bg(theme.secondary)
+            .flex()
+            .items_center()
+            .justify_center()
+            .child(art_or_icon(Icon::new(MaterialIcon::MusicNote), art, px(28.), 5., cx))
+            .when_some(badge_text, |frame, text| {
+                frame.child(
+                    div()
+                        .absolute()
+                        .bottom_1()
+                        .right_1()
+                        .px(px(5.))
+                        .py(px(2.))
+                        .rounded(px(3.))
+                        .bg(black().opacity(0.75))
+                        .text_xs()
+                        .font_semibold()
+                        .text_color(white())
+                        .child(text),
+                )
+            });
+        let trailing_slot = {
+            let slot = div().mt(px(5.)).child(trailing);
+            if ym_i18n::is_rtl() { slot.ml(px(-inset)) } else { slot.mr(px(-inset)) }
+        };
+        let card = focus
+            .item(
+                index,
+                list_item(v_flex().id(("playlist-card", index)), index)
+                    .aria_label(label)
+                    .when(selecting, |cell| cell.aria_selected(checked)),
+                cx,
+            )
+            .flex_1()
+            .min_w_0()
+            .p(px(inset))
+            .rounded(px(10.))
+            .cursor_pointer()
+            .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
+            .child(thumbnail)
+            .child(
+                h_flex()
+                    .pt_2()
+                    .items_start()
+                    .child(
+                        v_flex()
+                            .flex_1()
+                            .min_w_0()
+                            .gap_1()
+                            .child(
+                                div()
+                                    .text_size(px(12.5))
+                                    .font_semibold()
+                                    .line_height(px(15.6))
+                                    .line_clamp(2)
+                                    .child(item.title.clone()),
+                            )
+                            .when(!detail.is_empty(), |column| {
+                                column.child(
+                                    div()
+                                        .text_size(px(11.))
+                                        .text_color(theme.muted_foreground)
+                                        .truncate()
+                                        .child(detail),
+                                )
+                            }),
+                    )
+                    .child(trailing_slot),
+            )
+            .on_click(cx.listener(move |view, _, _, cx| play(view, index, cx)));
+        return finish_song_cell(card, index, select, &item_menu, cx);
+    }
+
+    let trailing = if selecting {
+        crate::selection::check(
+            focus,
+            index,
+            ("song-check", index),
+            item.title.clone(),
+            checked,
+            move |view: &mut V, cx| view.song_select(SongSelectInput::Toggle(index), cx),
+            cx,
+        )
+    } else {
+        own_press(div().pt(px(2.)).child(more))
+    };
+    let (thumb_w, thumb_h) = if layout.square { (92., 92.) } else { (160., 90.) };
+    let thumbnail = div()
+        .relative()
+        .w(px(thumb_w))
+        .h(px(thumb_h))
+        .flex_shrink_0()
+        .rounded(px(6.))
+        .overflow_hidden()
+        .bg(theme.secondary)
+        .flex()
+        .items_center()
+        .justify_center()
+        .child(art_or_icon(Icon::new(MaterialIcon::MusicNote), art, px(24.), 6., cx))
+        .when_some(badge_text, |frame, text| {
+            frame.child(
+                div()
+                    .absolute()
+                    .bottom_1()
+                    .right_1()
+                    .px(px(5.))
+                    .py(px(2.))
+                    .rounded(px(3.))
+                    .bg(black().opacity(0.75))
+                    .text_xs()
+                    .font_semibold()
+                    .text_color(white())
+                    .child(text),
+            )
+        });
+    let title_size = if layout.compact_title { 12.5 } else { 13.5 };
+    let title_line = if layout.compact_title { 16. } else { 17.5 };
+    let cell = focus
+        .item(
+            index,
+            list_item(h_flex().id(("local-item", index)), index)
+                .aria_label(label)
+                .when(selecting, |cell| cell.aria_selected(checked)),
+            cx,
+        )
+        .pl_4()
+        .pr_1()
+        .py_2()
+        .gap_4()
+        .items_start()
+        .cursor_pointer()
+        .rounded(px(10.))
+        .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
+        .child(thumbnail)
+        .child(
+            v_flex()
+                .flex_1()
+                .min_w_0()
+                .child(
+                    div()
+                        .text_size(px(title_size))
+                        .font_semibold()
+                        .line_height(px(title_line))
+                        .line_clamp(if layout.wide { 3 } else { 2 })
+                        .child(item.title.clone()),
+                )
+                .when(!detail.is_empty(), |column| {
+                    column.child(
+                        div()
+                            .pt_1()
+                            .text_size(px(11.5))
+                            .text_color(theme.muted_foreground)
+                            .line_clamp(2)
+                            .child(detail),
+                    )
+                }),
+        )
+        .child(trailing)
+        .on_click(cx.listener(move |view, _, _, cx| play(view, index, cx)));
+    finish_song_cell(cell, index, select, &item_menu, cx)
+}
+
+/// A local song cell (thumbnail, title, artist · album, a More menu) that plays through `play`. With
+/// `select`, a long press or ⋮ → Select starts its list's multi-select, which swaps the ⋮ for a
+/// checkbox.
+pub fn song_cell<V: SongMenuHost>(
+    focus: &FocusList,
+    index: usize,
+    item: &MediaItem,
+    play: fn(&mut V, usize, &mut Context<V>),
+    menu: SongMenu,
+    select: Option<SongSelect>,
+    cx: &mut Context<V>,
+) -> AnyElement {
+    let theme = cx.theme().clone();
+    let detail = [item.artist.clone(), item.album.clone()].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+    let label = [Some(item.title.clone()), item.artist.clone(), item.duration_ms.map(clock)]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(", ");
+    let item_menu = build_song_item_menu(index, item, menu, select, cx);
+    let more_btn = action_icon(("song-more", index), MaterialIcon::MoreVert, t(Str::CdMore));
+    let more = item_menu.dropdown(focus.menu_button(index, more_btn, cx), Anchor::TopRight);
     let selecting = select.is_some_and(|select| select.selecting);
     let checked = select.is_some_and(|select| select.checked);
     let trailing = if selecting {
@@ -2145,28 +2438,7 @@ pub fn song_cell<V: SongMenuHost>(
             )
             .child(trailing)
             .on_click(cx.listener(move |view, _, _, cx| play(view, index, cx)));
-    if select.is_none() {
-        return on_right_click(cell, Some(&menu)).into_any_element();
-    }
-    let cell = cell
-        .when(checked, |cell| cell.bg(crate::selection::selected_fill(cx)))
-        .on_mouse_down(
-            MouseButton::Left,
-            cx.listener(move |view, event: &MouseDownEvent, _, cx| {
-                view.song_select(SongSelectInput::Press(index, event.position), cx)
-            }),
-        )
-        .on_mouse_move(cx.listener(|view, event: &MouseMoveEvent, _, cx| {
-            if event.pressed_button == Some(MouseButton::Left) {
-                view.song_select(SongSelectInput::Moved(event.position), cx);
-            }
-        }))
-        .on_mouse_up(MouseButton::Left, cx.listener(|view, _, _, cx| view.song_select(SongSelectInput::Released, cx)))
-        .on_mouse_up_out(
-            MouseButton::Left,
-            cx.listener(|view, _, _, cx| view.song_select(SongSelectInput::Released, cx)),
-        );
-    on_right_click(cell, (!selecting).then_some(&menu)).into_any_element()
+    finish_song_cell(cell, index, select, &item_menu, cx)
 }
 
 fn more_button(id: impl Into<ElementId>) -> Button {
@@ -2927,8 +3199,17 @@ impl Render for LibraryView {
             (Tab::Folders, _) => Some(&self.folder_selection),
             _ => None,
         };
+        let is_user_playlist =
+            self.tab == Tab::Playlists && matches!(self.open_playlist, Some(OpenPlaylist::User(_)));
+        let feed_layout = FeedPlaylistLayout::for_width(width);
         let song_count = shown.len();
-        let song_grid_columns = if grid { song_columns } else { 1 };
+        let song_grid_columns = if is_user_playlist {
+            feed_layout.columns
+        } else if grid {
+            song_columns
+        } else {
+            1
+        };
         let kept: Vec<usize> = song_stops.kept().into_iter().map(|position| position / song_grid_columns).collect();
         let song_focus = &self.song_focus;
         let song_block = self.song_rows.render(song_count.div_ceil(song_grid_columns), 0., kept, window, |line| {
@@ -2938,11 +3219,33 @@ impl Render for LibraryView {
                         selecting,
                         checked: selecting && selection.contains(&shown[index].id),
                     });
-                    song_cell(song_focus, index, &shown[index], Self::play, menu, select, cx)
+                    if is_user_playlist {
+                        playlist_song_cell(
+                            song_focus,
+                            index,
+                            &shown[index],
+                            feed_layout,
+                            Self::play,
+                            menu,
+                            select,
+                            cx,
+                        )
+                    } else {
+                        song_cell(song_focus, index, &shown[index], Self::play, menu, select, cx)
+                    }
                 })
                 .collect();
             if song_grid_columns == 1 {
                 cells.into_iter().next().unwrap_or_else(|| div().into_any_element())
+            } else if is_user_playlist {
+                let inset = feed_layout.inset();
+                let edge_pad = (feed_layout.margin - inset - if grid { GRID_PADDING } else { 0. }).max(0.);
+                let row_bottom = (16. - 2. * inset).max(0.);
+                grid_rows(cells, song_grid_columns)
+                    .into_iter()
+                    .next()
+                    .map(|row| div().w_full().px(px(edge_pad)).pb(px(row_bottom)).child(row).into_any_element())
+                    .unwrap_or_else(|| div().into_any_element())
             } else {
                 grid_rows(cells, song_grid_columns).into_iter().next().unwrap_or_else(|| div().into_any_element())
             }
