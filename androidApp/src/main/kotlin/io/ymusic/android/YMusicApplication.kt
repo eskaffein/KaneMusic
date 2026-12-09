@@ -23,6 +23,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -160,11 +161,11 @@ import java.lang.ref.WeakReference
 import kotlin.math.roundToInt
 
 /**
-- The PROCESS-scoped half of the app graph: everything that must exist exactly once no matter how
-- many times the Activity is recreated. AppHttpClients is the load-bearing member — a second
-- instance would open a second okhttp Cache over the same directory, which corrupts it (see its
-- KDoc) — but the engine manager, media store, settings and image loader equally have no business
-- dying with a rotation.
+ * The PROCESS-scoped half of the app graph: everything that must exist exactly once no matter how
+ * many times the Activity is recreated. AppHttpClients is the load-bearing member — a second
+ * instance would open a second okhttp Cache over the same directory, which corrupts it (see its
+ * KDoc) — but the engine manager, media store, settings and image loader equally have no business
+ * dying with a rotation.
  */
 class SharedServices(
     val http: AppHttpClients,
@@ -231,9 +232,9 @@ class YMusicApplication : Application() {
     val widgets: PlayerWidgets by lazy { PlayerWidgets(this, appScope, rootLogger.fork("widgets")) }
 
     /** The current Activity's folder pick (a SAF tree, or a `file://` folder where the device has no tree
--  picker), registered while it lives. The graph is app-scoped but a pick needs an Activity; a scan is
--  always user-driven, so one is up when this runs. `writable` = only a folder the app can write into may be
--  chosen (the download location). */
+     * picker), registered while it lives. The graph is app-scoped but a pick needs an Activity; a scan is
+     * always user-driven, so one is up when this runs. `writable` = only a folder the app can write into may be
+     * chosen (the download location). */
     @Volatile var folderPicker: (suspend (writable: Boolean) -> Uri?)? = null
 
     /** The picks [folderPicker] is waiting on; outlives the Activity that launched the picker. */
@@ -264,17 +265,51 @@ class YMusicApplication : Application() {
     // For onTrimMemory, which cannot await the deferred; set once the build completes.
     @Volatile private var builtImageLoader: ImageLoader? = null
 
-    /** Built off-main on FIRST await, not in onCreate — the first CookieManager.getInstance()
--  alone initializes the whole WebView provider, which froze a slow device for seconds. */
-    val services: Deferred<SharedServices> by lazy { scope.async { buildServices() } }
+    private val buildLock = Any()
 
-    private var builtGraph: Deferred<AppGraph>? = null
+    @Volatile private var builtServices: Deferred<SharedServices>? = null
 
-    /** Single-flight graph build over [services]; call from the main thread. Playback must outlive
--  the Activity (the [PlaybackService] mirrors the player into a MediaSession after the UI is
--  gone), so the player and its video container live here, against the application context. */
-    fun graphAsync(): Deferred<AppGraph> =
-        builtGraph ?: appScope.async { buildGraph() }.also { builtGraph = it }
+    /** Built off-main on FIRST await, not in onCreate — resets on failure so transient WebView
+     * provider updates do not poison the process forever. */
+    val services: Deferred<SharedServices>
+        get() = servicesAsync()
+
+    fun servicesAsync(): Deferred<SharedServices> {
+        builtServices?.takeIf { !it.isCancelled }?.let { return it }
+        return synchronized(buildLock) {
+            builtServices?.takeIf { !it.isCancelled }?.let { return@synchronized it }
+            scope.async {
+                try {
+                    buildServices()
+                } catch (t: Throwable) {
+                    synchronized(buildLock) {
+                        builtServices = null
+                    }
+                    throw t
+                }
+            }.also { builtServices = it }
+        }
+    }
+
+    @Volatile private var builtGraph: Deferred<AppGraph>? = null
+
+    /** Single-flight graph build over [services]; resets on failure so transient errors recover. */
+    fun graphAsync(): Deferred<AppGraph> {
+        builtGraph?.takeIf { !it.isCancelled }?.let { return it }
+        return synchronized(buildLock) {
+            builtGraph?.takeIf { !it.isCancelled }?.let { return@synchronized it }
+            appScope.async {
+                try {
+                    buildGraph()
+                } catch (t: Throwable) {
+                    synchronized(buildLock) {
+                        builtGraph = null
+                    }
+                    throw t
+                }
+            }.also { builtGraph = it }
+        }
+    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -284,7 +319,7 @@ class YMusicApplication : Application() {
     }
 
     /** Device facts every engine sees in `versions`: the real display for YouTube's quality cap, the
--  rest for device-specific fixes in a remote bundle. */
+     * rest for device-specific fixes in a remote bundle. */
     private fun hostVersions(): Map<String, Any> {
         val metrics = DisplayMetrics()
         @Suppress("DEPRECATION") // getRealMetrics: the whole display, which is what a browser's screen reports
@@ -560,17 +595,34 @@ class YMusicApplication : Application() {
         widgets.attach(graph)
         graph.pruneUngrantedFolders?.let { prune -> scope.launch { prune() } }
         scope.launch { StartupCleanups(this@YMusicApplication, graph.settings, rootLogger).run() }
-        // Same pattern for downloads: any change that (re)starts work also (re)starts the
-        // dataSync foreground host; the service winds itself down when the queue drains. Enqueue
-        // and resume are user actions with the app foregrounded, so FGS-start is permitted.
+        // Same pattern for downloads: only new tasks or non-active -> active transitions start the
+        // dataSync foreground host so state transitions within an active task do not spam FGS starts.
         graph.downloads?.let { downloads ->
             appScope.launch {
+                val activeTaskIds = downloads.snapshot()
+                    .filter { it.state.isActive }
+                    .mapTo(HashSet()) { it.id }
                 downloads.changes.collect { change ->
-                    val startsWork = change is DownloadChange.Added ||
-                        (
-                            change is DownloadChange.StateChanged &&
-                                change.state.isActive
-                            )
+                    val startsWork = when (change) {
+                        is DownloadChange.Added -> {
+                            if (change.task.state.isActive) activeTaskIds.add(change.task.id) else activeTaskIds.remove(change.task.id)
+                            change.task.state.isActive
+                        }
+                        is DownloadChange.StateChanged -> {
+                            val wasActive = activeTaskIds.contains(change.id)
+                            if (change.state.isActive) activeTaskIds.add(change.id) else activeTaskIds.remove(change.id)
+                            !wasActive && change.state.isActive
+                        }
+                        is DownloadChange.Completed -> {
+                            activeTaskIds.remove(change.id)
+                            false
+                        }
+                        is DownloadChange.Removed -> {
+                            activeTaskIds.remove(change.id)
+                            false
+                        }
+                        else -> false
+                    }
                     if (startsWork) {
                         try {
                             ContextCompat.startForegroundService(
@@ -728,6 +780,7 @@ class YMusicApplication : Application() {
         // Decided before the graph: a TV signs in through the phone (QR) rather than a WebView it cannot type into.
         AndroidInputMode.init(this)
         val television = AndroidInputMode.isTelevision
+        var activeVideoHost: FrameLayout? = null
         return AppGraph(
             shared.engines,
             player,
@@ -743,18 +796,22 @@ class YMusicApplication : Application() {
                 startShare(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text))
             },
             shareFile = { fileName, mimeType, writeContent ->
+                val safeName = sanitizeShareFileName(fileName)
                 val uri = withContext(Dispatchers.IO) {
                     val dir = File(cacheDir, "shared-playlists").apply { mkdirs() }
-                    dir.listFiles()?.forEach { old -> if (old.isFile) old.delete() }
-                    val outFile = File(dir, fileName)
+                    val cutoff = System.currentTimeMillis() - SHARED_FILE_RETENTION_MS
+                    dir.listFiles()?.forEach { old ->
+                        if (old.isFile && old.lastModified() < cutoff) old.delete()
+                    }
+                    val outFile = File(dir, safeName)
                     outFile.sink().buffer().use { sink -> writeContent(sink) }
                     androidx.core.content.FileProvider.getUriForFile(this@YMusicApplication, "$packageName.fileprovider", outFile)
                 }
                 val intent = Intent(Intent.ACTION_SEND).apply {
                     type = mimeType
                     putExtra(Intent.EXTRA_STREAM, uri)
-                    putExtra(Intent.EXTRA_SUBJECT, fileName)
-                    clipData = android.content.ClipData.newRawUri(fileName, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, safeName)
+                    clipData = android.content.ClipData.newRawUri(safeName, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
                 startShare(intent)
@@ -865,26 +922,44 @@ class YMusicApplication : Application() {
             devicePlaylists = AndroidDevicePlaylists(this) { permission -> permissionRequester?.invoke(permission) ?: false },
         ) { modifier ->
             // The ONE shared videoContainer is hosted at two call sites (the docked preview and Now
-            // Playing). They're logically exclusive, but across a transition frame Compose builds the
-            // new host before disposing the old one — and Android's addView does NOT auto-detach
-            // (unlike Swing/UIKit), so adding the container directly throws "child already has a
-            // parent". So each AndroidView gets its own empty host and re-parents the shared container
-            // into whichever is active, detaching from the previous parent first.
+            // Playing). Track explicit active host ownership so a closing host cannot steal the
+            // container back from the incoming host, and detach cleanly in onRelease.
             val queue by player.queue.collectAsStateWithLifecycle()
             val config by player.config.collectAsStateWithLifecycle()
             val quality by player.videoQuality.collectAsStateWithLifecycle()
             val showMse = queue.currentItem is PlayableItem.YtMedia && showsVideo(config, quality)
+            val host = androidx.compose.runtime.remember {
+                FrameLayout(this@YMusicApplication).also { activeVideoHost = it }
+            }
+            DisposableEffect(host) {
+                activeVideoHost = host
+                onDispose {
+                    if (activeVideoHost === host) {
+                        activeVideoHost = null
+                    }
+                    if (videoContainer.parent === host) {
+                        host.removeView(videoContainer)
+                    }
+                }
+            }
             AndroidView(
-                factory = { context -> FrameLayout(context) },
+                factory = { host },
                 modifier = modifier.fillMaxSize(),
-                update = { host ->
-                    if (videoContainer.parent !== host) {
+                update = { view ->
+                    if (activeVideoHost === view && videoContainer.parent !== view) {
                         (videoContainer.parent as? ViewGroup)?.removeView(videoContainer)
-                        host.addView(videoContainer)
+                        view.addView(videoContainer)
                         mseBridge.reattach(mseTexture)
                     }
-                    mseTexture.visibility = if (showMse) View.VISIBLE else View.GONE
-                    if (showMse) mseTexture.bringToFront()
+                    if (activeVideoHost === view) {
+                        mseTexture.visibility = if (showMse) View.VISIBLE else View.GONE
+                        if (showMse) mseTexture.bringToFront()
+                    }
+                },
+                onRelease = { view ->
+                    if (videoContainer.parent === view) {
+                        view.removeView(videoContainer)
+                    }
                 },
             )
         }
@@ -912,10 +987,10 @@ class YMusicApplication : Application() {
     }
 
     /** Whether the document at [uri] is still there. A vanished file, or one under a vanished folder, comes
--  back as FileNotFoundException / IllegalArgumentException("Missing file for …") / IllegalStateException
--  ("File has no filepath"), zero rows, or a null cursor (DocumentsProvider.query swallows its
--  FileNotFoundException) — but null also means the provider is unreachable, which proves nothing. A
--  document we may no longer read (SecurityException) counts as gone too: its row is cleared either way. */
+     * back as FileNotFoundException / IllegalArgumentException("Missing file for …") / IllegalStateException
+     * ("File has no filepath"), zero rows, or a null cursor (DocumentsProvider.query swallows its
+     * FileNotFoundException) — but null also means the provider is unreachable, which proves nothing. A
+     * document we may no longer read (SecurityException) counts as gone too: its row is cleared either way. */
     private fun documentExists(uri: android.net.Uri): Boolean = try {
         contentResolver.query(uri, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID), null, null, null)
             ?.use { it.count > 0 }
@@ -1007,7 +1082,7 @@ class YMusicApplication : Application() {
     }
 
     /** Pick a folder and register it as a Library bucket (no media scan — works even when empty),
--  returning its uri. Used to choose a download location. */
+     * returning its uri. Used to choose a download location. */
     private suspend fun pickAndRegisterFolder(store: BetterMediaStore): String? {
         val treeUri = folderPicker?.invoke(true) ?: return null
         return registerFolder(store, treeUri)
@@ -1048,7 +1123,7 @@ class YMusicApplication : Application() {
     }
 
     /** Soft-deletes each Library root whose SAF tree grant is gone (revoked, or restored from a backup made on
--  another install); picking the folder again re-grants it and the scan revives its rows. */
+     * another install); picking the folder again re-grants it and the scan revives its rows. */
     private suspend fun pruneUngrantedFolders(store: BetterMediaStore) {
         val ungranted = withContext(Dispatchers.IO) {
             store.childBuckets(null).filter { bucket ->
@@ -1065,13 +1140,17 @@ class YMusicApplication : Application() {
     }
 
     /** Scans each root [uris] into [store] via SAF + the bundled ffmpeg (content:// proxied over ymix),
--  reporting the running file count and returning the combined result. */
+     * reporting the running file count and returning the combined result. */
     private suspend fun scanUris(store: BetterMediaStore, uris: List<Uri>, onProgress: (Int) -> Unit): ScanResult {
-        val ffmpeg = File(applicationInfo.nativeLibraryDir, "libffmpeg.so").absolutePath
+        val ffmpegFile = File(applicationInfo.nativeLibraryDir, "libffmpeg.so")
+        if (!ffmpegFile.exists()) {
+            rootLogger.fork("library-scan").log(Logger.Level.ERROR, "bundled libffmpeg.so missing at ${ffmpegFile.absolutePath}")
+            return ScanResult.Done(0, 0, 0, 0, uris.size)
+        }
         val scanner = MediaScanner.create(
             store,
             SafDocumentsProvider(applicationContext),
-            FfmpegMetadataExtractor(FfmpegMetadataGetter(ffmpeg, AndroidFfInputResolver(contentResolver))),
+            FfmpegMetadataExtractor(FfmpegMetadataGetter(ffmpegFile.absolutePath, AndroidFfInputResolver(contentResolver))),
         )
         var scanned = 0
         var added = 0
@@ -1102,10 +1181,15 @@ class YMusicApplication : Application() {
     }
 }
 
+private fun sanitizeShareFileName(fileName: String): String =
+    fileName.replace(Regex("[/\\\\:*?\"<>|]"), "_")
+        .trim()
+        .ifEmpty { "playlist.m3u" }
+
 /**
-- Hands the TextureView window to [MsePlayer]. MiniPlayer ↔ Now Playing re-parents the same
-- TextureView; releasing the SurfaceTexture there tears MediaCodec and glitches audio. Keep the
-- producer and restore it after re-attach (`setSurfaceTexture`); only bind MediaCodec once.
+ * Hands the TextureView window to [MsePlayer]. MiniPlayer ↔ Now Playing re-parents the same
+ * TextureView; releasing the SurfaceTexture there tears MediaCodec and glitches audio. Keep the
+ * producer and restore it after re-attach (`setSurfaceTexture`); only bind MediaCodec once.
  */
 private fun showsYoutubeVideo(player: Player): Boolean =
     player.queue.value.currentItem is PlayableItem.YtMedia && showsVideo(player.config.value, player.videoQuality.value)
@@ -1168,6 +1252,8 @@ private class MseSurfaceBridge(private val textureView: TextureView, private val
                     "available=${textureView.isAvailable} ownTexture=${textureView.surfaceTexture === texture} " +
                     "view=${textureView.width}x${textureView.height} video=${status.videoSize}",
             )
+            reattach(textureView)
+            pending?.let { player?.setVideoSurface(MseVideoSurface(it)) }
         } else if (delta > 0L && stalledSinceMs != 0L) {
             log.log(Logger.Level.INFO, "frames resumed after ${now - stalledSinceMs}ms")
             stalledSinceMs = 0L
@@ -1208,5 +1294,6 @@ private class MseSurfaceBridge(private val textureView: TextureView, private val
     }
 }
 
+private const val SHARED_FILE_RETENTION_MS = 5 * 60_000L
 private const val FEEDBACK_LOG_NAME = "ymusic-log.txt.gz"
 private const val FEEDBACK_EXPORT_TIMEOUT_MS = 15_000L
