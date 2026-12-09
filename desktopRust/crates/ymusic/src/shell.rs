@@ -322,7 +322,7 @@ impl DiscoverTab {
             DiscoverTab::Trending => Icon::new(MaterialIcon::MusicNoteOutlined),
             DiscoverTab::Recommended => Icon::new(MaterialIcon::StarBorder),
             DiscoverTab::TopTracks => auto_mirrored(MaterialIcon::TrendingUpOutlined),
-            DiscoverTab::Playlists => auto_mirrored(MaterialIcon::PlaylistPlay),
+            DiscoverTab::Playlists => auto_mirrored(MaterialIcon::QueueMusicOutlined),
         }
     }
 

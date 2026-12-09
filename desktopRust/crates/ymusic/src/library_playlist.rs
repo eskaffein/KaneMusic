@@ -253,7 +253,7 @@ impl Render for AddToLocalPlaylist {
                     let playlist = &playlists[index];
                     let row = pick_row(
                         ("local-playlist", index),
-                        auto_mirrored(MaterialIcon::PlaylistPlay),
+                        auto_mirrored(MaterialIcon::QueueMusicOutlined),
                         playlist.name.clone(),
                         false,
                         cx,
