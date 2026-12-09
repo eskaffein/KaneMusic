@@ -1,11 +1,13 @@
 package io.ymusic.android
 
+import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -33,10 +35,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -88,15 +94,18 @@ class DownloadForegroundService : Service() {
     private var downloads: DownloadService? = null
     private var imageLoader: ImageLoader? = null
     private var foreground = false
+    private var timedOut = false
+    private var lastStartId = -1
     private var wakeLock: PowerManager.WakeLock? = null
     private var wifiLock: WifiManager.WifiLock? = null
 
     /** Cards this run owns: active-task id → last rendered signature. Leaving the active set
-     *  removes the entry (after the one dismissible morph). */
+     * removes the entry (after the one dismissible morph). */
     private val owned = HashMap<String, Int>()
 
     /** Loaded thumbnails by owned-task id (null = load in flight). */
     private val icons = HashMap<String, Bitmap?>()
+    private val iconUpdates = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
     /** What this run produced, for the drained-queue summary. */
     private var completedRun = 0
@@ -115,11 +124,27 @@ class DownloadForegroundService : Service() {
         log = (application as YMusicApplication).rootLogger.fork("download-service")
         createChannel()
         serviceScope.launch {
-            val graph = (application as YMusicApplication).graphAsync().await()
-            val downloads = graph.downloads ?: run { stopSelf(); return@launch }
+            val graph = try {
+                (application as YMusicApplication).graphAsync().await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log?.fork("init")?.captureError(e)
+                finish()
+                return@launch
+            }
+            val downloads = graph.downloads ?: run {
+                finish()
+                return@launch
+            }
             this@DownloadForegroundService.downloads = downloads
             imageLoader = graph.imageLoader
-            DownloadTasksAggregator({ downloads.snapshot() }, downloads.changes).tasks
+            var latestTasks: List<DownloadTask> = emptyList()
+            merge(
+                DownloadTasksAggregator({ downloads.snapshot() }, downloads.changes).tasks
+                    .onEach { latestTasks = it },
+                iconUpdates.map { latestTasks },
+            )
                 .conflate()
                 .collect { tasks ->
                     render(tasks)
@@ -130,6 +155,7 @@ class DownloadForegroundService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
         if (intent?.action == ACTION_PAUSE_ALL) {
             // Arrives via the notification action on an already-started service — no foreground
             // contract to honor. The collector sees the states flip and winds the service down.
@@ -139,10 +165,27 @@ class DownloadForegroundService : Service() {
         // The startForegroundService contract: enter foreground now; the collector replaces this
         // placeholder with real progress (or finishes) as soon as the graph is up. Every task turning
         // active restarts the service; once foreground there is no contract left (AMS drops fgRequired).
-        if (!foreground) {
-            startForeground(SUMMARY_NOTIFICATION_ID, placeholderSummary())
-            summaryPostedAt = SystemClock.uptimeMillis()
-            foreground = true
+        if (!foreground && !timedOut) {
+            try {
+                ServiceCompat.startForeground(
+                    this,
+                    SUMMARY_NOTIFICATION_ID,
+                    placeholderSummary(),
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                    } else {
+                        0
+                    },
+                )
+                summaryPostedAt = SystemClock.uptimeMillis()
+                foreground = true
+            } catch (e: Exception) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+                    log?.fork("fgs")?.log(Logger.Level.WARN, "foreground promotion denied by system", e)
+                } else {
+                    throw e
+                }
+            }
         }
         foregroundStartsFlow.update { it + 1 }
         return START_NOT_STICKY
@@ -150,8 +193,12 @@ class DownloadForegroundService : Service() {
 
     /** Android 15's dataSync time cap: demote, never crash — the queue survives in the store. */
     override fun onTimeout(startId: Int, fgsType: Int) {
+        timedOut = true
         cancelSummary()
+        runCatching { serviceScope.cancel() }
+        releaseLocks()
         stopForegroundSafely(ServiceCompat.STOP_FOREGROUND_DETACH, log)
+        NotificationManagerCompat.from(applicationContext).cancel(SUMMARY_NOTIFICATION_ID)
         foreground = false
         stopSelf()
     }
@@ -166,6 +213,7 @@ class DownloadForegroundService : Service() {
     }
 
     private suspend fun render(tasks: List<DownloadTask>) {
+        if (timedOut) return
         val byId = tasks.associateBy { it.id }
 
         // Owned cards whose task left the active set: one dismissible morph, then forget — the
@@ -213,7 +261,7 @@ class DownloadForegroundService : Service() {
             holdLocks()
             // The summary is content-gated the same way as the cards.
             val summarySignature = owned.size * 100_000 + aggregatePermille(tasks)
-            if (!foreground || summarySignature != lastSummarySignature) {
+            if (summarySignature != lastSummarySignature) {
                 scheduleSummary(tasks)
                 lastSummarySignature = summarySignature
             }
@@ -222,15 +270,17 @@ class DownloadForegroundService : Service() {
 
     /** Posts the working summary at most once per [SUMMARY_MIN_INTERVAL_MS], always the latest. */
     private fun scheduleSummary(tasks: List<DownloadTask>) {
+        if (timedOut) return
         pendingSummary = tasks
         if (summaryJob?.isActive == true) return
         summaryJob = serviceScope.launch {
-            delay(summaryPostedAt + SUMMARY_MIN_INTERVAL_MS - SystemClock.uptimeMillis())
+            val waitMs = summaryPostedAt + SUMMARY_MIN_INTERVAL_MS - SystemClock.uptimeMillis()
+            if (waitMs > 0L) delay(waitMs)
+            if (timedOut) return@launch
             val latest = pendingSummary ?: return@launch
             pendingSummary = null
-            startForeground(SUMMARY_NOTIFICATION_ID, workingSummary(latest))
+            post(SUMMARY_NOTIFICATION_ID, workingSummary(latest))
             summaryPostedAt = SystemClock.uptimeMillis()
-            foreground = true
         }
     }
 
@@ -240,9 +290,9 @@ class DownloadForegroundService : Service() {
     }
 
     /** Queue drained: drop the foreground contract but NEVER cancel the summary while this run's
-     *  morphed cards may remain — canceling a group summary cancels its children (AOSP group
-     *  semantics). Morph it into the run's roll-up instead; remove it when this run produced
-     *  nothing dismissible. */
+     * morphed cards may remain — canceling a group summary cancels its children (AOSP group
+     * semantics). Morph it into the run's roll-up instead; remove it when this run produced
+     * nothing dismissible. */
     private fun finish() {
         cancelSummary()
         releaseLocks()
@@ -252,8 +302,16 @@ class DownloadForegroundService : Service() {
         } else {
             stopForegroundSafely(ServiceCompat.STOP_FOREGROUND_REMOVE, log)
         }
+        completedRun = 0
+        failedRun = 0
+        pausedRun = 0
+        lastSummarySignature = Int.MIN_VALUE
         foreground = false
-        stopSelf()
+        if (lastStartId >= 0) {
+            stopSelfResult(lastStartId)
+        } else {
+            stopSelf()
+        }
     }
 
     private fun post(id: Int, notification: Notification) {
@@ -270,7 +328,7 @@ class DownloadForegroundService : Service() {
     private fun childId(taskId: String): Int = CHILD_ID_BASE + (taskId.hashCode() and 0x7FFFFF)
 
     /** What an owned card renders, packed for change detection: state + bar permille + icon
-     *  presence (owned cards are ongoing, so an icon-driven re-post is invisible). */
+     * presence (owned cards are ongoing, so an icon-driven re-post is invisible). */
     private fun signature(task: DownloadTask): Int {
         val permille = ((task.progress ?: -1f) * 1000).toInt() + 1000
         val icon = if (icons[task.id] != null) 1 else 0
@@ -332,21 +390,35 @@ class DownloadForegroundService : Service() {
         DownloadState.CANCELED -> "" // never rendered
     }
 
-    /** Kick a one-time thumbnail load for an owned card; the next render tick picks it up via the
-     *  signature (icon bit) — no direct posting from the load callback. */
+    /** Kick a one-time thumbnail load for an owned card; completing the load triggers a render
+     * pass if the task is still owned so idle states (QUEUED/PAUSED) also show artwork. */
     private fun ensureIcon(task: DownloadTask) {
         val url = task.thumbnailUrl ?: return
         val loader = imageLoader ?: return
         if (icons.containsKey(task.id)) return
         icons[task.id] = null
         serviceScope.launch {
-            icons[task.id] = try {
-                loader.load(artImageRequest(url, THUMB_PX, THUMB_PX), cacheInMemory = false).asAndroidBitmap()
+            val bitmap = try {
+                loader.load(artImageRequest(url, THUMB_PX, THUMB_PX), cacheInMemory = false)
+                    .asAndroidBitmap()
+                    .let { raw ->
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && raw.config == Bitmap.Config.HARDWARE) {
+                            raw.copy(Bitmap.Config.ARGB_8888, false)
+                        } else {
+                            raw
+                        }
+                    }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 log?.debug { "download icon load failed for $url: $e" }
                 null
+            }
+            if (owned.containsKey(task.id)) {
+                icons[task.id] = bitmap
+                if (bitmap != null) {
+                    iconUpdates.tryEmit(Unit)
+                }
             }
         }
     }
@@ -382,7 +454,7 @@ class DownloadForegroundService : Service() {
         .build()
 
     /** The drained-queue roll-up of what THIS run produced ("3 finished · 1 failed · 2 paused").
-     *  Dismissing it clears the whole group — the standard "clear finished" affordance. */
+     * Dismissing it clears the whole group — the standard "clear finished" affordance. */
     private fun idleSummary(): Notification {
         val text = listOfNotNull(
             completedRun.takeIf { it > 0 }?.let { getString(R.string.downloads_summary_finished, it) },
@@ -409,8 +481,8 @@ class DownloadForegroundService : Service() {
     // ---- locks / plumbing ----
 
     /** Downloads are always network work: partial wake + high-perf wifi, held while the queue
-     *  works, released the moment it drains — no pause grace like playback, the queue state is
-     *  the whole truth here. */
+     * works, released the moment it drains — no pause grace like playback, the queue state is
+     * the whole truth here. */
     private fun holdLocks() {
         if (wakeLock == null) {
             val power = getSystemService(POWER_SERVICE) as PowerManager
@@ -436,7 +508,7 @@ class DownloadForegroundService : Service() {
     }
 
     /** Lands on the Download manager. The distinct action keeps this PendingIntent from aliasing
-     *  the playback notification's plain launch intent (filterEquals compares actions). */
+     * the playback notification's plain launch intent (filterEquals compares actions). */
     private val openAppIntent: PendingIntent by lazy {
         PendingIntent.getActivity(
             this,
