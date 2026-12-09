@@ -9,6 +9,7 @@ import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.content.IntentCompat
 import io.ymusic.remoteconfig.AppUpdate
 import io.ymusic.remoteconfig.DownloadMismatchException
 import io.ymusic.remoteconfig.RemoteConfigData
@@ -114,6 +115,15 @@ class AndroidAppUpdates(
     /** What the user asked for before being sent to grant the install permission: install, or download. */
     @Volatile private var installAfterPermission = false
 
+    /** Active PackageInstaller session id while [UpdateDownload.Installing] is in flight. */
+    @Volatile private var activeSessionId: Int = PackageInstaller.SessionParams.INVALID_ID
+
+    /** True while [commit] is streaming and committing the APK on IO. */
+    @Volatile private var committing = false
+
+    /** System install confirmation intent deferred while the app was backgrounded (Android 14+ BAL). */
+    @Volatile private var pendingConfirmIntent: Intent? = null
+
     private val log get() = logger?.fork("update")
 
     private fun offered(update: AppUpdate, download: UpdateDownload) = AppUpdateStatus.Offered(
@@ -127,6 +137,7 @@ class AndroidAppUpdates(
     )
 
     init {
+        scope.launch(Dispatchers.IO) { runCatching { pruneDownloads() } }
         scope.launch { configUpdates.collect(::accept) }
         scope.launch {
             offer.map { it?.release }.distinctUntilChanged().collectLatest { release ->
@@ -140,13 +151,21 @@ class AndroidAppUpdates(
     }
 
     /** While [release] is offered: show whether it is already downloaded, then fetch it automatically
-     *  — once per release; a release whose automatic download failed waits for a tap. */
+     * — once per release; a release whose automatic download failed waits for a tap. */
     private suspend fun follow(release: String) = coroutineScope {
         val update = offer.value?.takeIf { it.release == release } ?: return@coroutineScope
-        following = Following(release, this)
         val apk = apkFile(update)
         val downloaded = update.installInApp && withContext(Dispatchers.IO) { apk.isFile && sha256Of(apk) == update.sha256 }
-        set(release, if (downloaded) UpdateDownload.Ready else UpdateDownload.Idle)
+        synchronized(lock) {
+            if (offer.value?.release != release) return@coroutineScope
+            following = Following(release, this)
+            val existing = tracked.value?.takeIf { it.release == release }?.download
+            val busy = existing is UpdateDownload.Running || existing is UpdateDownload.Ready ||
+                existing is UpdateDownload.Installing || existing is UpdateDownload.InstallFailed
+            if (!busy) {
+                tracked.value = Tracked(release, if (downloaded) UpdateDownload.Ready else UpdateDownload.Idle)
+            }
+        }
         if (!downloaded && update.installInApp && autoDownload() && update.sha256 != autoDownloadFailed()) {
             start(update, auto = true)
         }
@@ -167,7 +186,7 @@ class AndroidAppUpdates(
     }
 
     /** Remove APKs and partial downloads this version has caught up with; a newer release's
-     *  partial download stays for the next attempt to resume. */
+     * partial download stays for the next attempt to resume. */
     fun pruneDownloads() {
         downloadDir.listFiles().orEmpty().forEach { file ->
             val versionCode = file.name.removePrefix("KaneMusic-").substringBefore('.').substringBefore('-').toIntOrNull()
@@ -242,13 +261,18 @@ class AndroidAppUpdates(
 
     private suspend fun fetch(update: AppUpdate) {
         downloadDir.mkdirs()
+        pruneDownloads()
         val part = partFile(update)
-        // Another release's leftovers can never be resumed into this one.
-        downloadDir.listFiles().orEmpty().filter { it.name.endsWith(".part") && it != part }.forEach { it.delete() }
+        val target = apkFile(update)
+        // Other releases' partial or superseded APK leftovers can never be resumed into this one.
+        downloadDir.listFiles().orEmpty()
+            .filter { (it.name.endsWith(".part") && it != part) || (it.name.endsWith(".apk") && it != target) }
+            .forEach { it.delete() }
         downloadResumable(client, update.url, part.toOkioPath(), FileSystem.SYSTEM, update.size, update.sha256) { done ->
             set(update.release, UpdateDownload.Running(done, update.size))
         }
-        check(part.renameTo(apkFile(update))) { "could not move the APK into place" }
+        if (target.exists()) target.delete()
+        check(part.renameTo(target)) { "could not move the APK into place" }
     }
 
     /** Opens the system install prompt; Android restarts nothing — the user reopens the app. */
@@ -256,6 +280,8 @@ class AndroidAppUpdates(
         val (update, download) = current() ?: return
         if (download !is UpdateDownload.Ready && download !is UpdateDownload.InstallFailed) return
         if (!canInstall()) return needInstallPermission(update, install = true)
+        pendingConfirmIntent = null
+        committing = true
         set(update.release, UpdateDownload.Installing)
         scope.launch {
             try {
@@ -278,12 +304,21 @@ class AndroidAppUpdates(
                     }
                 }
                 set(update.release, UpdateDownload.InstallFailed(code))
+            } finally {
+                committing = false
             }
         }
     }
 
+    /** Stores a confirmation intent when background activity launch is restricted until [onResume]. */
+    internal fun deferConfirmIntent(confirm: Intent) {
+        pendingConfirmIntent = confirm
+    }
+
     /** The install session ended without replacing this process: offer it again, and say why unless the user cancelled. */
     fun onInstallEnded(status: Int) {
+        activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+        pendingConfirmIntent = null
         val (update, download) = current() ?: return
         if (download !is UpdateDownload.Installing) return
         val next = when (status) {
@@ -322,9 +357,37 @@ class AndroidAppUpdates(
         }
     }
 
-    /** Back in the app: a request held for the install permission continues once it is granted. */
+    /** Back in the app: continues deferred install confirmation, recovers swiped system dialogs, or resumes after permission grant. */
     fun onResume() {
         val (update, download) = current() ?: return
+        if (download is UpdateDownload.Installing) {
+            val pending = pendingConfirmIntent
+            if (pending != null) {
+                pendingConfirmIntent = null
+                try {
+                    context.startActivity(pending.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (error: Exception) {
+                    log?.log(Logger.Level.WARN, "failed to launch deferred install confirmation", error)
+                    onInstallEnded(PackageInstaller.STATUS_FAILURE)
+                }
+                return
+            }
+            if (committing) return
+            val sessionId = activeSessionId
+            val sessionInfo = if (sessionId != PackageInstaller.SessionParams.INVALID_ID) {
+                runCatching { context.packageManager.packageInstaller.getSessionInfo(sessionId) }.getOrNull()
+            } else {
+                null
+            }
+            if (sessionInfo == null || !sessionInfo.isActive) {
+                if (sessionInfo != null) {
+                    runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
+                }
+                activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+                set(update.release, UpdateDownload.Ready)
+            }
+            return
+        }
         if (download !is UpdateDownload.NeedsInstallPermission || !canInstall()) return
         if (installAfterPermission) {
             set(update.release, UpdateDownload.Ready)
@@ -343,9 +406,14 @@ class AndroidAppUpdates(
         Settings.Secure.getInt(context.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS, 0) == 1
     }
 
-    /** PackageInstaller's "Requested internal only, but not enough space" and the like. */
+    /** PackageInstaller's "Requested internal only, but not enough space", ENOSPC, and the like. */
     private fun isStorageFull(error: Exception): Boolean =
-        error is java.io.IOException && error.message?.contains("not enough space", ignoreCase = true) == true
+        error.errorCode() == DISK_FULL_CODE || (
+            error is java.io.IOException && (
+                error.message?.contains("not enough space", ignoreCase = true) == true ||
+                    error.message?.contains("no space left", ignoreCase = true) == true
+                )
+            )
 
     /** Device state the app can't change; the official-site link the dialog offers is the way out. */
     private fun isDeviceInstallBlock(error: Exception): Boolean = when (error) {
@@ -360,26 +428,42 @@ class AndroidAppUpdates(
 
     private fun commit(apk: File) {
         val installer = context.packageManager.packageInstaller
+        installer.mySessions.forEach { info ->
+            if (!info.isSealed) {
+                runCatching { installer.abandonSession(info.sessionId) }
+            }
+        }
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         // Without it a session installs whatever package the APK holds, as a new app.
         params.setAppPackageName(context.packageName)
         params.setSize(apk.length())
         val sessionId = installer.createSession(params)
-        installer.openSession(sessionId).use { session ->
-            session.openWrite("base.apk", 0, apk.length()).use { out ->
-                // fsync needs the stream open: closing the okio sink would close [out] with it.
-                val sink = out.sink().buffer()
-                apk.source().use { sink.writeAll(it) }
-                sink.flush()
-                session.fsync(out)
+        activeSessionId = sessionId
+        var committed = false
+        try {
+            installer.openSession(sessionId).use { session ->
+                session.openWrite("base.apk", 0, apk.length()).use { out ->
+                    // fsync needs the stream open: closing the okio sink would close [out] with it.
+                    val sink = out.sink().buffer()
+                    apk.source().use { sink.writeAll(it) }
+                    sink.flush()
+                    session.fsync(out)
+                }
+                val callback = PendingIntent.getBroadcast(
+                    context,
+                    sessionId,
+                    Intent(context, UpdateInstallReceiver::class.java),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+                session.commit(callback.intentSender)
+                committed = true
             }
-            val callback = PendingIntent.getBroadcast(
-                context,
-                sessionId,
-                Intent(context, UpdateInstallReceiver::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
-            )
-            session.commit(callback.intentSender)
+        } catch (t: Throwable) {
+            if (!committed) {
+                activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+                runCatching { installer.abandonSession(sessionId) }
+            }
+            throw t
         }
     }
 
@@ -388,10 +472,10 @@ class AndroidAppUpdates(
         return if (offer.value == null) UpdateCheck.UpToDate else UpdateCheck.Found
     }
 
-    /** Named after the version AND hash: a re-published release must not continue the old bytes. */
+    /** Named after the version AND hash: a re-published release must not collide with old bytes. */
     private fun partFile(update: AppUpdate) = File(downloadDir, "KaneMusic-${update.versionCode}-${update.sha256.take(16)}.apk.part")
 
-    private fun apkFile(update: AppUpdate) = File(downloadDir, "KaneMusic-${update.versionCode}.apk")
+    private fun apkFile(update: AppUpdate) = File(downloadDir, "KaneMusic-${update.versionCode}-${update.sha256.take(16)}.apk")
 }
 
 private const val BROWSER_FALLBACK_AFTER_MS = 60 * 60 * 1000L
@@ -403,28 +487,53 @@ private val AppUpdate.release: String get() = "$versionCode-$sha256"
 class UpdateInstallReceiver : BroadcastReceiver() {
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun onReceive(context: Context, intent: Intent) {
+        val app = context.applicationContext as? YMusicApplication
         when (val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                @Suppress("DEPRECATION")
-                val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return
+                val confirm = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_INTENT, Intent::class.java) ?: return
+                val updates = app?.services?.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.updates
+                val inForeground = app?.resumedActivity?.get() != null
+                if (!inForeground && updates != null) {
+                    updates.deferConfirmIntent(confirm)
+                    return
+                }
                 try {
                     context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (error: ActivityNotFoundException) {
-                    val app = context.applicationContext as? YMusicApplication ?: return
-                    app.rootLogger.fork("update").log(Logger.Level.WARN, "no screen confirms the package install", error)
-                    app.services.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.updates
-                        ?.onInstallEnded(PackageInstaller.STATUS_FAILURE)
+                    app?.rootLogger?.fork("update")?.log(Logger.Level.WARN, "no screen confirms the package install", error)
+                    notifyInstallEnded(app, PackageInstaller.STATUS_FAILURE)
+                } catch (error: Exception) {
+                    app?.rootLogger?.fork("update")?.log(Logger.Level.WARN, "deferring install confirmation until app resumes", error)
+                    updates?.deferConfirmIntent(confirm)
                 }
             }
             PackageInstaller.STATUS_SUCCESS -> Unit
             else -> {
-                val app = context.applicationContext as? YMusicApplication ?: return
-                app.rootLogger.fork("update").log(
+                app?.rootLogger?.fork("update")?.log(
                     Logger.Level.WARN,
                     "package install ended with status $status: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)}",
                 )
-                app.services.takeIf { it.isCompleted && !it.isCancelled }?.getCompleted()?.updates
-                    ?.onInstallEnded(status)
+                notifyInstallEnded(app, status)
+            }
+        }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun notifyInstallEnded(app: YMusicApplication?, status: Int) {
+        val services = app?.services ?: return
+        if (services.isCompleted) {
+            if (!services.isCancelled) {
+                services.getCompleted().updates.onInstallEnded(status)
+            }
+            return
+        }
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.Main.immediate).launch {
+            try {
+                services.await().updates.onInstallEnded(status)
+            } catch (_: Throwable) {
+            } finally {
+                pendingResult.finish()
             }
         }
     }
