@@ -1250,10 +1250,10 @@ impl FeedView {
                 actions.push((Str::MenuStartRadio, MenuAction::Feed(FeedAction::Radio)));
                 actions.push((Str::QueueNext, MenuAction::Feed(FeedAction::QueueNext)));
                 actions.push((Str::QueueLast, MenuAction::Feed(FeedAction::QueueLast)));
+                actions.push((Str::MenuAddToPlaylist, MenuAction::AddToPlaylist));
                 if !target.live {
                     actions.push((Str::DownloadTitle, MenuAction::Feed(FeedAction::Download)));
                 }
-                actions.push((Str::CdAddToPlaylist, MenuAction::AddToPlaylist));
             }
             if target.remove_token.is_some() {
                 actions.push((Str::MenuRemoveFromPlaylist, MenuAction::RemoveFromPlaylist));
