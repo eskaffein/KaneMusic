@@ -2293,7 +2293,7 @@ impl LibraryView {
             .on_click(cx.listener(|view, _, _, cx| view.shuffle_all(cx)));
         bar.pl_3()
             .gap(px(6.))
-            .child(self.crumb_focus.item(0, back_button, cx))
+            .child(self.crumb_focus.button(0, back_button, cx))
             .child(
                 div()
                     .flex_1()
