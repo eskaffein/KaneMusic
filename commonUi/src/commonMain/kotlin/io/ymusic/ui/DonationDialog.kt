@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -44,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,8 +90,10 @@ import io.ymusic.ui.resources.donation_thanks_body_plain
 import io.ymusic.ui.resources.donation_thanks_heading
 import io.ymusic.ui.resources.donation_thanks_title
 import io.ymusic.ui.resources.qris_donasi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.imageResource
 import org.jetbrains.compose.resources.stringResource
@@ -233,42 +237,60 @@ internal fun DonationMethodsDialog(
     var amountError by remember { mutableStateOf<String?>(null) }
     var qrisDownloaded by remember { mutableStateOf(false) }
     var amountCopied by remember { mutableStateOf(false) }
+    var downloadTick by remember { mutableIntStateOf(0) }
+    var copyTick by remember { mutableIntStateOf(0) }
 
     val qrisBitmap = imageResource(Res.drawable.qris_donasi)
-    val downloadQrisAction = rememberDownloadQrisAction(qrisBitmap = qrisBitmap)
+    val downloadQrisAction = rememberDownloadQrisAction(
+        qrisBitmap = qrisBitmap,
+        onResult = { success ->
+            if (success) {
+                qrisDownloaded = true
+                downloadTick++
+            } else {
+                qrisDownloaded = false
+            }
+        },
+    )
 
     fun markDonationComplete() {
         scope.launch {
-            settings?.put(AppSettings.hasDonated, true)
-            settings?.put(AppSettings.donationCompleted, true)
+            withContext(NonCancellable) {
+                settings?.put(AppSettings.hasDonated, true)
+                settings?.put(AppSettings.donationCompleted, true)
+            }
         }
         onAlreadyDonated()
         step = DonationStep.ThankYou
     }
 
     fun proceedToQrisPage() {
-        val parsedAmount = amountText.filter { it.isDigit() }.toIntOrNull()
+        val cleanAsciiDigits = amountText.filter { it in '0'..'9' }
+        val parsedAmount = cleanAsciiDigits.toIntOrNull()
         if (parsedAmount == null || parsedAmount !in 1_000..10_000_000) {
             scope.launch {
                 amountError = getString(Res.string.donation_error_invalid_amount)
             }
             return
         }
+        amountText = parsedAmount.toString()
         amountError = null
         qrisDownloaded = false
         amountCopied = false
+        downloadTick = 0
+        copyTick = 0
         step = DonationStep.Qris
     }
 
-    LaunchedEffect(qrisDownloaded) {
-        if (qrisDownloaded) {
+    LaunchedEffect(downloadTick) {
+        if (downloadTick > 0) {
             delay(2_500)
             qrisDownloaded = false
         }
     }
 
-    LaunchedEffect(amountCopied) {
-        if (amountCopied) {
+    LaunchedEffect(copyTick) {
+        if (copyTick > 0) {
             delay(2_500)
             amountCopied = false
         }
@@ -292,6 +314,7 @@ internal fun DonationMethodsDialog(
 
             Surface(
                 modifier = Modifier
+                    .imePadding()
                     .padding(horizontal = 16.dp, vertical = 20.dp)
                     .widthIn(max = 400.dp)
                     .fillMaxWidth(),
@@ -360,7 +383,7 @@ internal fun DonationMethodsDialog(
                                 OutlinedTextField(
                                     value = amountText,
                                     onValueChange = { input ->
-                                        amountText = input.filter { it.isDigit() }
+                                        amountText = input.filter { it in '0'..'9' }
                                         amountError = null
                                     },
                                     singleLine = true,
@@ -456,7 +479,7 @@ internal fun DonationMethodsDialog(
                             }
 
                             DonationStep.Qris -> {
-                                val cleanDigits = amountText.filter { it.isDigit() }
+                                val cleanDigits = amountText.filter { it in '0'..'9' }
                                 val formattedNominal = formatRupiahDigits(cleanDigits)
 
                                 Column(
@@ -489,10 +512,7 @@ internal fun DonationMethodsDialog(
 
                                     if (downloadQrisAction != null) {
                                         OutlinedButton(
-                                            onClick = {
-                                                downloadQrisAction()
-                                                qrisDownloaded = true
-                                            },
+                                            onClick = { downloadQrisAction() },
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .height(40.dp),
@@ -555,6 +575,7 @@ internal fun DonationMethodsDialog(
                                             onClick = {
                                                 clipboardManager.setText(AnnotatedString(cleanDigits))
                                                 amountCopied = true
+                                                copyTick++
                                             },
                                             modifier = Modifier.height(34.dp),
                                             shape = SquareCorner,
@@ -588,6 +609,7 @@ internal fun DonationMethodsDialog(
                                         .height(40.dp),
                                     shape = SquareCorner,
                                     border = BorderStroke(1.dp, DesignColors.Divider),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = DesignColors.Ink),
                                 ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
@@ -629,7 +651,7 @@ internal fun DonationMethodsDialog(
 
                             DonationStep.ThankYou -> {
                                 val displayName = stringResource(Res.string.donation_default_donor)
-                                val cleanDigits = amountText.filter { it.isDigit() }
+                                val cleanDigits = amountText.filter { it in '0'..'9' }
                                 val formattedAmount = formatRupiahDigits(cleanDigits)
 
                                 Column(

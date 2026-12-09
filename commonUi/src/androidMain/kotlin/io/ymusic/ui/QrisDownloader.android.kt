@@ -11,8 +11,10 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -29,9 +31,13 @@ import java.io.File
 import java.io.FileOutputStream
 
 @Composable
-internal actual fun rememberDownloadQrisAction(qrisBitmap: ImageBitmap?): (() -> Unit)? {
+internal actual fun rememberDownloadQrisAction(
+    qrisBitmap: ImageBitmap?,
+    onResult: (Boolean) -> Unit,
+): (() -> Unit)? {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val currentOnResult by rememberUpdatedState(onResult)
     val bitmap = qrisBitmap ?: return null
     return remember(context, bitmap) {
         {
@@ -39,6 +45,8 @@ internal actual fun rememberDownloadQrisAction(qrisBitmap: ImageBitmap?): (() ->
                 val savedLocation = withContext(Dispatchers.IO) {
                     saveStaticQrisToGallery(context, bitmap.asAndroidBitmap())
                 }
+                val success = savedLocation != null
+                currentOnResult(success)
                 val msg = if (savedLocation != null) {
                     getString(Res.string.donation_qris_saved_toast, savedLocation)
                 } else {
