@@ -61,8 +61,8 @@ const CHROME_BACK: usize = 1;
 const CHROME_FILTER: usize = 2;
 const CHROME_LAYER_SEARCH: usize = 3;
 const CHROME_DRAWER: usize = 4;
-const CHROME_ACCOUNT: usize = 5;
-const CHROME_SEARCH: usize = 6;
+const CHROME_SEARCH: usize = 5;
+const CHROME_ACCOUNT: usize = 6;
 
 /// The visible page's scroll container: the bars lift while it is scrolled from its top (the JVM
 /// app's `ScrollHost`).
@@ -2018,22 +2018,22 @@ impl Shell {
                 let slot = div().pl_4().flex_1().flex().self_stretch().mt(px(-BAR_PAD_TOP)).mb(px(-BAR_PAD_BOTTOM));
                 bar.child(slot.child(self.discover_tabs(true, cx)))
             })
-            .when(discover && !self.guest, |bar| {
-                bar.child(
-                    self.chrome_focus.button(
-                        CHROME_ACCOUNT,
-                        action_icon("open-account", MaterialIcon::AccountCircleOutlined, t(Str::CdAccount))
-                            .on_click(cx.listener(|shell, _, _, cx| shell.open_account(cx))),
-                        cx,
-                    ),
-                )
-            })
             .when(searchable, |bar| {
                 bar.child(
                     self.chrome_focus.button(
                         CHROME_SEARCH,
                         action_icon("open-search", MaterialIcon::Search, t(Str::CdSearch))
                             .on_click(cx.listener(|shell, _, window, cx| shell.section_search(window, cx))),
+                        cx,
+                    ),
+                )
+            })
+            .when(discover && !self.guest, |bar| {
+                bar.child(
+                    self.chrome_focus.button(
+                        CHROME_ACCOUNT,
+                        action_icon("open-account", MaterialIcon::AccountCircleOutlined, t(Str::CdAccount))
+                            .on_click(cx.listener(|shell, _, _, cx| shell.open_account(cx))),
                         cx,
                     ),
                 )

@@ -430,11 +430,11 @@ internal fun DesignAppBar(
         } else {
             Box(Modifier.weight(1f))
         }
-        if (onProfile != null) {
-            ActionIcon(Icons.Outlined.AccountCircle, stringResource(Res.string.cd_account), onClick = onProfile)
-        }
         if (onSearch != null) {
             ActionIcon(Icons.Default.Search, stringResource(Res.string.cd_search), onClick = onSearch)
+        }
+        if (onProfile != null) {
+            ActionIcon(Icons.Outlined.AccountCircle, stringResource(Res.string.cd_account), onClick = onProfile)
         }
     }
 }
