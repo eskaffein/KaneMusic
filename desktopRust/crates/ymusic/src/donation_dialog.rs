@@ -128,13 +128,14 @@ impl Render for DonationPromptDialog {
 
 /// Tahap 2 & 3:
 /// - Halaman "Nominal Donasi": pilih/input nominal + tombol "Donasi".
-/// - Halaman "Pembayaran QRIS": menampilkan gambar QRIS statis e-wallet, tombol Simpan QRIS,
-///   dan tombol konfirmasi "Saya Sudah Donasi".
+/// - Halaman "Pembayaran QRIS": gambar QRIS statis, tombol Simpan QRIS,
+///   kolom nominal + tombol Salin, tombol Ubah Nominal, dan tombol Sudah Donasi.
 pub struct DonationMethodsDialog {
     step: DonationStep,
     amount: String,
     amount_error: Option<String>,
     saved_notice: Option<String>,
+    copied_notice: bool,
     focus: FocusList,
     focus_handle: FocusHandle,
     scroll: ScrollHandle,
@@ -147,6 +148,7 @@ impl DonationMethodsDialog {
             amount: "25000".to_owned(),
             amount_error: None,
             saved_notice: None,
+            copied_notice: false,
             focus: FocusList::modal(None, cx),
             focus_handle: cx.focus_handle(),
             scroll: ScrollHandle::new(),
@@ -172,6 +174,7 @@ impl DonationMethodsDialog {
         }
         self.amount_error = None;
         self.saved_notice = None;
+        self.copied_notice = false;
         self.step = DonationStep::Qris;
         cx.notify();
     }
@@ -375,7 +378,8 @@ impl Render for DonationMethodsDialog {
             }
 
             DonationStep::Qris => {
-                let nominal = format_rupiah(&self.amount);
+                let clean_digits: String = self.amount.chars().filter(|c| c.is_ascii_digit()).collect();
+                let nominal = format_rupiah(&clean_digits);
                 let scale = window.scale_factor();
                 let target_px = (QR_MAX_PX * scale).round().max(128.) as u32;
                 let qris_picture = crate::assets::qris_image(target_px, cx);
@@ -384,6 +388,12 @@ impl Render for DonationMethodsDialog {
                     t(Str::DonationQrisSaved)
                 } else {
                     t(Str::DonationQrisDownload)
+                };
+
+                let copy_label = if self.copied_notice {
+                    t(Str::DonationCopied)
+                } else {
+                    t(Str::DonationCopy)
                 };
 
                 let mut card = v_flex()
@@ -441,7 +451,60 @@ impl Render for DonationMethodsDialog {
                             .child(t(Str::DonationQrisHint)),
                     );
 
-                let body = v_flex().w_full().px(px(20.)).py(px(14.)).gap(px(12.)).child(card);
+                let mut body = v_flex().w_full().px(px(20.)).py(px(14.)).gap(px(12.)).child(card);
+
+                if !nominal.is_empty() {
+                    let copy_payload = clean_digits.clone();
+                    body = body.child(
+                        h_flex()
+                            .w_full()
+                            .px(px(12.))
+                            .py(px(8.))
+                            .rounded(px(4.))
+                            .border_1()
+                            .border_color(theme.border)
+                            .bg(theme.secondary)
+                            .items_center()
+                            .justify_between()
+                            .gap(px(8.))
+                            .child(
+                                v_flex()
+                                    .gap(px(2.))
+                                    .child(
+                                        div()
+                                            .text_size(px(11.))
+                                            .text_color(theme.muted_foreground)
+                                            .child(t(Str::DonationAmountLabel)),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(14.5))
+                                            .font_bold()
+                                            .text_color(theme.foreground)
+                                            .child(nominal),
+                                    ),
+                            )
+                            .child(
+                                div()
+                                    .id("desktop-copy-nominal")
+                                    .px(px(12.))
+                                    .py(px(6.))
+                                    .rounded(px(4.))
+                                    .border_1()
+                                    .border_color(theme.primary)
+                                    .text_size(px(12.))
+                                    .font_semibold()
+                                    .text_color(theme.primary)
+                                    .cursor_pointer()
+                                    .on_click(cx.listener(move |view, _, _, cx| {
+                                        cx.write_to_clipboard(ClipboardItem::new_string(copy_payload.clone()));
+                                        view.copied_notice = true;
+                                        cx.notify();
+                                    }))
+                                    .child(copy_label),
+                            ),
+                    );
+                }
 
                 let actions = h_flex()
                     .gap(px(8.))

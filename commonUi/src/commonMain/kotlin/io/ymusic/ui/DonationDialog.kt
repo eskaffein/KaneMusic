@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,6 +53,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +70,8 @@ import io.ymusic.ui.resources.donation_action_donate
 import io.ymusic.ui.resources.donation_already_donated
 import io.ymusic.ui.resources.donation_amount_label
 import io.ymusic.ui.resources.donation_close
+import io.ymusic.ui.resources.donation_copied
+import io.ymusic.ui.resources.donation_copy
 import io.ymusic.ui.resources.donation_default_donor
 import io.ymusic.ui.resources.donation_error_invalid_amount
 import io.ymusic.ui.resources.donation_methods_title
@@ -208,8 +214,8 @@ internal fun DonationPromptPopup(
 /**
  * Tahap 2 & 3:
  * - Halaman "Nominal Donasi": pilih/isi nominal + tombol "Donasi".
- * - Halaman "Pembayaran QRIS": menampilkan gambar QRIS statis e-wallet, tombol Download QRIS,
- *   dan tombol konfirmasi "Saya Sudah Donasi" ke halaman ucapan terima kasih.
+ * - Halaman "Pembayaran QRIS": gambar QRIS statis, tombol Download QRIS,
+ *   kolom nominal + tombol Salin, tombol Ubah Nominal, dan tombol Sudah Donasi.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -220,11 +226,13 @@ internal fun DonationMethodsDialog(
 ) {
     val palette = LocalDesignColors.current
     val scope = rememberCoroutineScope()
+    val clipboardManager = LocalClipboardManager.current
 
     var step by remember { mutableStateOf(DonationStep.Amount) }
     var amountText by remember { mutableStateOf("25000") }
     var amountError by remember { mutableStateOf<String?>(null) }
     var qrisDownloaded by remember { mutableStateOf(false) }
+    var amountCopied by remember { mutableStateOf(false) }
 
     val qrisBitmap = imageResource(Res.drawable.qris_donasi)
     val downloadQrisAction = rememberDownloadQrisAction(qrisBitmap = qrisBitmap)
@@ -248,6 +256,7 @@ internal fun DonationMethodsDialog(
         }
         amountError = null
         qrisDownloaded = false
+        amountCopied = false
         step = DonationStep.Qris
     }
 
@@ -255,6 +264,13 @@ internal fun DonationMethodsDialog(
         if (qrisDownloaded) {
             delay(2_500)
             qrisDownloaded = false
+        }
+    }
+
+    LaunchedEffect(amountCopied) {
+        if (amountCopied) {
+            delay(2_500)
+            amountCopied = false
         }
     }
 
@@ -440,7 +456,9 @@ internal fun DonationMethodsDialog(
                             }
 
                             DonationStep.Qris -> {
-                                val formattedNominal = formatRupiahDigits(amountText.filter { it.isDigit() })
+                                val cleanDigits = amountText.filter { it.isDigit() }
+                                val formattedNominal = formatRupiahDigits(cleanDigits)
+
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -509,6 +527,81 @@ internal fun DonationMethodsDialog(
                                     )
                                 }
 
+                                if (formattedNominal.isNotEmpty()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .clip(SquareCorner)
+                                            .background(DesignColors.SurfaceElevated)
+                                            .border(1.dp, DesignColors.Divider, SquareCorner)
+                                            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = stringResource(Res.string.donation_amount_label),
+                                                fontSize = 11.sp,
+                                                color = DesignColors.InkSecondary,
+                                            )
+                                            Text(
+                                                text = formattedNominal,
+                                                fontSize = 15.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = DesignColors.InkStrong,
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            onClick = {
+                                                clipboardManager.setText(AnnotatedString(cleanDigits))
+                                                amountCopied = true
+                                            },
+                                            modifier = Modifier.height(34.dp),
+                                            shape = SquareCorner,
+                                            contentPadding = PaddingValues(horizontal = 10.dp),
+                                            border = BorderStroke(1.dp, DesignColors.Accent),
+                                        ) {
+                                            Icon(
+                                                imageVector = if (amountCopied) Icons.Outlined.Check else Icons.Outlined.ContentCopy,
+                                                contentDescription = stringResource(Res.string.donation_copy),
+                                                tint = DesignColors.Accent,
+                                                modifier = Modifier.size(15.dp),
+                                            )
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(
+                                                text = stringResource(
+                                                    if (amountCopied) Res.string.donation_copied
+                                                    else Res.string.donation_copy
+                                                ),
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = DesignColors.Accent,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                OutlinedButton(
+                                    onClick = { step = DonationStep.Amount },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(40.dp),
+                                    shape = SquareCorner,
+                                    border = BorderStroke(1.dp, DesignColors.Divider),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(
+                                        text = stringResource(Res.string.donation_qris_change_amount),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                }
+
                                 Button(
                                     onClick = { markDonationComplete() },
                                     modifier = Modifier
@@ -530,27 +623,6 @@ internal fun DonationMethodsDialog(
                                         text = stringResource(Res.string.donation_already_donated),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                    )
-                                }
-
-                                OutlinedButton(
-                                    onClick = { step = DonationStep.Amount },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(40.dp),
-                                    shape = SquareCorner,
-                                    border = BorderStroke(1.dp, DesignColors.Divider),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp),
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        text = stringResource(Res.string.donation_qris_change_amount),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
                                     )
                                 }
                             }
