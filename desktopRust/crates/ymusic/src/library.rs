@@ -77,6 +77,9 @@ pub struct QueueLocal {
     pub next: bool,
 }
 
+/// Start a YouTube radio feed from an online item inside a local playlist.
+pub struct PlayRadio(pub ym_engine::yt::YtFeedItem);
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum GroupKind {
     Artist,
@@ -94,7 +97,7 @@ pub enum SongAction {
 }
 
 /// A view whose song cells carry the song menu.
-pub trait SongMenuHost: EventEmitter<QueueLocal> + EventEmitter<PlayLocal> + Sized + 'static {
+pub trait SongMenuHost: EventEmitter<QueueLocal> + EventEmitter<PlayLocal> + EventEmitter<PlayRadio> + Sized + 'static {
     fn song_action(&mut self, action: SongAction, window: &mut Window, cx: &mut Context<Self>);
 
     /// Only a list whose cells get a [`SongSelect`] receives these.
@@ -122,6 +125,7 @@ pub enum SongSelectInput {
 /// The context-dependent entries of a song menu.
 #[derive(Clone, Copy, Default)]
 pub struct SongMenu {
+    pub playlist_mode: bool,
     pub remove_from_playlist: bool,
     pub remove_from_history: bool,
     pub show_in_folder: bool,
@@ -438,6 +442,7 @@ pub struct LibraryView {
 
 impl EventEmitter<PlayLocal> for LibraryView {}
 impl EventEmitter<QueueLocal> for LibraryView {}
+impl EventEmitter<PlayRadio> for LibraryView {}
 
 impl LibraryView {
     pub fn new(store: Arc<MediaStore>, cx: &mut Context<Self>) -> Self {
@@ -1901,6 +1906,130 @@ pub fn song_cell<V: SongMenuHost>(
         };
         let (playlist_changed, delete_changed) = (changed.clone(), changed);
         let (code, doomed) = (song.playlist_code(), song.clone());
+        let is_online = song.id <= 0 || song.uri.starts_with("yt://");
+        let yt_vid = song
+            .youtube_vid
+            .clone()
+            .filter(|v| !v.trim().is_empty())
+            .or_else(|| song.uri.strip_prefix("yt://video/").map(str::to_owned));
+        let is_live = song.video_codec.as_deref() == Some("live");
+
+        if menu.playlist_mode {
+            let (radio_view, radio_single) = (view.clone(), single.clone());
+            let radio_feed = yt_vid.clone().map(|vid| ym_engine::yt::YtFeedItem {
+                kind: "video".to_owned(),
+                id: vid.clone(),
+                title: song.title.clone(),
+                subtitle_line1: song.artist.clone(),
+                subtitle_line2: None,
+                channel_id: None,
+                channel_title: song.artist.clone(),
+                channel_url: None,
+                url: None,
+                thumbs: vec![ym_engine::yt::YtThumb {
+                    url: format!("https://i.ytimg.com/vi/{vid}/hqdefault.jpg"),
+                    w: None,
+                    h: None,
+                }],
+                duration: song.duration_ms.map(clock),
+                duration_ms: song.duration_ms,
+                item_count: None,
+                live: is_live,
+                music_video: false,
+                watched_percent: None,
+                album: false,
+                owner_badge: None,
+                accent: None,
+                remove_token: None,
+            });
+            let mut menu_list = menu_list
+                .item(PopupMenuItem::new(t(Str::MenuPlaySingle)).on_click(move |_, _, cx| {
+                    let item = single.clone();
+                    play_view.update(cx, |_, cx| cx.emit(PlayLocal { items: vec![item], index: 0, shuffle: None })).ok();
+                }))
+                .item(PopupMenuItem::new(t(Str::MenuStartRadio)).on_click(move |_, _, cx| {
+                    if is_online && let Some(feed_item) = radio_feed.clone() {
+                        radio_view.update(cx, |_, cx| cx.emit(PlayRadio(feed_item))).ok();
+                    } else {
+                        let item = radio_single.clone();
+                        radio_view
+                            .update(cx, |_, cx| cx.emit(PlayLocal { items: vec![item], index: 0, shuffle: None }))
+                            .ok();
+                    }
+                }))
+                .item(PopupMenuItem::new(t(Str::QueueNext)).on_click(move |_, _, cx| {
+                    next.update(cx, |_, cx| cx.emit(QueueLocal { items: vec![next_item.clone()], next: true })).ok();
+                }))
+                .item(PopupMenuItem::new(t(Str::QueueLast)).on_click(move |_, _, cx| {
+                    last.update(cx, |_, cx| cx.emit(QueueLocal { items: vec![last_item.clone()], next: false })).ok();
+                }));
+
+            if menu.remove_from_playlist {
+                menu_list = menu_list.item(
+                    PopupMenuItem::new(t(Str::MenuRemoveFromPlaylist))
+                        .on_click(act(SongAction::RemoveFromPlaylist(song.clone()))),
+                );
+            } else {
+                let online_meta = is_online.then(|| ym_store::OnlinePlaylistMeta {
+                    code: code.clone(),
+                    title: if song.title.trim().is_empty() { code.clone() } else { song.title.clone() },
+                    artist: song.artist.clone(),
+                    thumbnail_url: yt_vid
+                        .as_deref()
+                        .map(|vid| format!("https://i.ytimg.com/vi/{vid}/hqdefault.jpg")),
+                    duration_ms: song.duration_ms,
+                    live: is_live,
+                });
+                menu_list = menu_list.item(PopupMenuItem::new(t(Str::CdAddToPlaylist)).on_click(move |_, window, cx| {
+                    if let Some(meta) = online_meta.clone() {
+                        AddToLocalPlaylist::open_with_meta(
+                            vec![code.clone()],
+                            vec![meta],
+                            Some(playlist_changed.clone()),
+                            window,
+                            cx,
+                        );
+                    } else {
+                        AddToLocalPlaylist::open(vec![code.clone()], Some(playlist_changed.clone()), window, cx);
+                    }
+                }));
+            }
+
+            if let Some(vid) = yt_vid {
+                let download_target = crate::download_dialog::DownloadTarget {
+                    video_id: vid.clone(),
+                    title: song.title.clone(),
+                    thumbnail_url: Some(format!("https://i.ytimg.com/vi/{vid}/hqdefault.jpg")),
+                };
+                if !is_live {
+                    let target = download_target.clone();
+                    menu_list = menu_list.item(PopupMenuItem::new(t(Str::CdDownload)).on_click(move |_, window, cx| {
+                        crate::download_dialog::DownloadPicker::open(target.clone(), window, cx);
+                    }));
+                }
+                let share_vid = vid.clone();
+                menu_list = menu_list.item(PopupMenuItem::new(t(Str::CdShare)).on_click(move |_, window, cx| {
+                    let link = format!("https://youtu.be/{share_vid}");
+                    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(link));
+                    window.push_notification(t(Str::LinkCopied), cx);
+                }));
+                if !is_live {
+                    let quick_label =
+                        ym_i18n::tf(Str::QuickDownloadMenu, &[&crate::quick_download::saved_preset(cx).short_label()]);
+                    menu_list = menu_list.item(PopupMenuItem::new(quick_label).on_click(move |_, window, cx| {
+                        crate::quick_download::launch(download_target.clone(), window, cx);
+                    }));
+                }
+            }
+
+            return menu_list.when(select.is_some(), |menu_list| {
+                let view = view.clone();
+                menu_list.item(PopupMenuItem::new(t(Str::DownloadsActionSelect)).on_click(move |_, _, cx| {
+                    view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
+                }))
+            });
+        }
+
         let mut menu_list = menu_list
             .item(PopupMenuItem::new(t(Str::MenuPlay)).on_click(move |_, _, cx| {
                 let item = single.clone();
@@ -1915,56 +2044,38 @@ pub fn song_cell<V: SongMenuHost>(
             .item(PopupMenuItem::new(t(Str::CdAddToPlaylist)).on_click(move |_, window, cx| {
                 AddToLocalPlaylist::open(vec![code.clone()], Some(playlist_changed.clone()), window, cx);
             }));
-        let is_online = song.id <= 0 || song.uri.starts_with("yt://");
-        if menu.remove_from_playlist {
-            menu_list = menu_list.item(
-                PopupMenuItem::new(t(Str::MenuRemoveFromPlaylist))
-                    .on_click(act(SongAction::RemoveFromPlaylist(song.clone()))),
-            );
-        }
         if menu.remove_from_history {
             menu_list = menu_list.item(
                 PopupMenuItem::new(t(Str::MenuRemove)).on_click(act(SongAction::RemoveFromHistory(song.clone()))),
             );
         }
-        if is_online {
-            if let Some(vid) = song.youtube_vid.clone() {
-                menu_list = menu_list.item(PopupMenuItem::new(t(Str::CdShare)).on_click(move |_, window, cx| {
-                    let link = format!("https://youtu.be/{vid}");
-                    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(link));
-                    window.push_notification(t(Str::LinkCopied), cx);
-                }));
-            }
-        } else {
+        menu_list = menu_list
+            .item(
+                PopupMenuItem::new(t(Str::MenuGoToArtist))
+                    .on_click(act(SongAction::GoTo(GroupKind::Artist, song.artist.clone().unwrap_or_default()))),
+            )
+            .item(
+                PopupMenuItem::new(t(Str::MenuGoToAlbum))
+                    .on_click(act(SongAction::GoTo(GroupKind::Album, song.album.clone().unwrap_or_default()))),
+            );
+        if menu.show_in_folder
+            && let Some(bucket_id) = song.bucket_id
+        {
             menu_list = menu_list
-                .item(
-                    PopupMenuItem::new(t(Str::MenuGoToArtist))
-                        .on_click(act(SongAction::GoTo(GroupKind::Artist, song.artist.clone().unwrap_or_default()))),
-                )
-                .item(
-                    PopupMenuItem::new(t(Str::MenuGoToAlbum))
-                        .on_click(act(SongAction::GoTo(GroupKind::Album, song.album.clone().unwrap_or_default()))),
-                );
-            if menu.show_in_folder
-                && let Some(bucket_id) = song.bucket_id
-            {
-                menu_list = menu_list.item(
-                    PopupMenuItem::new(t(Str::MenuShowInFolder)).on_click(act(SongAction::ShowInFolder(bucket_id))),
-                );
-            }
-            menu_list = menu_list
-                .separator()
-                .item(PopupMenuItem::new(reveal_label()).on_click(move |_, _, cx| cx.reveal_path(&path)))
-                .item(PopupMenuItem::new(t(Str::MenuRemoveFromDisk)).on_click(move |_, window, cx| {
-                    library_playlist::confirm_delete_from_disk(doomed.clone(), Some(delete_changed.clone()), window, cx);
-                }));
+                .item(PopupMenuItem::new(t(Str::MenuShowInFolder)).on_click(act(SongAction::ShowInFolder(bucket_id))));
         }
-        menu_list.when(select.is_some(), |menu_list| {
-            let view = view.clone();
-            menu_list.item(PopupMenuItem::new(t(Str::DownloadsActionSelect)).on_click(move |_, _, cx| {
-                view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
+        menu_list
+            .separator()
+            .item(PopupMenuItem::new(reveal_label()).on_click(move |_, _, cx| cx.reveal_path(&path)))
+            .item(PopupMenuItem::new(t(Str::MenuRemoveFromDisk)).on_click(move |_, window, cx| {
+                library_playlist::confirm_delete_from_disk(doomed.clone(), Some(delete_changed.clone()), window, cx);
             }))
-        })
+            .when(select.is_some(), |menu_list| {
+                let view = view.clone();
+                menu_list.item(PopupMenuItem::new(t(Str::DownloadsActionSelect)).on_click(move |_, _, cx| {
+                    view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
+                }))
+            })
     });
     let more = menu.dropdown(focus.menu_button(index, more, cx), Anchor::TopRight);
     let selecting = select.is_some_and(|select| select.selecting);
@@ -2099,11 +2210,13 @@ impl LibraryView {
 
     fn song_menu(&self) -> SongMenu {
         let open = self.open_playlist.as_ref();
+        let is_user_playlist = matches!(open, Some(OpenPlaylist::User(_)));
         let is_custom_user_playlist = match open {
             Some(OpenPlaylist::User(playlist)) => Some(playlist.id) != self.loaded.liked_songs_id,
             _ => false,
         };
         SongMenu {
+            playlist_mode: is_user_playlist,
             remove_from_playlist: is_custom_user_playlist,
             remove_from_history: matches!(open, Some(OpenPlaylist::Top)),
             show_in_folder: self.tab != Tab::Folders,

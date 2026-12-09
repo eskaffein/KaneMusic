@@ -1179,7 +1179,11 @@ impl Shell {
                 if next { playback.queue_next(items, cx) } else { playback.queue_last(items, cx) }
             });
         });
-        self._subscriptions.extend([play, queue]);
+        let radio = cx.subscribe(&view, |shell, _, event: &crate::library::PlayRadio, cx| {
+            let item = event.0.clone();
+            shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx));
+        });
+        self._subscriptions.extend([play, queue, radio]);
         self.library = Some(view.clone());
         view
     }
@@ -1200,7 +1204,11 @@ impl Shell {
                 if next { playback.queue_next(items, cx) } else { playback.queue_last(items, cx) }
             });
         });
-        self._subscriptions.extend([play, queue]);
+        let radio = cx.subscribe(&view, |shell, _, event: &crate::library::PlayRadio, cx| {
+            let item = event.0.clone();
+            shell.playback.update(cx, |playback, cx| playback.play_feed(item, None, cx));
+        });
+        self._subscriptions.extend([play, queue, radio]);
         self.discover_playlists = Some(view.clone());
         view
     }

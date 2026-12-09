@@ -210,6 +210,8 @@ impl LibrarySearchView {
     }
 }
 
+impl EventEmitter<crate::library::PlayRadio> for LibrarySearchView {}
+
 impl SongMenuHost for LibrarySearchView {
     fn song_action(&mut self, action: SongAction, _: &mut Window, cx: &mut Context<Self>) {
         match action {
