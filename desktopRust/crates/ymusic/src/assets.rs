@@ -322,6 +322,9 @@ impl AssetSource for AppAssets {
         if path == TELEGRAM_ICON {
             return Ok(Some(Cow::Borrowed(include_bytes!("../assets/telegram.svg"))));
         }
+        if path == PLAYLIST_YOUTUBE_ICON {
+            return Ok(Some(Cow::Borrowed(include_bytes!("../assets/brand/playlist-youtube.svg"))));
+        }
         if path == GUIDE_CURSOR_ICON {
             return Ok(Some(Cow::Borrowed(include_bytes!("../assets/guide-cursor.svg"))));
         }
