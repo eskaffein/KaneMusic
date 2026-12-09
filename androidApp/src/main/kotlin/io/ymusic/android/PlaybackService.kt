@@ -149,7 +149,7 @@ class PlaybackService : MediaLibraryService() {
         ).also { pendingPlayer = it }
         sessionOwner?.takeIf { it !== this }?.let { stale ->
             log?.log(Logger.Level.WARN, "a previous PlaybackService still holds a live session; releasing it")
-            stale.releaseSession()
+            stale.teardownOwner()
         }
         sessionOwner = this
         session = MediaLibrarySession.Builder(this, pending, LibraryCallback())
@@ -164,7 +164,17 @@ class PlaybackService : MediaLibraryService() {
         // inline); the cold path initializes async — onStartCommand's placeholder covers the
         // foreground contract meanwhile.
         serviceScope.launch {
-            init((application as YMusicApplication).graphAsync().await())
+            try {
+                init((application as YMusicApplication).graphAsync().await())
+            } catch (c: CancellationException) {
+                ready.cancel(c)
+                readyFuture.cancel(false)
+                throw c
+            } catch (e: Throwable) {
+                log?.captureError(e)
+                ready.completeExceptionally(e)
+                readyFuture.setException(e)
+            }
         }
     }
 
@@ -208,9 +218,16 @@ class PlaybackService : MediaLibraryService() {
             }
         }
         serviceScope.launch {
+            var lastItem: PlayableItem? = null
             combine(player.status, player.queue) { status, queue ->
-                isPlaying(status, queue) to queue.currentItem
-            }.distinctUntilChanged().collect { updateNotification() }
+                Triple(isPlaying(status, queue), status.playWhenReady, queue.currentItem)
+            }.distinctUntilChanged().collect { (playing, playWhenReady, item) ->
+                if (playing || playWhenReady || (item != null && item != lastItem)) {
+                    dismissed = false
+                }
+                lastItem = item
+                updateNotification()
+            }
         }
         holdLocksWhilePlaying(player)
         ready.complete(Unit)
@@ -283,8 +300,11 @@ class PlaybackService : MediaLibraryService() {
         } catch (e: Exception) {
             log?.captureUnlessEnvironmental(e, "play-again session failed to load for resume")
             null
-        } ?: return
-        coordinator?.playAgain(last)
+        }
+        if (last != null) {
+            coordinator?.playAgain(last)
+        }
+        if (player.queue.value.currentItem == null) updateNotification()
     }
 
     private suspend fun onWidgetCommand(action: String) {
@@ -473,7 +493,9 @@ class PlaybackService : MediaLibraryService() {
             if (keyEvent != null &&
                 (keyEvent.keyCode == KeyEvent.KEYCODE_HEADSETHOOK || keyEvent.keyCode == KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
             ) {
-                if (keyEvent.action == KeyEvent.ACTION_DOWN) onHeadsetButtonClick()
+                if (keyEvent.action == KeyEvent.ACTION_DOWN && keyEvent.repeatCount == 0) {
+                    onHeadsetButtonClick()
+                }
                 return true
             }
             return super.onMediaButtonEvent(session, controllerInfo, intent)
@@ -533,7 +555,12 @@ class PlaybackService : MediaLibraryService() {
             val all = synchronized(searchResults) { searchResults[query] }
                 ?: browseTree()?.searchItems(query)
                 ?: return@future LibraryResult.ofError(LibraryResult.RESULT_ERROR_UNKNOWN)
-            val sliced = if (pageSize > 0 && page >= 0) all.drop(page * pageSize).take(pageSize) else all
+            val sliced = if (pageSize > 0 && page >= 0) {
+                val offset = (page.toLong() * pageSize).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                all.drop(offset).take(pageSize)
+            } else {
+                all
+            }
             LibraryResult.ofItemList(ImmutableList.copyOf(sliced), params)
         }
 
@@ -629,6 +656,13 @@ class PlaybackService : MediaLibraryService() {
             dismiss()
             return START_NOT_STICKY
         }
+        if (intent?.action == ACTION_TOGGLE_PLAY) {
+            serviceScope.launch {
+                ready.await()
+                val p = this@PlaybackService.player ?: return@launch
+                if (p.queue.value.currentItem == null) resumeWhenReady() else p.togglePlay()
+            }
+        }
         if (intent?.action == ACTION_PLAY_FROM_SEARCH) {
             playFromVoice(intent.getStringExtra(SearchManager.QUERY), intent.extras)
         }
@@ -669,12 +703,17 @@ class PlaybackService : MediaLibraryService() {
     override fun onDestroy() {
         // Teardown steps are independent: one failing must not skip the rest (a held wake lock
         // or an unreleased session outliving the service is the real leak).
-        runCatching { serviceScope.cancel() }
-        releaseLocks()
-        releaseSession()
+        teardownOwner()
         if (sessionOwner === this) sessionOwner = null
         art = null
         super.onDestroy()
+    }
+
+    private fun teardownOwner() {
+        notificationJob?.cancel()
+        runCatching { serviceScope.cancel() }
+        releaseLocks()
+        releaseSession()
     }
 
     private fun releaseSession() {
@@ -724,7 +763,7 @@ class PlaybackService : MediaLibraryService() {
             removeNotification()
             return
         }
-        if (isPlaying(player.status.value, player.queue.value)) {
+        if (isPlaying(player.status.value, player.queue.value) || player.status.value.playWhenReady) {
             dismissed = false
         } else if (dismissed) {
             return
@@ -797,7 +836,7 @@ class PlaybackService : MediaLibraryService() {
             .addAction(
                 if (playing) Media3R.drawable.media3_icon_pause else Media3R.drawable.media3_icon_play,
                 getString(if (playing) R.string.notification_pause else R.string.notification_play),
-                mediaButtonIntent(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE),
+                togglePlayIntent,
             )
             .addAction(
                 Media3R.drawable.media3_icon_next,
@@ -849,12 +888,20 @@ class PlaybackService : MediaLibraryService() {
         future.addListener(
             {
                 val bitmap = runCatching { future.get() }
-                    .onFailure { log?.debug { "notification artwork load failed for $url: $it" } }
+                    .onFailure {
+                        log?.debug { "notification artwork load failed for $url: $it" }
+                        if (art?.first == url) art = null
+                    }
                     .getOrNull() ?: return@addListener
                 if (art?.first == url) {
-                    // Its own copy: the session publishes the same cached instance.
-                    art = url to bitmap.copy(bitmap.config ?: Bitmap.Config.ARGB_8888, false)
-                    updateNotification()
+                    // Software copy: Coil may return HARDWARE bitmaps which crash Binder notification IPC.
+                    val softwareBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)
+                    if (softwareBitmap != null) {
+                        art = url to softwareBitmap
+                        updateNotification()
+                    } else {
+                        art = null
+                    }
                 }
             },
             ContextCompat.getMainExecutor(this),
@@ -870,6 +917,15 @@ class PlaybackService : MediaLibraryService() {
             this,
             DISMISS_REQUEST_CODE,
             Intent(this, PlaybackService::class.java).setAction(ACTION_DISMISS),
+            PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private val togglePlayIntent: PendingIntent by lazy {
+        PendingIntent.getService(
+            this,
+            TOGGLE_PLAY_REQUEST_CODE,
+            Intent(this, PlaybackService::class.java).setAction(ACTION_TOGGLE_PLAY),
             PendingIntent.FLAG_IMMUTABLE,
         )
     }
@@ -949,10 +1005,12 @@ class PlaybackService : MediaLibraryService() {
         const val CHANNEL_ID = "io.ymusic.playback"
         const val NOTIFICATION_ID = 1001
         const val ACTION_DISMISS = "io.ymusic.android.playback.DISMISS"
+        const val ACTION_TOGGLE_PLAY = "io.ymusic.android.playback.TOGGLE_PLAY"
         val COMMAND_SHUFFLE = SessionCommand("io.ymusic.android.playback.SHUFFLE", Bundle.EMPTY)
         val COMMAND_REPEAT = SessionCommand("io.ymusic.android.playback.REPEAT", Bundle.EMPTY)
         val COMMAND_CLOSE = SessionCommand("io.ymusic.android.playback.CLOSE", Bundle.EMPTY)
         const val DISMISS_REQUEST_CODE = 100
+        const val TOGGLE_PLAY_REQUEST_CODE = 101
         const val LOCK_RELEASE_GRACE_MS = 60_000L
         const val HEADSET_CLICK_WINDOW_MS = 300L
 
