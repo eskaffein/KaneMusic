@@ -67,6 +67,7 @@ import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.a11y_eq_preamp
 import io.ymusic.ui.resources.settings_system_audio_fx
 import io.ymusic.ui.resources.settings_system_audio_fx_hint
+import io.ymusic.ui.resources.sound_adaptive_dsp_active
 import io.ymusic.ui.resources.sound_bass
 import io.ymusic.ui.resources.sound_db
 import io.ymusic.ui.resources.sound_eq
@@ -78,10 +79,10 @@ import io.ymusic.ui.resources.sound_preset_classical
 import io.ymusic.ui.resources.sound_preset_custom
 import io.ymusic.ui.resources.sound_preset_electronic
 import io.ymusic.ui.resources.sound_preset_flat
-import io.ymusic.ui.resources.sound_preset_tiktok
 import io.ymusic.ui.resources.sound_preset_jazz
 import io.ymusic.ui.resources.sound_preset_pop
 import io.ymusic.ui.resources.sound_preset_rock
+import io.ymusic.ui.resources.sound_preset_tiktok
 import io.ymusic.ui.resources.sound_preset_treble
 import io.ymusic.ui.resources.sound_preset_voice
 import io.ymusic.ui.resources.sound_reset
@@ -119,6 +120,13 @@ private fun virtualizerWidth(fraction: Float): Float {
     return (width * VIRTUALIZER_STEPS_PER_UNIT).roundToInt() / VIRTUALIZER_STEPS_PER_UNIT
 }
 
+/** Step size in fraction space so every keyboard/TalkBack step advances by 0.05× across both halves. */
+private fun virtualizerKeyStep(fraction: Float): Float = when {
+    fraction < 0.499f -> 0.05f
+    fraction > 0.501f -> 0.025f
+    else -> 0.036f
+}
+
 private val FaderBankCorner = 14.dp
 private val FaderHeight = 180.dp
 private val FaderTrackWidth = 4.dp
@@ -137,11 +145,13 @@ private val MenuCurveWidth = 26.dp
 private val MenuCurveHeight = 12.dp
 private const val DISABLED_ALPHA = 0.38f
 
+private val ADAPTIVE_DSP_BANDS = listOf(6f, 5f, 2f, -1f, 2f, 1f, 3f, 4f, 3f, 3f)
+
 private data class EqPreset(val label: StringResource, val bands: List<Float>)
 
 private val EQ_PRESETS = listOf(
     EqPreset(Res.string.sound_preset_flat, List(10) { 0f }),
-    EqPreset(Res.string.sound_preset_tiktok, listOf(6f, 5f, 2f, -1f, 2f, 1f, 3f, 4f, 3f, 3f)),
+    EqPreset(Res.string.sound_preset_tiktok, ADAPTIVE_DSP_BANDS),
     EqPreset(Res.string.sound_preset_bass, listOf(6f, 5f, 3f, 1f, 0f, 0f, 0f, 0f, 0f, 0f)),
     EqPreset(Res.string.sound_preset_treble, listOf(0f, 0f, 0f, 0f, 0f, 0f, 1f, 3f, 5f, 6f)),
     EqPreset(Res.string.sound_preset_voice, listOf(-4f, -3f, -1f, 1f, 3f, 4f, 3f, 1f, 0f, -1f)),
@@ -207,11 +217,14 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                     bands = bands,
                     enabled = enabled,
                     onPreampChange = { player.setPreamp(it) },
-                    onBandChange = { index, db -> player.setEqBands(bands.toMutableList().also { it[index] = db }) },
+                    onBandChange = { index, db ->
+                        val latest = player.config.value.eqBands
+                        player.setEqBands(List(EQ_HZ.size) { i -> if (i == index) db else latest.getOrElse(i) { 0f } })
+                    },
                     modifier = controls,
                 )
                 if (enabled) {
-                    val isAdaptive = bands.indices.all { abs(bands[it] - listOf(6f, 5f, 2f, -1f, 2f, 1f, 3f, 4f, 3f, 3f)[it]) <= 2.55f }
+                    val isAdaptive = bands.indices.all { abs(bands[it] - ADAPTIVE_DSP_BANDS[it]) <= 2.55f }
                     if (isAdaptive) {
                         Row(
                             Modifier
@@ -225,7 +238,7 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                             horizontalArrangement = Arrangement.Center,
                         ) {
                             Text(
-                                "Adaptive DSP Active · Auto-LUFS + 3-Band + 45 Hz HPF",
+                                stringResource(Res.string.sound_adaptive_dsp_active),
                                 style = TextStyle(fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = DesignColors.Accent),
                                 textAlign = TextAlign.Center,
                             )
@@ -251,12 +264,13 @@ internal fun EqualizerFxSheet(graph: AppGraph, onDismiss: () -> Unit) {
                     keyStep = 1f / (2 * BASS_MAX_DB),
                     onChange = { player.setBassBoost((it * 2 * BASS_MAX_DB - BASS_MAX_DB).roundToInt().toFloat()) },
                 )
+                val virtualizerFrac = virtualizerFraction(config.virtualizer)
                 RotaryKnob(
                     enabled = enabled,
                     title = stringResource(Res.string.sound_virtualizer_title),
-                    fraction = virtualizerFraction(config.virtualizer),
+                    fraction = virtualizerFrac,
                     valueText = "${trimFloat(config.virtualizer)}×",
-                    keyStep = 0.1f,
+                    keyStep = virtualizerKeyStep(virtualizerFrac),
                     onChange = { player.setVirtualizer(virtualizerWidth(it)) },
                 )
             }
@@ -360,87 +374,87 @@ private fun FaderBank(
     val density = LocalDensity.current
     val inset = with(density) { MasterCapHeight.toPx() / 2 + 2.dp.toPx() }
     val masterWidth = with(density) { MasterColumnWidth.toPx() }
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(FaderBankCorner))
-            .background(Brush.verticalGradient(listOf(DesignColors.SettingsCard, DesignColors.Surface)))
-            .border(1.dp, DesignColors.OutlineSoft, RoundedCornerShape(FaderBankCorner))
-            .padding(horizontal = DesignSpacing.Space4, vertical = DesignSpacing.Space16),
-    ) {
-        FaderLabels(
-            master = dbLabel(preamp),
-            masterColor = if (preamp == 0f && lit != PRE_INDEX) DesignColors.InkSecondary else master,
-            bands = bands.mapIndexed { i, db -> dbLabel(db) to (if (db == 0f && i != lit) DesignColors.InkSecondary else accent) },
-            bold = true,
-            modifier = Modifier.a11ySilent(),
-        )
-        BoxWithConstraints(Modifier.fillMaxWidth().height(FaderHeight).padding(top = DesignSpacing.Space8)) {
-            val height = constraints.maxHeight.toFloat()
-            fun yOf(db: Float) = inset + (EQ_MAX_DB - db) / (2 * EQ_MAX_DB) * (height - 2 * inset)
-            fun dbAt(y: Float) = ((1f - (y - inset) / (height - 2 * inset)) * 2 * EQ_MAX_DB - EQ_MAX_DB)
-                .coerceIn(-EQ_MAX_DB, EQ_MAX_DB).roundToInt().toFloat()
-            Canvas(
-                Modifier.fillMaxSize().pointerInput(bands.size, height) {
-                    awaitEachGesture {
-                        val down = awaitFirstDown()
-                        if (!isEnabled) return@awaitEachGesture
-                        val bandWidth = (size.width - masterWidth) / bands.size
-                        val index = if (down.position.x < masterWidth) {
-                            PRE_INDEX
-                        } else {
-                            ((down.position.x - masterWidth) / bandWidth).toInt().coerceIn(0, bands.lastIndex)
+    // Left to right like the canvas it draws, in every locale (including RTL).
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column(
+            modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(FaderBankCorner))
+                .background(Brush.verticalGradient(listOf(DesignColors.SettingsCard, DesignColors.Surface)))
+                .border(1.dp, DesignColors.OutlineSoft, RoundedCornerShape(FaderBankCorner))
+                .padding(horizontal = DesignSpacing.Space4, vertical = DesignSpacing.Space16),
+        ) {
+            FaderLabels(
+                master = dbLabel(preamp),
+                masterColor = if (preamp == 0f && lit != PRE_INDEX) DesignColors.InkSecondary else master,
+                bands = bands.mapIndexed { i, db -> dbLabel(db) to (if (db == 0f && i != lit) DesignColors.InkSecondary else accent) },
+                bold = true,
+                modifier = Modifier.a11ySilent(),
+            )
+            BoxWithConstraints(Modifier.fillMaxWidth().height(FaderHeight).padding(top = DesignSpacing.Space8)) {
+                val height = constraints.maxHeight.toFloat()
+                fun yOf(db: Float) = inset + (EQ_MAX_DB - db) / (2 * EQ_MAX_DB) * (height - 2 * inset)
+                fun dbAt(y: Float) = ((1f - (y - inset) / (height - 2 * inset)) * 2 * EQ_MAX_DB - EQ_MAX_DB)
+                    .coerceIn(-EQ_MAX_DB, EQ_MAX_DB).roundToInt().toFloat()
+                Canvas(
+                    Modifier.fillMaxSize().pointerInput(bands.size, height, masterWidth, inset) {
+                        awaitEachGesture {
+                            val down = awaitFirstDown()
+                            if (!isEnabled) return@awaitEachGesture
+                            val bandWidth = (size.width - masterWidth) / bands.size
+                            val index = if (down.position.x < masterWidth) {
+                                PRE_INDEX
+                            } else {
+                                ((down.position.x - masterWidth) / bandWidth).toInt().coerceIn(0, bands.lastIndex)
+                            }
+                            fun set(y: Float) = if (index == PRE_INDEX) changePreamp(dbAt(y)) else changeBand(index, dbAt(y))
+                            active = index
+                            down.consume()
+                            set(down.position.y)
+                            drag(down.id) { move ->
+                                set(move.position.y)
+                                move.consume()
+                            }
+                            active = null
                         }
-                        fun set(y: Float) = if (index == PRE_INDEX) changePreamp(dbAt(y)) else changeBand(index, dbAt(y))
-                        active = index
-                        down.consume()
-                        set(down.position.y)
-                        drag(down.id) { move ->
-                            set(move.position.y)
-                            move.consume()
-                        }
-                        active = null
+                    },
+                ) {
+                    val bandWidth = (size.width - masterWidth) / bands.size
+                    val zero = yOf(0f)
+                    drawLine(rule, Offset(masterWidth, zero), Offset(size.width, zero), strokeWidth = 1.5.dp.toPx())
+                    listOf(EQ_MAX_DB, -EQ_MAX_DB).forEach { db ->
+                        drawLine(rule.copy(alpha = 0.5f), Offset(masterWidth, yOf(db)), Offset(size.width, yOf(db)), strokeWidth = 1.dp.toPx())
                     }
-                },
-            ) {
-                val bandWidth = (size.width - masterWidth) / bands.size
-                val zero = yOf(0f)
-                drawLine(rule, Offset(masterWidth, zero), Offset(size.width, zero), strokeWidth = 1.5.dp.toPx())
-                listOf(EQ_MAX_DB, -EQ_MAX_DB).forEach { db ->
-                    drawLine(rule.copy(alpha = 0.5f), Offset(masterWidth, yOf(db)), Offset(size.width, yOf(db)), strokeWidth = 1.dp.toPx())
-                }
-                drawLine(rule, Offset(masterWidth, 0f), Offset(masterWidth, size.height), strokeWidth = 1.dp.toPx())
-                drawFader(
-                    x = masterWidth / 2,
-                    db = preamp,
-                    yOf = ::yOf,
-                    track = track,
-                    fill = master.copy(alpha = 0.55f),
-                    trackWidth = MasterTrackWidth.toPx(),
-                    capSize = Size(MasterCapWidth.toPx(), MasterCapHeight.toPx()),
-                    capBrush = { top, bottom -> Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF1F1F1F)), startY = top, endY = bottom) },
-                    capBorder = masterCapBorder,
-                    mark = master,
-                    glow = if (lit == PRE_INDEX) master.copy(alpha = 0.2f) else null,
-                )
-                bands.forEachIndexed { i, db ->
+                    drawLine(rule, Offset(masterWidth, 0f), Offset(masterWidth, size.height), strokeWidth = 1.dp.toPx())
                     drawFader(
-                        x = masterWidth + bandWidth * (i + 0.5f),
-                        db = db,
+                        x = masterWidth / 2,
+                        db = preamp,
                         yOf = ::yOf,
                         track = track,
-                        fill = accent,
-                        trackWidth = FaderTrackWidth.toPx(),
-                        capSize = Size(FaderCapWidth.toPx(), FaderCapHeight.toPx()),
-                        capBrush = { top, bottom -> Brush.verticalGradient(listOf(Color(0xFFEDEDED), Color(0xFFA9A9A9)), startY = top, endY = bottom) },
-                        capBorder = null,
-                        mark = if (db == 0f && i != lit) idleMark else accent,
-                        glow = if (i == lit) accent.copy(alpha = 0.25f) else null,
+                        fill = master.copy(alpha = 0.55f),
+                        trackWidth = MasterTrackWidth.toPx(),
+                        capSize = Size(MasterCapWidth.toPx(), MasterCapHeight.toPx()),
+                        capBrush = { top, bottom -> Brush.verticalGradient(listOf(Color(0xFF3A3A3A), Color(0xFF1F1F1F)), startY = top, endY = bottom) },
+                        capBorder = masterCapBorder,
+                        mark = master,
+                        glow = if (lit == PRE_INDEX) master.copy(alpha = 0.2f) else null,
                     )
+                    bands.forEachIndexed { i, db ->
+                        drawFader(
+                            x = masterWidth + bandWidth * (i + 0.5f),
+                            db = db,
+                            yOf = ::yOf,
+                            track = track,
+                            fill = accent,
+                            trackWidth = FaderTrackWidth.toPx(),
+                            capSize = Size(FaderCapWidth.toPx(), FaderCapHeight.toPx()),
+                            capBrush = { top, bottom -> Brush.verticalGradient(listOf(Color(0xFFEDEDED), Color(0xFFA9A9A9)), startY = top, endY = bottom) },
+                            capBorder = null,
+                            mark = if (db == 0f && i != lit) idleMark else accent,
+                            glow = if (i == lit) accent.copy(alpha = 0.25f) else null,
+                        )
+                    }
                 }
-            }
-            // Left to right like the canvas it overlays, in every locale.
-            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.fillMaxSize()) {
                     val focusChanged = { index: Int, focused: Boolean ->
                         if (focused) focusedFader = index else if (focusedFader == index) focusedFader = null
@@ -467,20 +481,20 @@ private fun FaderBank(
                     }
                 }
             }
+            FaderLabels(
+                master = "PRE",
+                masterColor = if (lit == PRE_INDEX) master else DesignColors.InkMuted,
+                bands = EQ_HZ.mapIndexed { i, hz -> hz to (if (i == lit) accent else DesignColors.InkSecondary) },
+                bold = false,
+                boldIndex = lit,
+                modifier = Modifier.padding(top = DesignSpacing.Space8).a11ySilent(),
+            )
         }
-        FaderLabels(
-            master = "PRE",
-            masterColor = if (lit == PRE_INDEX) master else DesignColors.InkMuted,
-            bands = EQ_HZ.mapIndexed { i, hz -> hz to (if (i == lit) accent else DesignColors.InkSecondary) },
-            bold = false,
-            boldIndex = lit,
-            modifier = Modifier.padding(top = DesignSpacing.Space8).a11ySilent(),
-        )
     }
 }
 
 /** A fader's column as screen readers and the keyboard reach it; drags stay with the bank's canvas
- *  underneath, which this node lets through. Up/Down step a whole dB. */
+ * underneath, which this node lets through. Up/Down step a whole dB. */
 @Composable
 private fun FaderTarget(
     modifier: Modifier,
@@ -618,17 +632,21 @@ private fun RotaryKnob(
                     dragging = true
                     var value = current
                     val hub = Offset(size.width / 2f, size.height / 2f)
-                    var lastAngle = angleDegrees(down.position - hub)
+                    val hubRadius = size.width * KNOB_HUB_FRACTION
+                    val initialFromHub = down.position - hub
+                    var lastAngle: Float? = if (initialFromHub.getDistance() < hubRadius) null else angleDegrees(initialFromHub)
                     drag(down.id) { move ->
                         val fromHub = move.position - hub
-                        val angle = angleDegrees(fromHub)
-                        val step = if (fromHub.getDistance() < size.width * KNOB_HUB_FRACTION) {
+                        val step = if (fromHub.getDistance() < hubRadius) {
+                            lastAngle = null
                             val delta = move.positionChange()
                             (delta.x - delta.y) / (size.height * 1.5f)
                         } else {
-                            ((angle - lastAngle + 540f) % 360f - 180f) / KNOB_SWEEP_DEGREES
+                            val angle = angleDegrees(fromHub)
+                            val prev = lastAngle
+                            lastAngle = angle
+                            if (prev == null) 0f else ((angle - prev + 540f) % 360f - 180f) / KNOB_SWEEP_DEGREES
                         }
-                        lastAngle = angle
                         value = (value + step).coerceIn(0f, 1f)
                         change(value)
                         move.consume()

@@ -678,6 +678,7 @@
     <string name="sound_bass">Bass</string>
     <string name="sound_virtualizer_title">Virtualizer</string>
     <string name="sound_eq_hint">Drag a fader to shape the sound</string>
+    <string name="sound_adaptive_dsp_active">Adaptive DSP Active · Auto-LUFS + 3-Band + 45 Hz HPF</string>
 
     <!-- Play again -->
     <string name="play_again_empty">Queues you play show up here, so you can pick up where you left off.</string>
