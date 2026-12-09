@@ -1881,7 +1881,7 @@ pub fn song_cell<V: SongMenuHost>(
     let view = cx.entity().downgrade();
     let song = item.clone();
     let more = action_icon(("song-more", index), MaterialIcon::MoreVert, t(Str::CdMore));
-    let menu = ItemMenu::new(move |menu_list, _, _| {
+    let menu = ItemMenu::new(move |menu_list, _, cx| {
         let local = QueueItem::from_local(&song);
         let path = PathBuf::from(&song.uri);
         let act = {
