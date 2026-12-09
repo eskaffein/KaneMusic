@@ -1518,6 +1518,7 @@ impl NowPlaying {
         }
         .join(" ")
             + " lyrics";
+        let add_to_playlist_item = playable_code_and_meta(current);
         let queue_playback = self.playback.clone();
         let more = sized_action_icon("np-more", MaterialIcon::MoreVert, t(Str::CdMore), ICON, HIT)
             .track_focus(&self.bar_focus.handle(STOP_MORE, cx))
@@ -1533,12 +1534,20 @@ impl NowPlaying {
                                 details.update(cx, |_, cx| cx.emit(NowPlayingEvent::Details(video_id.clone()))).ok();
                             }),
                     );
-                    let video_id = more_video_id.clone();
+                }
+                if let Some((code, meta)) = add_to_playlist_item.clone() {
                     menu = menu.item(
                         PopupMenuItem::new(t(Str::CdAddToPlaylist))
                             .icon(auto_mirrored(MaterialIcon::PlaylistAddOutlined))
                             .on_click(move |_, window, cx| {
-                                crate::yt_playlist::AddToPlaylist::open(video_id.clone(), window, cx)
+                                let metas = meta.clone().into_iter().collect();
+                                crate::library_playlist::AddToLocalPlaylist::open_with_meta(
+                                    vec![code.clone()],
+                                    metas,
+                                    None,
+                                    window,
+                                    cx,
+                                );
                             }),
                     );
                 }
@@ -1552,7 +1561,7 @@ impl NowPlaying {
                 let queue = queue_playback.clone();
                 menu = menu.item(
                     PopupMenuItem::new(t(Str::QueueSaveAsYtPlaylist))
-                        .icon(auto_mirrored(MaterialIcon::QueueMusicOutlined))
+                        .icon(Icon::empty().path(crate::assets::PLAYLIST_YOUTUBE_ICON))
                         .on_click(move |_, window, cx| {
                             let video_ids: Vec<String> = queue
                                 .read(cx)
@@ -1773,9 +1782,18 @@ impl NowPlaying {
             }
             match (&video_id, &item.source) {
                 (Some(video_id), _) => {
-                    let id = video_id.clone();
+                    let playable = playable_code_and_meta(&item);
                     menu = menu.item(PopupMenuItem::new(t(Str::MenuAddToPlaylist)).on_click(move |_, window, cx| {
-                        crate::yt_playlist::AddToPlaylist::open(id.clone(), window, cx)
+                        if let Some((code, meta)) = playable.clone() {
+                            let metas = meta.into_iter().collect();
+                            crate::library_playlist::AddToLocalPlaylist::open_with_meta(
+                                vec![code],
+                                metas,
+                                None,
+                                window,
+                                cx,
+                            );
+                        }
                     }));
                     if downloadable {
                         let target = DownloadTarget {

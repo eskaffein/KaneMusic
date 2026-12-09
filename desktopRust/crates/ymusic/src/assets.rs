@@ -12,6 +12,9 @@ pub const SPONSOR_BLOCK_ICON: &str = "brand/sponsor-block.svg";
 /// The Telegram mark the JVM app's drawer shows (its `TelegramIcon`), monochrome, tinted by its text color.
 pub const TELEGRAM_ICON: &str = "brand/telegram.svg";
 
+/// Playlist lines with a small YouTube play-badge (matches Android's `PlaylistYoutubeIcon`).
+pub const PLAYLIST_YOUTUBE_ICON: &str = "brand/playlist-youtube.svg";
+
 /// The JVM cookie guide's pointer (its `drawCursor` path), with the tip 5 across and 1 down in its 20 box.
 pub const GUIDE_CURSOR_ICON: &str = "guide/cursor.svg";
 

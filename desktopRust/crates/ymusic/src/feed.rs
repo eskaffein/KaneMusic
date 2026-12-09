@@ -1283,14 +1283,7 @@ impl FeedView {
                     crate::quick_download::launch(DownloadTarget::from_feed(&item), window, cx);
                 }));
             }
-            if video && downloaded {
-                let video_id = target.id.clone();
-                menu = menu.separator().label(t(Str::SectionLibrary)).item(
-                    PopupMenuItem::new(t(Str::CdAddToPlaylist)).on_click(move |_, window, cx| {
-                        crate::library_playlist::AddToLocalPlaylist::open(vec![video_id.clone()], None, window, cx);
-                    }),
-                );
-            }
+            let _ = downloaded;
             menu
         })
     }
@@ -1337,7 +1330,37 @@ impl FeedView {
                     window.push_notification(t(Str::LinkCopied), cx);
                 }
             }
-            MenuAction::AddToPlaylist => crate::yt_playlist::AddToPlaylist::open(item.id, window, cx),
+            MenuAction::AddToPlaylist => {
+                let duration_ms = item.duration_ms.or_else(|| {
+                    item.duration.as_deref().and_then(|text| {
+                        let parts: Vec<i64> = text.trim().split([':', '.']).filter_map(|p| p.parse().ok()).collect();
+                        match parts.as_slice() {
+                            [m, s] => Some((m * 60 + s) * 1000),
+                            [h, m, s] => Some((h * 3600 + m * 60 + s) * 1000),
+                            _ => None,
+                        }
+                    })
+                });
+                let meta = ym_store::OnlinePlaylistMeta {
+                    code: item.id.clone(),
+                    title: if item.title.trim().is_empty() { item.id.clone() } else { item.title.clone() },
+                    artist: item.channel_title.clone().or_else(|| item.subtitle_line1.clone()),
+                    thumbnail_url: item
+                        .thumbs
+                        .first()
+                        .map(|t| t.url.clone())
+                        .or_else(|| Some(format!("https://i.ytimg.com/vi/{}/hqdefault.jpg", item.id))),
+                    duration_ms,
+                    live: item.live,
+                };
+                crate::library_playlist::AddToLocalPlaylist::open_with_meta(
+                    vec![item.id],
+                    vec![meta],
+                    None,
+                    window,
+                    cx,
+                );
+            }
             MenuAction::RemoveFromPlaylist => self.remove_from_playlist(item, window, cx),
             MenuAction::Subscribe(subscribe) => {
                 let channel_id = item.channel_id.clone().unwrap_or(item.id);

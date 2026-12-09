@@ -109,10 +109,22 @@ pub fn ensure_liked_songs_playlist(
     Ok(created)
 }
 
+/// Returns true if `playlist` is the built-in "Liked songs" ("Lagu Favorit") system playlist.
+pub fn is_built_in_liked_playlist(playlist: &Playlist, saved_liked_id: Option<i64>) -> bool {
+    let default_name = t(Str::LikedSongsPlaylistName);
+    let name = playlist.name.trim();
+    saved_liked_id == Some(playlist.id)
+        || name.eq_ignore_ascii_case("Lagu Favorit")
+        || name.eq_ignore_ascii_case("Liked songs")
+        || name.eq_ignore_ascii_case(default_name)
+}
+
 /// The user's playlists plus New playlist…; picking one appends `codes` and closes.
 pub struct AddToLocalPlaylist {
     codes: Vec<String>,
+    metas: Vec<ym_store::OnlinePlaylistMeta>,
     playlists: Option<Vec<Playlist>>,
+    all_names: Vec<String>,
     failed: bool,
     changed: Option<Changed>,
     focus: FocusList,
@@ -124,11 +136,23 @@ pub struct AddToLocalPlaylist {
 
 impl AddToLocalPlaylist {
     pub fn open(codes: Vec<String>, changed: Option<Changed>, window: &mut Window, cx: &mut App) {
+        Self::open_with_meta(codes, Vec::new(), changed, window, cx);
+    }
+
+    pub fn open_with_meta(
+        codes: Vec<String>,
+        metas: Vec<ym_store::OnlinePlaylistMeta>,
+        changed: Option<Changed>,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
         let view = cx.new(|cx| {
             let scroll = ScrollHandle::new();
             let mut view = Self {
                 codes,
+                metas,
                 playlists: None,
+                all_names: Vec::new(),
                 failed: false,
                 changed,
                 focus: FocusList::modal(Some(scroll.clone()), cx),
@@ -165,8 +189,16 @@ impl AddToLocalPlaylist {
         match row.checked_sub(1) {
             None => {
                 window.close_dialog(cx);
-                let names = playlists.into_iter().map(|playlist| playlist.name).collect();
-                let mode = NameMode::Create { codes: self.codes.clone(), name: String::new() };
+                let names = if self.all_names.is_empty() {
+                    playlists.into_iter().map(|playlist| playlist.name).collect()
+                } else {
+                    self.all_names.clone()
+                };
+                let mode = NameMode::CreateWithMeta {
+                    codes: self.codes.clone(),
+                    metas: self.metas.clone(),
+                    name: String::new(),
+                };
                 PlaylistNameDialog::open(mode, names, self.changed.clone(), window, cx);
             }
             Some(index) => {
@@ -178,12 +210,27 @@ impl AddToLocalPlaylist {
     }
 
     fn load(&mut self, cx: &mut Context<Self>) {
+        let saved_liked_id = cx
+            .global::<AppGraph>()
+            .settings
+            .get_raw(LIKED_SONGS_PLAYLIST_KEY)
+            .ok()
+            .flatten()
+            .and_then(|raw| raw.trim().parse::<i64>().ok());
         let request = store_call(cx, |store| store.playlists());
         cx.spawn(async move |this, cx| {
             let result = request.await;
             this.update(cx, |view, cx| {
                 match result {
-                    Ok(playlists) => view.playlists = Some(playlists),
+                    Ok(playlists) => {
+                        view.all_names = playlists.iter().map(|playlist| playlist.name.clone()).collect();
+                        view.playlists = Some(
+                            playlists
+                                .into_iter()
+                                .filter(|playlist| !is_built_in_liked_playlist(playlist, saved_liked_id))
+                                .collect(),
+                        );
+                    }
                     Err(error) => {
                         cx.global::<AppGraph>()
                             .log
@@ -206,7 +253,12 @@ impl AddToLocalPlaylist {
         }
         self.busy = true;
         let codes = self.codes.clone();
-        let request = store_call(cx, move |store| store.add_codes_to_playlist(playlist_id, &codes));
+        let metas = self.metas.clone();
+        let count = codes.len() as i64;
+        let request = store_call(cx, move |store| {
+            store.upsert_online_playlist_meta(&metas)?;
+            store.add_codes_to_playlist(playlist_id, &codes)
+        });
         cx.spawn_in(window, async move |this, cx| {
             let result = request.await;
             this.update_in(cx, |view, window, cx| {
@@ -214,6 +266,7 @@ impl AddToLocalPlaylist {
                 match result {
                     Ok(()) => {
                         window.close_dialog(cx);
+                        window.push_notification(ym_i18n::plural(ym_i18n::Plural::PlaylistAdded, count, &[&count]), cx);
                         notify_changed(&view.changed, window, cx);
                     }
                     Err(error) => report("R94001", "adding to a playlist failed", &error, window, cx),
@@ -293,6 +346,12 @@ pub enum NameMode {
         codes: Vec<String>,
         name: String,
     },
+    /// A new playlist holding `codes` along with online video metadata.
+    CreateWithMeta {
+        codes: Vec<String>,
+        metas: Vec<ym_store::OnlinePlaylistMeta>,
+        name: String,
+    },
     Rename(Playlist),
 }
 
@@ -311,7 +370,7 @@ pub struct PlaylistNameDialog {
 impl PlaylistNameDialog {
     pub fn open(mode: NameMode, existing: Vec<String>, changed: Option<Changed>, window: &mut Window, cx: &mut App) {
         let initial = match &mode {
-            NameMode::Create { name, .. } => name.clone(),
+            NameMode::Create { name, .. } | NameMode::CreateWithMeta { name, .. } => name.clone(),
             NameMode::Rename(playlist) => playlist.name.clone(),
         };
         let existing = match &mode {
@@ -319,7 +378,7 @@ impl PlaylistNameDialog {
                 let own = playlist.name.to_lowercase();
                 existing.into_iter().filter(|name| name.to_lowercase() != own).collect()
             }
-            NameMode::Create { .. } => existing,
+            NameMode::Create { .. } | NameMode::CreateWithMeta { .. } => existing,
         };
         let view = cx.new(|cx| {
             let name =
@@ -366,11 +425,13 @@ impl PlaylistNameDialog {
         }
         self.busy = true;
         let target = match &self.mode {
-            NameMode::Create { codes, .. } => Ok(codes.clone()),
+            NameMode::Create { codes, .. } => Ok((codes.clone(), Vec::new())),
+            NameMode::CreateWithMeta { codes, metas, .. } => Ok((codes.clone(), metas.clone())),
             NameMode::Rename(playlist) => Err(playlist.id),
         };
         let request = store_call(cx, move |store| match target {
-            Ok(codes) => {
+            Ok((codes, metas)) => {
+                store.upsert_online_playlist_meta(&metas)?;
                 let playlist = store.create_playlist(&name)?;
                 store.add_codes_to_playlist(playlist.id, &codes)
             }
