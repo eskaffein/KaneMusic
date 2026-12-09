@@ -328,11 +328,17 @@ enum OpenPlaylist {
 }
 
 impl OpenPlaylist {
-    fn title(&self) -> String {
+    fn title(&self, liked_songs_id: Option<i64>) -> String {
         match self {
             OpenPlaylist::Recent => t(Str::PlaylistRecentPlay).to_owned(),
             OpenPlaylist::Top => t(Str::PlaylistTopTracks).to_owned(),
-            OpenPlaylist::User(playlist) => playlist.name.clone(),
+            OpenPlaylist::User(playlist) => {
+                if Some(playlist.id) == liked_songs_id {
+                    t(Str::LikedSongsPlaylistName).to_owned()
+                } else {
+                    playlist.name.clone()
+                }
+            }
         }
     }
 }
@@ -1909,6 +1915,7 @@ pub fn song_cell<V: SongMenuHost>(
             .item(PopupMenuItem::new(t(Str::CdAddToPlaylist)).on_click(move |_, window, cx| {
                 AddToLocalPlaylist::open(vec![code.clone()], Some(playlist_changed.clone()), window, cx);
             }));
+        let is_online = song.id <= 0 || song.uri.starts_with("yt://");
         if menu.remove_from_playlist {
             menu_list = menu_list.item(
                 PopupMenuItem::new(t(Str::MenuRemoveFromPlaylist))
@@ -1920,33 +1927,44 @@ pub fn song_cell<V: SongMenuHost>(
                 PopupMenuItem::new(t(Str::MenuRemove)).on_click(act(SongAction::RemoveFromHistory(song.clone()))),
             );
         }
-        menu_list = menu_list
-            .item(
-                PopupMenuItem::new(t(Str::MenuGoToArtist))
-                    .on_click(act(SongAction::GoTo(GroupKind::Artist, song.artist.clone().unwrap_or_default()))),
-            )
-            .item(
-                PopupMenuItem::new(t(Str::MenuGoToAlbum))
-                    .on_click(act(SongAction::GoTo(GroupKind::Album, song.album.clone().unwrap_or_default()))),
-            );
-        if menu.show_in_folder
-            && let Some(bucket_id) = song.bucket_id
-        {
+        if is_online {
+            if let Some(vid) = song.youtube_vid.clone() {
+                menu_list = menu_list.item(PopupMenuItem::new(t(Str::CdShare)).on_click(move |_, window, cx| {
+                    let link = format!("https://youtu.be/{vid}");
+                    cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string(link));
+                    window.push_notification(t(Str::LinkCopied), cx);
+                }));
+            }
+        } else {
             menu_list = menu_list
-                .item(PopupMenuItem::new(t(Str::MenuShowInFolder)).on_click(act(SongAction::ShowInFolder(bucket_id))));
+                .item(
+                    PopupMenuItem::new(t(Str::MenuGoToArtist))
+                        .on_click(act(SongAction::GoTo(GroupKind::Artist, song.artist.clone().unwrap_or_default()))),
+                )
+                .item(
+                    PopupMenuItem::new(t(Str::MenuGoToAlbum))
+                        .on_click(act(SongAction::GoTo(GroupKind::Album, song.album.clone().unwrap_or_default()))),
+                );
+            if menu.show_in_folder
+                && let Some(bucket_id) = song.bucket_id
+            {
+                menu_list = menu_list.item(
+                    PopupMenuItem::new(t(Str::MenuShowInFolder)).on_click(act(SongAction::ShowInFolder(bucket_id))),
+                );
+            }
+            menu_list = menu_list
+                .separator()
+                .item(PopupMenuItem::new(reveal_label()).on_click(move |_, _, cx| cx.reveal_path(&path)))
+                .item(PopupMenuItem::new(t(Str::MenuRemoveFromDisk)).on_click(move |_, window, cx| {
+                    library_playlist::confirm_delete_from_disk(doomed.clone(), Some(delete_changed.clone()), window, cx);
+                }));
         }
-        menu_list
-            .separator()
-            .item(PopupMenuItem::new(reveal_label()).on_click(move |_, _, cx| cx.reveal_path(&path)))
-            .item(PopupMenuItem::new(t(Str::MenuRemoveFromDisk)).on_click(move |_, window, cx| {
-                library_playlist::confirm_delete_from_disk(doomed.clone(), Some(delete_changed.clone()), window, cx);
+        menu_list.when(select.is_some(), |menu_list| {
+            let view = view.clone();
+            menu_list.item(PopupMenuItem::new(t(Str::DownloadsActionSelect)).on_click(move |_, _, cx| {
+                view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
             }))
-            .when(select.is_some(), |menu_list| {
-                let view = view.clone();
-                menu_list.item(PopupMenuItem::new(t(Str::DownloadsActionSelect)).on_click(move |_, _, cx| {
-                    view.update(cx, |view, cx| view.song_select(SongSelectInput::Start(index), cx)).ok();
-                }))
-            })
+        })
     });
     let more = menu.dropdown(focus.menu_button(index, more, cx), Anchor::TopRight);
     let selecting = select.is_some_and(|select| select.selecting);
@@ -1983,16 +2001,37 @@ pub fn song_cell<V: SongMenuHost>(
             .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
             .child(LibraryView::thumb(
                 Icon::new(MaterialIcon::MusicNote),
-                Some(crate::local_art::local_art_url(item.id).into()),
+                if item.id > 0 {
+                    Some(crate::local_art::local_art_url(item.id).into())
+                } else {
+                    item.youtube_vid.as_deref().map(|vid| crate::local_art::youtube_art_url(vid).into())
+                },
                 item.duration_ms,
                 cx,
             ))
-            .child(v_flex().flex_1().min_w_0().child(div().text_sm().line_clamp(2).child(item.title.clone())).when(
-                !detail.is_empty(),
-                |column| {
-                    column.child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(detail))
-                },
-            ))
+            .child(
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .child(
+                        div()
+                            .text_size(px(13.5))
+                            .font_semibold()
+                            .line_height(px(17.5))
+                            .line_clamp(2)
+                            .child(item.title.clone()),
+                    )
+                    .when(!detail.is_empty(), |column| {
+                        column.child(
+                            div()
+                                .pt_1()
+                                .text_size(px(11.5))
+                                .text_color(theme.muted_foreground)
+                                .truncate()
+                                .child(detail),
+                        )
+                    }),
+            )
             .child(trailing)
             .on_click(cx.listener(move |view, _, _, cx| play(view, index, cx)));
     if select.is_none() {
@@ -2060,8 +2099,12 @@ impl LibraryView {
 
     fn song_menu(&self) -> SongMenu {
         let open = self.open_playlist.as_ref();
+        let is_custom_user_playlist = match open {
+            Some(OpenPlaylist::User(playlist)) => Some(playlist.id) != self.loaded.liked_songs_id,
+            _ => false,
+        };
         SongMenu {
-            remove_from_playlist: matches!(open, Some(OpenPlaylist::User(_))),
+            remove_from_playlist: is_custom_user_playlist,
             remove_from_history: matches!(open, Some(OpenPlaylist::Top)),
             show_in_folder: self.tab != Tab::Folders,
         }
@@ -2236,20 +2279,32 @@ impl LibraryView {
             .child(label)
     }
 
-    /// `Tab › name` with the shuffle chip, over an opened group or playlist.
+    /// Android's `DrillDownHeader`: back arrow button + 14px SemiBold title + icon-only Shuffle button.
     fn drill_header(&self, bar: Div, title: String, back: fn(&mut Self), cx: &mut Context<Self>) -> Div {
         let theme = cx.theme().clone();
         let has_songs = !self.shown_items().is_empty();
-        let link = Self::crumb_link("drill-back", self.tab.label().to_owned(), cx).on_click(cx.listener(
-            move |view, _, _, cx| {
+        let back_button = action_icon("drill-back", MaterialIcon::ArrowBack, t(Str::CdBack))
+            .text_color(theme.muted_foreground)
+            .on_click(cx.listener(move |view, _, _, cx| {
                 back(view);
                 cx.notify();
-            },
-        ));
-        bar.child(self.crumb_focus.item(0, link, cx))
-            .child(auto_mirrored(MaterialIcon::KeyboardArrowRight).size(px(16.)).text_color(theme.muted_foreground))
-            .child(div().text_sm().font_semibold().truncate().child(title))
-            .when(has_songs, |bar| bar.child(self.shuffle_chip(cx)))
+            }));
+        let shuffle_button = action_icon("shuffle-all", MaterialIcon::Shuffle, t(Str::ShuffleAll))
+            .on_click(cx.listener(|view, _, _, cx| view.shuffle_all(cx)));
+        bar.pl_3()
+            .gap(px(6.))
+            .child(self.crumb_focus.item(0, back_button, cx))
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(px(14.))
+                    .font_semibold()
+                    .text_color(theme.foreground)
+                    .truncate()
+                    .child(title),
+            )
+            .when(has_songs, |bar| bar.child(self.tool_focus.button(TOOL_SHUFFLE, shuffle_button, cx)))
     }
 
     /// The 40-tall bar over the tab's content.
@@ -2323,7 +2378,7 @@ impl LibraryView {
                 ),
             ),
             (Tab::Playlists, _, Some(open)) => {
-                self.drill_header(bar, open.title(), |view| view.set_open_playlist(None), cx)
+                self.drill_header(bar, open.title(self.loaded.liked_songs_id), |view| view.set_open_playlist(None), cx)
             }
             (_, Some(group), _) => self.drill_header(bar, group.clone(), |view| view.group = None, cx),
             (Tab::Songs, _, _) => bar.child(self.shuffle_chip(cx)),
@@ -2477,7 +2532,7 @@ impl LibraryView {
         on_right_click(self.card_focus.item(index, card, cx), Some(&menu)).into_any_element()
     }
 
-    /// The Playlists tab's `index`th card: Recently played and Top tracks, then `playlists`.
+    /// Matches Android's `PlaylistCard` (grid) and `PlaylistRow` (list) for Liked songs and user playlists.
     fn playlist_entry_card(
         &self,
         playlists: &[(Playlist, usize, Option<MediaItem>)],
@@ -2487,17 +2542,10 @@ impl LibraryView {
     ) -> AnyElement {
         let theme = cx.theme();
         let position = index;
-        let (playlist, count, art_item) = playlists[position].clone();
+        let (playlist, count, _art_item) = playlists[position].clone();
         let is_liked = Some(playlist.id) == self.loaded.liked_songs_id;
-        let art = art_item.map(|item| {
-            if item.id > 0 {
-                crate::local_art::local_art_url(item.id).into()
-            } else if let Some(vid) = item.youtube_vid.as_deref() {
-                crate::local_art::youtube_art_url(vid).into()
-            } else {
-                crate::local_art::local_art_url(item.id).into()
-            }
-        });
+        let display_name =
+            if is_liked { t(Str::LikedSongsPlaylistName).to_owned() } else { playlist.name.clone() };
         let subtitle = ym_i18n::plural(ym_i18n::Plural::NSongs, count as i64, &[&count]);
         let view = cx.entity().downgrade();
         let menu_playlist = playlist.clone();
@@ -2523,24 +2571,53 @@ impl LibraryView {
             auto_mirrored(MaterialIcon::QueueMusicOutlined).text_color(theme.foreground)
         };
         let card = if grid {
-            Self::card(
-                ("user-playlist", position).into(),
-                index,
-                badge_icon,
-                art,
-                playlist.name.clone(),
-                Some(subtitle),
-                None,
-                true,
-                false,
-                false,
-                cx,
-            )
-            .relative()
-            .when_some(more, |card, more| card.child(div().absolute().top(px(8.)).right(px(8.)).child(more)))
+            list_item(div().id(("user-playlist", position)), index)
+                .aria_label(format!("{display_name}, {subtitle}"))
+                .rounded(px(10.))
+                .cursor_pointer()
+                .hover(|style| style.bg(theme.primary.opacity(crate::settings_view::HOVER_ALPHA)))
+                .flex()
+                .flex_col()
+                .p(px(6.))
+                .child(
+                    div()
+                        .relative()
+                        .w_full()
+                        .aspect_ratio(1.)
+                        .rounded(px(10.))
+                        .overflow_hidden()
+                        .bg(theme.background)
+                        .border_1()
+                        .border_color(theme.border)
+                        .flex()
+                        .items_center()
+                        .justify_center()
+                        .child(badge_icon.size(px(GRID_CARD_ICON)))
+                        .when_some(more, |tile, more| {
+                            tile.child(div().absolute().top(px(4.)).right(px(4.)).child(more))
+                        }),
+                )
+                .child(
+                    div()
+                        .pt(px(7.))
+                        .text_size(px(12.5))
+                        .font_semibold()
+                        .line_height(px(15.6))
+                        .text_color(theme.foreground)
+                        .line_clamp(2)
+                        .child(display_name),
+                )
+                .child(
+                    div()
+                        .pt(px(3.))
+                        .text_size(px(11.))
+                        .text_color(theme.muted_foreground)
+                        .truncate()
+                        .child(subtitle),
+                )
         } else {
             list_item(h_flex().id(("user-playlist", position)), index)
-                .aria_label(format!("{}, {subtitle}", playlist.name))
+                .aria_label(format!("{display_name}, {subtitle}"))
                 .w_full()
                 .pl(px(20.))
                 .pr(px(8.))
@@ -2555,8 +2632,23 @@ impl LibraryView {
                     v_flex()
                         .flex_1()
                         .min_w_0()
-                        .child(div().text_sm().line_clamp(2).child(playlist.name.clone()))
-                        .child(div().pt_1().text_xs().text_color(theme.muted_foreground).truncate().child(subtitle)),
+                        .child(
+                            div()
+                                .text_size(px(13.5))
+                                .font_semibold()
+                                .line_height(px(17.5))
+                                .text_color(theme.foreground)
+                                .line_clamp(2)
+                                .child(display_name),
+                        )
+                        .child(
+                            div()
+                                .pt_1()
+                                .text_size(px(11.5))
+                                .text_color(theme.muted_foreground)
+                                .truncate()
+                                .child(subtitle),
+                        ),
                 )
                 .children(more)
         }
@@ -2708,7 +2800,7 @@ impl Render for LibraryView {
         }
         let open_playlist = self.open_playlist.as_ref().filter(|_| self.tab == Tab::Playlists);
         let song_list_label: SharedString = match (open_playlist, &self.group, self.path.last()) {
-            (Some(open), _, _) => open.title().into(),
+            (Some(open), _, _) => open.title(self.loaded.liked_songs_id).into(),
             (None, Some(group), _) => group.clone().into(),
             (None, None, Some(folder)) => folder.display_name().to_owned().into(),
             (None, None, None) => self.tab.label().into(),
