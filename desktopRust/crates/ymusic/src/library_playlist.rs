@@ -474,7 +474,7 @@ impl Render for PlaylistNameDialog {
         let duplicate = self.duplicate(cx);
         let can_submit = !self.busy && !self.trimmed(cx).is_empty() && !duplicate;
         let (title, confirm) = match self.mode {
-            NameMode::Create { .. } => (Str::PlaylistCreateTitle, Str::PlaylistCreateConfirm),
+            NameMode::Create { .. } | NameMode::CreateWithMeta { .. } => (Str::PlaylistCreateTitle, Str::PlaylistCreateConfirm),
             NameMode::Rename(_) => (Str::PlaylistRenameTitle, Str::PlaylistRenameConfirm),
         };
         let field = Input::new(&self.name)
