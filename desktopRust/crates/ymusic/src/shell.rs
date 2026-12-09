@@ -609,7 +609,7 @@ impl Shell {
             }
         })
         .detach();
-        crate::donation_dialog::sync_donation_status(cx);
+
         let tray_state = cx.observe(&playback, |shell, playback, cx| {
             if !shell.donation_session_prompted
                 && !crate::donation_dialog::has_donated(cx.global::<AppGraph>().settings.as_ref())

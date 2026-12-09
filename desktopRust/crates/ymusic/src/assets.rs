@@ -265,9 +265,11 @@ impl IconNamed for MaterialIcon {
 
 pub const LOGO_SVG: &str = include_str!("../assets/ymusic-logo.svg");
 pub const LOGO_PNG_BYTES: &[u8] = include_bytes!("../assets/ymusic-512.png");
+pub const QRIS_PNG_BYTES: &[u8] = include_bytes!("../assets/qris_donasi.png");
 
 /// One rasterized logo per device-pixel size shown (a window shows one or two).
 static LOGOS: Mutex<Vec<(u32, Arc<RenderImage>)>> = Mutex::new(Vec::new());
+static QRIS_IMAGE: Mutex<Option<(u32, Arc<RenderImage>, f32, f32)>> = Mutex::new(None);
 
 /// The app logo, full color, as an image `device_px` square: gpui minifies an image unfiltered, so it
 /// must arrive at the size it is shown. Rasterized here rather than through the asset map.
@@ -300,6 +302,36 @@ fn logo_image(side: u32) -> anyhow::Result<Arc<RenderImage>> {
     let image = Arc::new(RenderImage::new(vec![image::Frame::new(bgra)]));
     logos.push((side, image.clone()));
     Ok(image)
+}
+
+/// Static donation QRIS image rasterized at `max_px` preserving aspect ratio, returning `(Img, width_px, height_px)`.
+pub fn qris_image(max_px: u32, cx: &App) -> Option<(Img, f32, f32)> {
+    let target = max_px.max(64);
+    let mut cache = QRIS_IMAGE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+    if let Some((cached_px, image, w, h)) = cache.as_ref() {
+        if *cached_px == target {
+            return Some((img(image.clone()), *w, *h));
+        }
+    }
+    let decoded = match image::load_from_memory(QRIS_PNG_BYTES) {
+        Ok(img) => img.resize(target, target, image::imageops::FilterType::Lanczos3).to_rgba8(),
+        Err(error) => {
+            let message = "donation qris image not rasterized";
+            match cx.try_global::<crate::graph::AppGraph>() {
+                Some(graph) => graph.log.warn(message, Some(&error)),
+                None => ym_common::log::stderr_line(format_args!("{message}: {error:#}")),
+            }
+            return None;
+        }
+    };
+    let (w, h) = (decoded.width(), decoded.height());
+    let pixels = decoded.pixels().flat_map(|p| [p[2], p[1], p[0], p[3]]);
+    let Some(bgra) = image::RgbaImage::from_raw(w, h, pixels.collect()) else {
+        return None;
+    };
+    let render_img = Arc::new(RenderImage::new(vec![image::Frame::new(bgra)]));
+    *cache = Some((target, render_img.clone(), w as f32, h as f32));
+    Some((img(render_img), w as f32, h as f32))
 }
 
 /// The gpui-kit component glyphs the app shows, drawn as the JVM app's Material 3 counterparts draw

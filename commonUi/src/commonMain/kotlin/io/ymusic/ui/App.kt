@@ -927,21 +927,10 @@ private fun AppRoot(
         var showDonationPrompt by remember { mutableStateOf(false) }
         var showDonationMethods by remember { mutableStateOf(false) }
 
-        // Sinkronkan status lama & cek status donasi perangkat di Cloudflare KV saat aplikasi dibuka
+        // Migrasi flag donasi lama ke preferensi lokal
         LaunchedEffect(graph.settings, hasDonatedPref, donationCompletedLegacy) {
             if (donationCompletedLegacy && !hasDonatedPref) {
                 graph.settings.put(AppSettings.hasDonated, true)
-                return@LaunchedEffect
-            }
-            if (!hasDonatedPref) {
-                val deviceId = graph.settings.anonymousDeviceId()
-                val alreadyDonatedOnServer = runCatching {
-                    DonationApi.checkDeviceHasDonated(deviceId)
-                }.getOrDefault(false)
-                if (alreadyDonatedOnServer) {
-                    graph.settings.put(AppSettings.hasDonated, true)
-                    graph.settings.put(AppSettings.donationCompleted, true)
-                }
             }
         }
 

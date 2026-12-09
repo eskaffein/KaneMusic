@@ -40,7 +40,6 @@ ym-ytmedia = { path = "../ym-ytmedia" }
 ym-history = { path = "../ym-history" }
 ym-update = { path = "../ym-update" }
 ym-image-loader = { path = "../ym-image-loader", features = ["gpui"] }
-qrcode = { version = "0.14", default-features = false }
 rand = "0.9"
 uuid = { version = "1", features = ["v4"] }
 rfd = { version = "0.15", default-features = false, features = ["tokio"] }

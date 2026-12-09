@@ -13,33 +13,31 @@ import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
-import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import io.ymusic.ui.resources.Res
 import io.ymusic.ui.resources.donation_qris_save_failed
 import io.ymusic.ui.resources.donation_qris_saved_toast
 import kotlinx.coroutines.Dispatchers
-import org.jetbrains.compose.resources.getString
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 
 @Composable
-internal actual fun rememberDownloadQrisAction(dynamicQrString: String?): (() -> Unit)? {
+internal actual fun rememberDownloadQrisAction(qrisBitmap: ImageBitmap?): (() -> Unit)? {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val payload = dynamicQrString?.takeIf { it.isNotBlank() } ?: return null
-    return remember(context, payload) {
+    val bitmap = qrisBitmap ?: return null
+    return remember(context, bitmap) {
         {
             scope.launch {
                 val savedLocation = withContext(Dispatchers.IO) {
-                    saveDynamicQrisToGallery(context, payload)
+                    saveStaticQrisToGallery(context, bitmap.asAndroidBitmap())
                 }
                 val msg = if (savedLocation != null) {
                     getString(Res.string.donation_qris_saved_toast, savedLocation)
@@ -52,41 +50,11 @@ internal actual fun rememberDownloadQrisAction(dynamicQrString: String?): (() ->
     }
 }
 
-private fun renderDynamicQrPngBytes(qrString: String): ByteArray {
-    val qrSize = 768
-    val quietZone = 36
-    val totalSize = qrSize + (quietZone * 2)
-    val matrix = QRCodeWriter().encode(
-        qrString,
-        BarcodeFormat.QR_CODE,
-        qrSize,
-        qrSize,
-        mapOf(
-            EncodeHintType.MARGIN to 1,
-            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
-            EncodeHintType.CHARACTER_SET to "UTF-8",
-        ),
-    )
-    val pixels = IntArray(totalSize * totalSize) { android.graphics.Color.WHITE }
-    for (y in 0 until matrix.height) {
-        val rowOffset = (y + quietZone) * totalSize + quietZone
-        for (x in 0 until matrix.width) {
-            if (matrix.get(x, y)) {
-                pixels[rowOffset + x] = android.graphics.Color.BLACK
-            }
-        }
-    }
-    val bmp = Bitmap.createBitmap(totalSize, totalSize, Bitmap.Config.ARGB_8888)
-    bmp.setPixels(pixels, 0, totalSize, 0, 0, totalSize, totalSize)
-    return ByteArrayOutputStream().use { baos ->
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, baos)
-        bmp.recycle()
+private fun saveStaticQrisToGallery(context: Context, androidBitmap: Bitmap): String? = runCatching {
+    val bytes = ByteArrayOutputStream().use { baos ->
+        androidBitmap.compress(Bitmap.CompressFormat.PNG, 100, baos)
         baos.toByteArray()
     }
-}
-
-private fun saveDynamicQrisToGallery(context: Context, qrString: String): String? = runCatching {
-    val bytes = renderDynamicQrPngBytes(qrString)
     val fileName = "QRIS_KaneMusic_${System.currentTimeMillis()}.png"
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

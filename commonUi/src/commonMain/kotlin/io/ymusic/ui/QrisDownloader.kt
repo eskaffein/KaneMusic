@@ -1,6 +1,7 @@
 package io.ymusic.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.ImageBitmap
 
 @Composable
-internal expect fun rememberDownloadQrisAction(dynamicQrString: String? = null): (() -> Unit)?
+internal expect fun rememberDownloadQrisAction(qrisBitmap: ImageBitmap?): (() -> Unit)?
