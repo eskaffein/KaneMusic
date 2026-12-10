@@ -20,6 +20,7 @@ import io.ymusic.ui.playhistory.PlayAgainSession
 import kmpcommon.log.Logger
 import kmpcommon.log.info
 import kmpcommon.uri.Uri
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -32,6 +33,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import projectcommon.error.TechnicalException
+import kotlin.concurrent.Volatile
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeSource
 
 /**
@@ -68,25 +71,28 @@ class PlaybackCoordinator(
                 }
             }
             scope.launch {
-                player.status.map { it.error }.distinctUntilChanged().collect { err ->
-                    val id = itemId(player.queue.value.currentItem)
-                    if (err != null && err.playability() != null) {
-                        log.log(Logger.Level.WARN, "playability ${err.code} id=$id: ${err.message}")
-                    } else if (err != null && err.code == PlayerError.FILE_MISSING) {
-                        log.log(Logger.Level.WARN, "file missing id=$id: ${err.message}", err.cause)
-                    } else if (err != null && err.code == PlayerError.FOLDER_ACCESS_LOST) {
-                        log.log(Logger.Level.WARN, "folder access lost id=$id: ${err.message}", err.cause)
-                    } else if (err != null && err.code == "network") {
-                        log.log(Logger.Level.WARN, "network id=$id: ${err.message}", err.cause)
-                    } else if (err != null && err.code == PlayerError.PLAYBACK_UNAVAILABLE) {
-                        log.log(Logger.Level.WARN, "playback unavailable id=$id: ${err.message}")
-                    } else if (err != null) {
-                        log.captureError(
-                            TechnicalException(err.code, err.message ?: "player error", cause = err.cause),
-                            prop = mapOf("id" to id, "canRetry" to err.canRetry, "needReset" to err.needReset),
-                        )
+                combine(player.status, player.queue) { status, queue -> status.error to queue.currentItem }
+                    .distinctUntilChanged()
+                    .collect { (err, currentItem) ->
+                        if (err == null) return@collect
+                        val id = itemId(currentItem)
+                        if (err.playability() != null) {
+                            log.log(Logger.Level.WARN, "playability ${err.code} id=$id: ${err.message}")
+                        } else if (err.code == PlayerError.FILE_MISSING) {
+                            log.log(Logger.Level.WARN, "file missing id=$id: ${err.message}", err.cause)
+                        } else if (err.code == PlayerError.FOLDER_ACCESS_LOST) {
+                            log.log(Logger.Level.WARN, "folder access lost id=$id: ${err.message}", err.cause)
+                        } else if (err.code == "network") {
+                            log.log(Logger.Level.WARN, "network id=$id: ${err.message}", err.cause)
+                        } else if (err.code == PlayerError.PLAYBACK_UNAVAILABLE) {
+                            log.log(Logger.Level.WARN, "playback unavailable id=$id: ${err.message}")
+                        } else {
+                            log.captureError(
+                                TechnicalException(err.code, err.message ?: "player error", cause = err.cause),
+                                prop = mapOf("id" to id, "canRetry" to err.canRetry, "needReset" to err.needReset),
+                            )
+                        }
                     }
-                }
             }
         }
         val pruneUngrantedFolders = graph.pruneUngrantedFolders
@@ -113,7 +119,7 @@ class PlaybackCoordinator(
                     if (watchTimeMs <= 0L) return
                     try {
                         addWatchTime(item, watchTimeMs)
-                    } catch (c: kotlinx.coroutines.CancellationException) {
+                    } catch (c: CancellationException) {
                         throw c
                     } catch (e: Exception) {
                         log?.log(Logger.Level.WARN, "addWatchTime failed", e)
@@ -160,8 +166,8 @@ class PlaybackCoordinator(
         )
     }
 
-    private var lastRequest: QueueRequest? = null
-    private var lastRequestQueueId: String? = null
+    @Volatile
+    private var lastRequestState: LastPlaybackRequest? = null
 
     /** Play [video] now with its radio (a YouTube Mix) as the rest of the queue, loading as it plays;
      *  its related videos when YouTube has no radio for it. */
@@ -187,10 +193,11 @@ class PlaybackCoordinator(
     /** Play [videos] as the queue (a playlist page), starting at [startIndex]; [source] loads the rest of
      *  the list as the queue goes. [shuffle] null keeps the user's shuffle mode. */
     fun playAll(videos: List<YtFeedItem>, startIndex: Int = 0, shuffle: Boolean? = null, source: QueueSource? = null) {
+        val target = videos.getOrNull(startIndex)
         val playable = videos.filter { it.kind == YtFeedItem.KIND_VIDEO }
         if (playable.isEmpty()) return
         val items = playable.map { it.toYtMedia() }
-        val index = startIndex.coerceIn(0, playable.size - 1)
+        val index = target?.let { playable.indexOf(it) }?.takeIf { it >= 0 } ?: 0
         startOnce(queueRequest(QueueOrigin.Playlist, items, index, source?.let { "playlist" }, shuffle)) {
             shuffle?.let(player::setShuffle)
             player.setQueue(items, playIndex = index, source = source, origin = QueueOrigin.Playlist)
@@ -213,10 +220,12 @@ class PlaybackCoordinator(
 
     /** Play local library [songs] as the queue, starting at [index]. [shuffle] null keeps the user's shuffle mode. */
     fun playLocal(songs: List<MediaStoreItem>, index: Int, shuffle: Boolean? = null) {
+        if (songs.isEmpty()) return
         val items = songs.map { it.toLocalMedia() }
-        startOnce(queueRequest(QueueOrigin.Library, items, index, null, shuffle)) {
+        val safeIndex = index.coerceIn(0, items.lastIndex)
+        startOnce(queueRequest(QueueOrigin.Library, items, safeIndex, null, shuffle)) {
             shuffle?.let(player::setShuffle)
-            player.setQueue(items, playIndex = index, origin = QueueOrigin.Library)
+            player.setQueue(items, playIndex = safeIndex, origin = QueueOrigin.Library)
         }
     }
 
@@ -243,7 +252,7 @@ class PlaybackCoordinator(
             finished.map { (task, uri) ->
                 val libraryItem = try {
                     store?.findItemByUri(Uri.parse(uri))
-                } catch (c: kotlinx.coroutines.CancellationException) {
+                } catch (c: CancellationException) {
                     throw c
                 } catch (e: Exception) {
                     downloadsLog?.log(Logger.Level.WARN, "library lookup failed", e)
@@ -289,25 +298,44 @@ class PlaybackCoordinator(
 
     /**
      * Child-proofing: runs [start] unless [request] repeats the last one while the queue it made is
-     * still on its item. A repeat tap then reloads nothing; a paused item resumes. An ended or failed
-     * item, a different item or a queue replaced since all start again.
+     * still on its item (or is still propagating asynchronously within a brief debounce window).
+     * A repeat tap then reloads nothing; a paused item resumes.
      */
     private inline fun startOnce(request: QueueRequest, start: () -> Unit) {
         val queue = player.queue.value
         val status = player.status.value
-        val repeat = request == lastRequest &&
-            queue.queueId != null &&
-            queue.queueId == lastRequestQueueId &&
-            itemId(queue.currentItem) == request.itemIds.getOrNull(request.index) &&
-            !status.state.isEnded() &&
-            status.error == null
-        if (repeat) {
-            if (!status.playWhenReady) player.play()
-            return
+        val prev = lastRequestState
+        val expectedItemId = request.itemIds.getOrNull(request.index)
+        val currentMatches = expectedItemId != null && requestItemId(queue.currentItem) == expectedItemId
+        val isHealthy = !status.state.isEnded() && status.error == null
+
+        if (prev != null && prev.request == request && isHealthy) {
+            val repeat = when {
+                prev.capturedQueueId != null ->
+                    queue.queueId == prev.capturedQueueId && currentMatches
+                queue.queueId != null && queue.queueId != prev.previousQueueId && currentMatches -> {
+                    lastRequestState = prev.copy(capturedQueueId = queue.queueId)
+                    true
+                }
+                else ->
+                    queue.queueId == prev.previousQueueId && prev.recordedAt.elapsedNow() < REPEAT_DEBOUNCE
+            }
+            if (repeat) {
+                if (!status.playWhenReady) player.play()
+                return
+            }
         }
+
+        val previousQueueId = queue.queueId
+        val recordedAt = TimeSource.Monotonic.markNow()
         start()
-        lastRequest = request
-        lastRequestQueueId = player.queue.value.queueId
+        val updatedQueueId = player.queue.value.queueId?.takeIf { it != previousQueueId }
+        lastRequestState = LastPlaybackRequest(
+            request = request,
+            previousQueueId = previousQueueId,
+            capturedQueueId = updatedQueueId,
+            recordedAt = recordedAt,
+        )
     }
 
     /** Play a mixed list of [PlayableItem]s (such as a local playlist containing both local and online tracks). */
@@ -319,12 +347,13 @@ class PlaybackCoordinator(
         }
     }
 
-    /** Shuffle and play a mixed list of [PlayableItem]s. */
+    /** Shuffle and play a mixed list of [PlayableItem]s while preserving the original queue order. */
     fun shuffleMixed(items: List<PlayableItem>) {
         if (items.isEmpty()) return
-        val shuffled = items.shuffled()
-        startOnce(queueRequest(QueueOrigin.Library, shuffled, 0, null, shuffle = true)) {
-            player.setQueue(shuffled, playIndex = 0, origin = QueueOrigin.Library)
+        val startIndex = items.indices.random()
+        startOnce(queueRequest(QueueOrigin.Library, items, startIndex, null, shuffle = true)) {
+            player.setShuffle(true)
+            player.setQueue(items, playIndex = startIndex, origin = QueueOrigin.Library)
         }
     }
 
@@ -348,30 +377,43 @@ class PlaybackCoordinator(
 
     private suspend fun addWatchTime(item: PlayableItem, watchTimeMs: Long) {
         val history = playHistory ?: return
-        when (item) {
-            is PlayableItem.LocalMedia -> {
-                val id = item.mediaId ?: return
-                val row = mediaStore?.findItem(id) ?: return
-                history.trackLocal(row.playlistCode, watchTimeMs)
-                val vid = row.youtubeVid
-                if (vid != null && !graph.guest) history.trackYoutube(vid, watchTimeMs)
-            }
-            is PlayableItem.YtMedia -> {
-                if (graph.guest) return
-                history.saveYoutubeMetadata(
-                    videoId = item.videoId,
-                    title = item.title ?: item.videoId,
-                    artist = item.artist,
-                    thumbnailUrl = item.thumbnailUrl ?: youtubeThumbUrl(item.videoId),
-                    duration = item.duration,
-                    durationMs = item.durationMs,
-                    live = item.live,
-                )
-                history.trackYoutube(item.videoId, watchTimeMs)
+        withContext(Dispatchers.IO) {
+            when (item) {
+                is PlayableItem.LocalMedia -> {
+                    val id = item.mediaId ?: return@withContext
+                    val row = mediaStore?.findItem(id) ?: return@withContext
+                    history.trackLocal(row.playlistCode, watchTimeMs)
+                    val vid = row.youtubeVid
+                    if (vid != null && !graph.guest) history.trackYoutube(vid, watchTimeMs)
+                }
+                is PlayableItem.YtMedia -> {
+                    if (graph.guest) return@withContext
+                    history.saveYoutubeMetadata(
+                        videoId = item.videoId,
+                        title = item.title ?: item.videoId,
+                        artist = item.artist,
+                        thumbnailUrl = item.thumbnailUrl ?: youtubeThumbUrl(item.videoId),
+                        duration = item.duration,
+                        durationMs = item.durationMs,
+                        live = item.live,
+                    )
+                    history.trackYoutube(item.videoId, watchTimeMs)
+                }
             }
         }
     }
+
+    private companion object {
+        val REPEAT_DEBOUNCE = 500.milliseconds
+    }
 }
+
+private data class LastPlaybackRequest(
+    val request: QueueRequest,
+    val previousQueueId: String?,
+    val capturedQueueId: String?,
+    val recordedAt: TimeSource.Monotonic.ValueTimeMark,
+)
 
 /** What a play tap asked for, compared by value to spot a repeat tap ([PlaybackCoordinator.startOnce]). */
 private data class QueueRequest(
@@ -383,7 +425,14 @@ private data class QueueRequest(
 )
 
 private fun queueRequest(origin: QueueOrigin, items: List<PlayableItem>, index: Int, source: String?, shuffle: Boolean? = null) =
-    QueueRequest(origin, items.map(::itemId), index, source, shuffle)
+    QueueRequest(origin, items.map(::requestItemId), index, source, shuffle)
+
+/** Collision-free item identity for repeat-tap detection (mediaId or full URI for local tracks). */
+private fun requestItemId(item: PlayableItem?): String = when (item) {
+    is PlayableItem.YtMedia -> "yt:${item.videoId}"
+    is PlayableItem.LocalMedia -> item.mediaId?.let { "media:$it" } ?: "uri:${item.uri}"
+    null -> "-"
+}
 
 /** One line per playback-state change — what a report needs for buffering / black screen / stuck. */
 private fun itemId(item: PlayableItem?): String = when (item) {
