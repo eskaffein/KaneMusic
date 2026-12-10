@@ -40,6 +40,12 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <intent>
+            <action android:name="android.media.audiofx.action.OPEN_AUDIO_EFFECT_CONTROL_SESSION" />
+        </intent>
+        <intent>
+            <action android:name="android.media.audiofx.action.CLOSE_AUDIO_EFFECT_CONTROL_SESSION" />
+        </intent>
     </queries>
 
     <!-- YMusic Files, the folder picker on Android 11+ devices without one (its package comes from the remote
