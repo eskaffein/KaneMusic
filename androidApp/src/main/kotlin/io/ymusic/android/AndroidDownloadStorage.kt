@@ -11,6 +11,7 @@ import io.ymusic.download.DownloadFileNames
 import io.ymusic.download.DownloadFolderAccessException
 import kmpcommon.log.Logger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okio.FileSystem
 import okio.Path
@@ -18,6 +19,7 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.SyncFailedException
+import java.util.Locale
 
 /**
  * Android [DefaultDownloadStorage]: `file://` destinations (app dirs) go through okio as usual; a
@@ -37,10 +39,14 @@ class AndroidDownloadStorage(
         destinationFolder: kmpcommon.uri.Uri,
     ): String = withContext(Dispatchers.IO) {
         val resolver = context.contentResolver
-        val parent = Uri.parse(destinationFolder.toString()).let { uri ->
-            // Defensive: accept a bare tree uri too, though the bucket stores a document uri.
-            if (DocumentsContract.isDocumentUri(context, uri)) uri
-            else DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+        val parent = try {
+            Uri.parse(destinationFolder.toString()).let { uri ->
+                // Defensive: accept a bare tree uri too, though the bucket stores a document uri.
+                if (DocumentsContract.isDocumentUri(context, uri)) uri
+                else DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri))
+            }
+        } catch (e: IllegalArgumentException) {
+            throw DownloadFolderAccessException(destinationFolder.toString(), e)
         }
         // SAF would rename a clash itself ("name (1).ext"); pick the app-wide "name_1.ext" instead.
         val child = try {
@@ -66,10 +72,21 @@ class AndroidDownloadStorage(
         } catch (e: NullPointerException) {
             // Thrown provider-side (a null ContentProviderClient inside ExternalStorageProvider).
             throw DownloadFolderAccessException(destinationFolder.toString(), e)
-        } ?: error("SAF createDocument failed in $destinationFolder")
+        } ?: throw DownloadFolderAccessException(
+            destinationFolder.toString(),
+            IllegalStateException("createDocument returned null"),
+        )
         try {
             resolver.openOutputStream(child)?.use { out ->
-                File(scratchPath).inputStream().use { it.copyTo(out) }
+                File(scratchPath).inputStream().use { input ->
+                    val buffer = ByteArray(COPY_BUFFER_SIZE)
+                    while (true) {
+                        coroutineContext.ensureActive()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        out.write(buffer, 0, read)
+                    }
+                }
                 // On disk before the task is marked complete; see DefaultDownloadStorage.publish.
                 // A provider that streams through a pipe (cloud storage) has nothing here to sync.
                 val fd = (out as? FileOutputStream)?.fd
@@ -104,12 +121,13 @@ class AndroidDownloadStorage(
         val taken = childNames(parent).toMutableSet()
         var attempt = 0
         while (true) {
-            val name = DownloadFileNames.freeName(fileName) { it in taken }
+            val name = DownloadFileNames.freeName(fileName) { it.lowercase(Locale.ROOT) in taken }
             try {
-                return DocumentsContract.createDocument(context.contentResolver, parent, mimeFor(name), name)
+                // Neutral MIME keeps ExternalStorageProvider from appending a second extension (.opus.ogg / .m4a.mp4).
+                return DocumentsContract.createDocument(context.contentResolver, parent, SAF_NEUTRAL_MIME, name)
             } catch (e: IllegalArgumentException) {
                 if (e.message?.startsWith("Invalid file path") != true || ++attempt >= MAX_UNLISTED_CLASHES) throw e
-                taken += name
+                taken += name.lowercase(Locale.ROOT)
             }
         }
     }
@@ -121,7 +139,7 @@ class AndroidDownloadStorage(
         val names = mutableSetOf<String>()
         try {
             context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { cursor ->
-                while (cursor.moveToNext()) cursor.getString(0)?.let(names::add)
+                while (cursor.moveToNext()) cursor.getString(0)?.let { names.add(it.lowercase(Locale.ROOT)) }
             }
         } catch (e: SQLiteException) {
             logger?.fork("child-names", mapOf("folder" to parent.toString()))
@@ -131,17 +149,9 @@ class AndroidDownloadStorage(
         return names
     }
 
-    private fun mimeFor(name: String): String = when (name.substringAfterLast('.', "").lowercase()) {
-        "mp3" -> "audio/mpeg"
-        "m4a" -> "audio/mp4"
-        "mp4" -> "video/mp4"
-        "webm" -> "video/webm"
-        "opus" -> "audio/ogg"
-        "vtt" -> "text/vtt"
-        else -> "application/octet-stream"
-    }
-
     private companion object {
         const val MAX_UNLISTED_CLASHES = 5
+        const val COPY_BUFFER_SIZE = 64 * 1024
+        const val SAF_NEUTRAL_MIME = "application/octet-stream"
     }
 }
