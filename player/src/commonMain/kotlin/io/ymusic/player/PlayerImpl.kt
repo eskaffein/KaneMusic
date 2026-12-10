@@ -58,9 +58,12 @@ internal class PlayerImpl(
     private val engineJobs = mutableListOf<Job>()
     private var sleepJob: Job? = null
     private var prepareJob: Job? = null
+    private var retryJob: Job? = null
+    private var autoRetryCount = 0
+    private var deferredRetryStatus: PlaybackStatus? = null
 
     /** The bound engine missed the prepare deadline: its not-yet-loaded states (Uninitialized,
-     *  Idle) must not replace the published E60052 until it plays, fails, or the user moves on. */
+     * Idle) must not replace the published E60052 until it plays, fails, or the user moves on. */
     private var holdPrepareTimeout = false
     /** Cookie identity changed; next YouTube load [MediaEngine.reset]s first. */
     private var ytResetOnNext = false
@@ -111,8 +114,8 @@ internal class PlayerImpl(
     private var loudnessScale = 1f
 
     /** What the engines apply: [currentConfig] with the audio effects flattened while they are off
-     *  and the volume lowered while [ducked] or [voiceDucked] and scaled by [loudnessScale] under
-     *  [PlaybackConfig.stableVolume], plus [videoHidden]. */
+     * and the volume lowered while [ducked] or [voiceDucked] and scaled by [loudnessScale] under
+     * [PlaybackConfig.stableVolume], plus [videoHidden]. */
     private val engineConfig: PlaybackConfig
         get() = currentConfig.let {
             if (it.inAppAudioFx) {
@@ -127,7 +130,7 @@ internal class PlayerImpl(
             .let { it.copy(volume = it.volume * (if (it.stableVolume) loudnessScale else 1f), videoHidden = videoHidden) }
 
     /** The engine bound to the current item — internal routing state; not exposed (the UI hands one
-     *  video container to the engines and each owns its own surface, so it never needs this). */
+     * video container to the engines and each owns its own surface, so it never needs this). */
     private val _currentEngine = MutableStateFlow<MediaEngine<*>?>(null)
 
     init {
@@ -270,6 +273,11 @@ internal class PlayerImpl(
 
     override fun pause() {
         if (released) return
+        retryJob?.cancel()
+        deferredRetryStatus?.let {
+            deferredRetryStatus = null
+            publishStatus(it)
+        }
         setPlayWhenReadyIntent(false)
         _currentEngine.value?.pause()
     }
@@ -569,7 +577,7 @@ internal class PlayerImpl(
     }
 
     /** Known-length shuffle: the pick lands on the unloaded part with probability unloaded / (unplayed +
-     *  unloaded). It then plays from the ONE next page — later pages are under-weighted; accepted. */
+     * unloaded). It then plays from the ONE next page — later pages are under-weighted; accepted. */
     private fun shufflePickLandsUnloaded(): Boolean {
         val state = more ?: return false
         val total = state.totalCount ?: return false
@@ -681,6 +689,13 @@ internal class PlayerImpl(
     }
 
     private fun loadCurrent(startPositionMs: Long) {
+        autoRetryCount = 0
+        loadCurrentInternal(startPositionMs)
+    }
+
+    private fun loadCurrentInternal(startPositionMs: Long) {
+        retryJob?.cancel()
+        deferredRetryStatus = null
         val item = controller.state.currentItem ?: return
         loadGeneration++
         val gen = loadGeneration
@@ -720,7 +735,7 @@ internal class PlayerImpl(
     }
 
     /** An unbound engine's error (a failed [prepareYoutubeEngine] pre-warm) was never shown; binding
-     *  it as-is would publish a stale failure the load is about to recover from. */
+     * it as-is would publish a stale failure the load is about to recover from. */
     private fun resetUnshownError(engine: MediaEngine<*>) {
         if (engine === _currentEngine.value) return
         val error = (engine.status.value.state as? PlaybackState.Error)?.error ?: return
@@ -829,6 +844,7 @@ internal class PlayerImpl(
         engineJobs.forEach { it.cancel() }
         engineJobs.clear()
         holdPrepareTimeout = false
+        deferredRetryStatus = null
         previous?.stop()
         _currentEngine.value = engine
         if (engine == null) {
@@ -844,6 +860,28 @@ internal class PlayerImpl(
                     return@collect
                 }
                 holdPrepareTimeout = false
+                val err = (snapshot.state as? PlaybackState.Error)?.error
+                if (engine is YtEngine &&
+                    err != null &&
+                    playWhenReadyIntent &&
+                    err.canRetry &&
+                    err.code !in NON_RETRYABLE_CODES &&
+                    autoRetryCount < 2 &&
+                    controller.state.currentItem != null
+                ) {
+                    val attempt = ++autoRetryCount
+                    val resumeMs = _progress.value.positionMs
+                    deferredRetryStatus = snapshot
+                    retryJob?.cancel()
+                    retryJob = scope.launch {
+                        delay(800L * attempt)
+                        if (!released && playWhenReadyIntent) {
+                            loadCurrentInternal(resumeMs)
+                        }
+                    }
+                    return@collect
+                }
+                deferredRetryStatus = null
                 publishStatus(snapshot)
                 val wasEnded = ended
                 ended = snapshot.state.isEnded()
@@ -911,6 +949,8 @@ internal class PlayerImpl(
 
     private fun stopActive() {
         prepareJob?.cancel()
+        retryJob?.cancel()
+        deferredRetryStatus = null
         holdPrepareTimeout = false
         val engine = _currentEngine.value
         if (engine != null) {
@@ -1038,5 +1078,7 @@ internal class PlayerImpl(
 
         /** How long after an E60052 a late-ready engine still gets the item loaded automatically. */
         const val PREPARE_RECOVERY_MS = 15_000L
+
+        private val NON_RETRYABLE_CODES = setOf("LOGIN_REQUIRED", "captcha", "supervised_account")
     }
 }

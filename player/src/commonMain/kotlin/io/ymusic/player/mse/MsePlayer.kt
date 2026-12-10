@@ -835,8 +835,11 @@ class MsePlayer internal constructor(
         if (state is PlaybackState.Error) {
             loadTimeoutJob?.cancel()
             loadTimeoutJob = null
-            // Its last progress (an unplayable recording's length, say) must not stay up.
-            _progress.value = Progress()
+            // Reset progress hanya jika lagu belum pernah mulai diputar;
+            // jika sudah berjalan (loadedVideoId != null), simpan posisi untuk auto-retry.
+            if (loadedVideoId == null) {
+                _progress.value = Progress()
+            }
         }
         _status.update { it.copy(state = state, live = live) }
     }

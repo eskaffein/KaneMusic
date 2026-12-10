@@ -90,6 +90,7 @@ class WebViewCookieJar : CookieJar {
                 val ownDomain = host == cookie.domain || host.endsWith(".${cookie.domain}")
                 cm.setCookie(if (ownDomain) u else "https://${cookie.domain}${cookie.path}", cookie.toString())
             }
+            cm.flush()
         }
     }
 
