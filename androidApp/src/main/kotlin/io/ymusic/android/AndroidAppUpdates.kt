@@ -116,7 +116,7 @@ class AndroidAppUpdates(
     @Volatile private var installAfterPermission = false
 
     /** Active PackageInstaller session id while [UpdateDownload.Installing] is in flight. */
-    @Volatile private var activeSessionId: Int = PackageInstaller.SessionParams.INVALID_ID
+    @Volatile private var activeSessionId: Int = PackageInstaller.SessionInfo.INVALID_ID
 
     /** True while [commit] is streaming and committing the APK on IO. */
     @Volatile private var committing = false
@@ -317,7 +317,7 @@ class AndroidAppUpdates(
 
     /** The install session ended without replacing this process: offer it again, and say why unless the user cancelled. */
     fun onInstallEnded(status: Int) {
-        activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+        activeSessionId = PackageInstaller.SessionInfo.INVALID_ID
         pendingConfirmIntent = null
         val (update, download) = current() ?: return
         if (download !is UpdateDownload.Installing) return
@@ -374,7 +374,7 @@ class AndroidAppUpdates(
             }
             if (committing) return
             val sessionId = activeSessionId
-            val sessionInfo = if (sessionId != PackageInstaller.SessionParams.INVALID_ID) {
+            val sessionInfo = if (sessionId != PackageInstaller.SessionInfo.INVALID_ID) {
                 runCatching { context.packageManager.packageInstaller.getSessionInfo(sessionId) }.getOrNull()
             } else {
                 null
@@ -383,7 +383,7 @@ class AndroidAppUpdates(
                 if (sessionInfo != null) {
                     runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
                 }
-                activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+                activeSessionId = PackageInstaller.SessionInfo.INVALID_ID
                 set(update.release, UpdateDownload.Ready)
             }
             return
@@ -460,7 +460,7 @@ class AndroidAppUpdates(
             }
         } catch (t: Throwable) {
             if (!committed) {
-                activeSessionId = PackageInstaller.SessionParams.INVALID_ID
+                activeSessionId = PackageInstaller.SessionInfo.INVALID_ID
                 runCatching { installer.abandonSession(sessionId) }
             }
             throw t

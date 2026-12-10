@@ -16,7 +16,7 @@ import androidx.annotation.RequiresApi
 import androidx.car.app.connection.CarConnection
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
-import io.ymusic.player.PlaybackQueue
+import io.ymusic.player.QueueState
 import io.ymusic.player.PlaybackState
 import io.ymusic.player.PlaybackStatus
 import io.ymusic.player.Player
@@ -68,7 +68,7 @@ class AudioFocusCoordinator(
     private var noisyRegistered = false
     private var resumeAfterCall = false
 
-    private fun activelyPlaying(status: PlaybackStatus, queue: PlaybackQueue): Boolean =
+    private fun activelyPlaying(status: PlaybackStatus, queue: QueueState): Boolean =
         isPlaying(status, queue) && status.state !is PlaybackState.Error && !status.state.isEnded()
 
     private fun playing(): Boolean = activelyPlaying(player.status.value, player.queue.value)
