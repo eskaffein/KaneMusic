@@ -1,5 +1,6 @@
 package io.ymusic.android
 
+import android.os.SystemClock
 import android.webkit.CookieManager
 import io.ymusic.ui.SessionCookie
 import okhttp3.Cookie
@@ -14,17 +15,66 @@ import java.util.concurrent.ConcurrentHashMap
  */
 class WebViewCookieJar : CookieJar {
 
-    private val manager: CookieManager? = runCatching {
-        CookieManager.getInstance().apply { setAcceptCookie(true) }
-    }.getOrNull()
+    @Volatile
+    private var cachedManager: CookieManager? = null
+
+    @Volatile
+    private var lastRetryElapsedMs: Long = 0L
 
     private val fallbackStore = ConcurrentHashMap<String, MutableList<Cookie>>()
 
+    private fun cookieManager(): CookieManager? {
+        cachedManager?.let { return it }
+        val now = SystemClock.elapsedRealtime()
+        if (lastRetryElapsedMs != 0L && now - lastRetryElapsedMs < MANAGER_RETRY_COOLDOWN_MS) {
+            return null
+        }
+        synchronized(this) {
+            cachedManager?.let { return it }
+            val current = SystemClock.elapsedRealtime()
+            if (lastRetryElapsedMs != 0L && current - lastRetryElapsedMs < MANAGER_RETRY_COOLDOWN_MS) {
+                return null
+            }
+            lastRetryElapsedMs = current
+            val resolved = runCatching {
+                CookieManager.getInstance().apply { setAcceptCookie(true) }
+            }.getOrNull()
+            if (resolved != null) {
+                cachedManager = resolved
+                migrateFallbackCookies(resolved)
+            }
+            return resolved
+        }
+    }
+
+    private fun migrateFallbackCookies(cm: CookieManager) {
+        if (fallbackStore.isEmpty()) return
+        val now = System.currentTimeMillis()
+        runCatching {
+            for ((_, list) in fallbackStore) {
+                synchronized(list) {
+                    for (cookie in list) {
+                        if (cookie.expiresAt > now) {
+                            cm.setCookie("https://${cookie.domain}${cookie.path}", cookie.toString())
+                        }
+                    }
+                    list.clear()
+                }
+            }
+            fallbackStore.clear()
+        }
+    }
+
+    fun flush() {
+        runCatching { cookieManager()?.flush() }
+    }
+
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        val cm = manager
+        val cm = cookieManager()
         if (cm == null) {
             val now = System.currentTimeMillis()
             for (cookie in cookies) {
+                if (!cookie.matches(url)) continue
                 val list = fallbackStore.computeIfAbsent(cookie.domain) { mutableListOf() }
                 synchronized(list) {
                     list.removeAll { it.name == cookie.name && it.path == cookie.path }
@@ -40,12 +90,11 @@ class WebViewCookieJar : CookieJar {
                 val ownDomain = host == cookie.domain || host.endsWith(".${cookie.domain}")
                 cm.setCookie(if (ownDomain) u else "https://${cookie.domain}${cookie.path}", cookie.toString())
             }
-            cm.flush()
         }
     }
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
-        val cm = manager
+        val cm = cookieManager()
         if (cm == null) {
             val now = System.currentTimeMillis()
             val result = mutableListOf<Cookie>()
@@ -66,14 +115,16 @@ class WebViewCookieJar : CookieJar {
             val name = pair.substring(0, eq).trim()
             val value = pair.substring(eq + 1).trim()
             if (name.isEmpty()) null
-            else Cookie.Builder().name(name).value(value).domain(url.host).build()
+            else runCatching {
+                Cookie.Builder().name(name).value(value).domain(url.host).build()
+            }.getOrNull()
         }
     }
 
     fun exportSessionCookies(): List<SessionCookie> {
-        val cm = manager ?: return emptyList()
+        val cm = cookieManager() ?: return emptyList()
         val seen = LinkedHashMap<Pair<String, String>, SessionCookie>()
-        fun take(url: String, domain: String) {
+        fun take(url: String, host: String, parentDomain: String) {
             val header = runCatching { cm.getCookie(url) }.getOrNull() ?: return
             for (pair in header.split(';')) {
                 val eq = pair.indexOf('=')
@@ -81,21 +132,32 @@ class WebViewCookieJar : CookieJar {
                 val name = pair.substring(0, eq).trim()
                 val value = pair.substring(eq + 1).trim()
                 if (name.isEmpty()) continue
-                seen[name to domain] = SessionCookie(
+                val cookieDomain = if (name.startsWith("__Host-", ignoreCase = true)) host else parentDomain
+                seen[name to cookieDomain] = SessionCookie(
                     name = name,
                     value = value,
-                    domain = domain,
+                    domain = cookieDomain,
                     secure = true,
-                    httpOnly = true,
+                    httpOnly = isSensitiveHttpOnly(name),
                 )
             }
         }
-        take("https://www.youtube.com/", "youtube.com")
-        take("https://m.youtube.com/", "youtube.com")
-        take("https://youtube.com/", "youtube.com")
-        take("https://accounts.youtube.com/", "youtube.com")
-        take("https://www.google.com/", "google.com")
-        take("https://accounts.google.com/", "google.com")
+        take("https://www.youtube.com/", "www.youtube.com", "youtube.com")
+        take("https://m.youtube.com/", "m.youtube.com", "youtube.com")
+        take("https://youtube.com/", "youtube.com", "youtube.com")
+        take("https://accounts.youtube.com/", "accounts.youtube.com", "youtube.com")
+        take("https://www.google.com/", "www.google.com", "google.com")
+        take("https://accounts.google.com/", "accounts.google.com", "google.com")
         return seen.values.toList()
+    }
+
+    private fun isSensitiveHttpOnly(name: String): Boolean =
+        name in SENSITIVE_HTTP_ONLY_COOKIES ||
+            name.startsWith("__Secure-", ignoreCase = true) ||
+            name.startsWith("__Host-", ignoreCase = true)
+
+    private companion object {
+        const val MANAGER_RETRY_COOLDOWN_MS = 5_000L
+        val SENSITIVE_HTTP_ONLY_COOKIES = setOf("SID", "HSID", "SSID", "APISID", "SAPISID")
     }
 }

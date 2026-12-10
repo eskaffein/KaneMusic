@@ -769,9 +769,14 @@ class MainActivity : FragmentActivity() {
         QuickJsRuntime.timersInBackground = false
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override fun onStop() {
         super.onStop()
         QuickJsRuntime.timersInBackground = true
+        runCatching {
+            val services = (application as YMusicApplication).services
+            if (services.isCompleted) services.getCompleted().cookies.flush()
+        }
         val g = appGraph ?: return
         val inPip = Build.VERSION.SDK_INT >= 26 && isInPictureInPictureMode
         if (inPip) return
