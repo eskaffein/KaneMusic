@@ -158,7 +158,11 @@ class MainActivity : FragmentActivity() {
         } catch (e: SecurityException) {
             // A provider that grants read-only: the folder still scans; the download-location pick refuses it.
             folderPickLog().log(Logger.Level.WARN, "folder $treeUri has no write grant; persisting read-only", e)
-            contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            runCatching {
+                contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }.onFailure { readErr ->
+                folderPickLog().log(Logger.Level.WARN, "folder $treeUri does not support persistable permissions", readErr)
+            }
         }
     }
 
@@ -387,7 +391,12 @@ class MainActivity : FragmentActivity() {
                 .addCategory(Intent.CATEGORY_OPENABLE)
                 .setType(mimeType)
                 .putExtra(Intent.EXTRA_TITLE, name)
-            createDocumentLauncher.launch(intent)
+            try {
+                createDocumentLauncher.launch(intent)
+            } catch (e: ActivityNotFoundException) {
+                pendingCreate = null
+                throw e
+            }
         }
         deferred.await()
     }
@@ -403,7 +412,14 @@ class MainActivity : FragmentActivity() {
         pendingOpen?.complete(null)
         val deferred = CompletableDeferred<android.net.Uri?>()
         pendingOpen = deferred
-        withContext(Dispatchers.Main) { openDocumentLauncher.launch(mimeTypes.toTypedArray()) }
+        withContext(Dispatchers.Main) {
+            try {
+                openDocumentLauncher.launch(mimeTypes.toTypedArray())
+            } catch (e: ActivityNotFoundException) {
+                pendingOpen = null
+                throw e
+            }
+        }
         deferred.await()
     }
 
@@ -418,7 +434,14 @@ class MainActivity : FragmentActivity() {
         pendingPermission?.complete(false)
         val deferred = CompletableDeferred<Boolean>()
         pendingPermission = deferred
-        withContext(Dispatchers.Main) { permissionLauncher.launch(permission) }
+        withContext(Dispatchers.Main) {
+            try {
+                permissionLauncher.launch(permission)
+            } catch (e: ActivityNotFoundException) {
+                pendingPermission = null
+                throw e
+            }
+        }
         deferred.await()
     }
 
@@ -455,8 +478,13 @@ class MainActivity : FragmentActivity() {
         val deferred = CompletableDeferred<String?>()
         pendingScan = deferred
         withContext(Dispatchers.Main) {
-            @Suppress("DEPRECATION")
-            startActivityForResult(Intent(this@MainActivity, QrScanActivity::class.java), REQ_QR_SCAN)
+            try {
+                @Suppress("DEPRECATION")
+                startActivityForResult(Intent(this@MainActivity, QrScanActivity::class.java), REQ_QR_SCAN)
+            } catch (e: ActivityNotFoundException) {
+                pendingScan = null
+                throw e
+            }
         }
         deferred.await()
     }
@@ -518,6 +546,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_ASKED_FOR_NOTIFICATIONS, askedForNotifications)
         if (folderPicks.waiting) outState.putBoolean(STATE_FOLDER_PICK_WRITABLE, folderPicks.writable)
     }
 
@@ -552,14 +581,16 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FOLDER_PICK_WRITABLE) && !folderPicks.waiting) {
-            folderPicks.orphanWritable = savedInstanceState.getBoolean(STATE_FOLDER_PICK_WRITABLE)
+        if (savedInstanceState != null) {
+            askedForNotifications = savedInstanceState.getBoolean(STATE_ASKED_FOR_NOTIFICATIONS, false)
+            if (savedInstanceState.containsKey(STATE_FOLDER_PICK_WRITABLE) && !folderPicks.waiting) {
+                folderPicks.orphanWritable = savedInstanceState.getBoolean(STATE_FOLDER_PICK_WRITABLE)
+            }
         }
         AndroidInputMode.init(this)
-        // The app is light-only (commonUi LightScheme paints white behind the bars), so the bar
-        // icon color must not follow the SYSTEM dark-mode setting — that yields white-on-white.
-        val light = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = light, navigationBarStyle = light)
+        val initialTheme = PrefsSettingsStore.open(this).flow(AppSettings.theme).value
+        val systemDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        applySystemBarStyle(designPaletteFor(initialTheme, systemDark).isDark)
         // Compose paints its own surface; a window background under it is 1× overdraw on every pixel.
         window.setBackgroundDrawable(null)
         // Diagnosis-only instrumentation: the watchdog probes the main looper/choreographer/frame
@@ -585,6 +616,11 @@ class MainActivity : FragmentActivity() {
         // A recreation re-delivers the launching intent; its link was already opened.
         if (savedInstanceState == null) openLink(intent)
         setContent {
+            val activeTheme by remember { PrefsSettingsStore.open(this@MainActivity) }
+                .flow(AppSettings.theme)
+                .collectAsStateWithLifecycle()
+            val isDarkBars = designPaletteFor(activeTheme, androidx.compose.foundation.isSystemInDarkTheme()).isDark
+            LaunchedEffect(isDarkBars) { applySystemBarStyle(isDarkBars) }
             if (BuildConfig.DEBUG) CompositionClockProbe()
             var graph by remember { mutableStateOf<AppGraph?>(null) }
             var error by remember { mutableStateOf<String?>(null) }
@@ -620,7 +656,12 @@ class MainActivity : FragmentActivity() {
                 // First launch on 13+: fire the system dialog straight away; the dialog's button
                 // covers retries and the pre-13 app-setting case (which has no dialog to show).
                 if (!notificationsOk && Build.VERSION.SDK_INT >= 33 && !askedForNotifications) {
-                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    askedForNotifications = true
+                    try {
+                        requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } catch (_: ActivityNotFoundException) {
+                        openNotificationSettings()
+                    }
                 }
             }
             if (!notificationsOk) {
@@ -770,6 +811,7 @@ class MainActivity : FragmentActivity() {
                 graph.player.status,
                 graph.player.videoQuality,
             ) { _, _, _, _, _ -> }
+                .combine(graph.player.queue) { _, _ -> }
                 .combine(graph.player.config) { _, _ -> graph.pip.autoEnterEligible() }
                 .collect { eligible ->
                     if (!pipSupported) return@collect
@@ -821,13 +863,41 @@ class MainActivity : FragmentActivity() {
         // Reopened from Recents: the task's original link intent comes back, already handled.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val data = intent.data
-        if (intent.action == Intent.ACTION_VIEW && data?.scheme == ContentResolver.SCHEME_CONTENT) {
-            playFile(data)
-            return
+        if (intent.action == Intent.ACTION_VIEW && data != null) {
+            if (data.scheme == ContentResolver.SCHEME_CONTENT) {
+                playFile(data)
+                return
+            }
+            if (data.scheme == ContentResolver.SCHEME_FILE) {
+                if (isMediaFileUri(intent.type, data)) playFile(data)
+                return
+            }
         }
         val url = intent.dataString ?: return
         val action = intent.getStringExtra(EXTRA_LINK_ACTION)?.let { name -> LinkAction.entries.firstOrNull { it.name == name } }
         IncomingLinks.open(url, action ?: LinkAction.OPEN)
+    }
+
+    private fun isMediaFileUri(mimeType: String?, uri: android.net.Uri): Boolean {
+        val explicitMime = mimeType?.lowercase()
+        if (explicitMime != null && (explicitMime.startsWith("audio/") || explicitMime.startsWith("video/"))) {
+            return true
+        }
+        val guessedMime = uri.path?.let { java.net.URLConnection.guessContentTypeFromName(it)?.lowercase() }
+        if (guessedMime != null && (guessedMime.startsWith("audio/") || guessedMime.startsWith("video/"))) {
+            return true
+        }
+        val ext = uri.lastPathSegment?.substringAfterLast('.', "")?.lowercase().orEmpty()
+        return ext in LOCAL_MEDIA_EXTENSIONS
+    }
+
+    private fun applySystemBarStyle(isDark: Boolean) {
+        val style = if (isDark) {
+            SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     /** An audio or video file opened from another app ("Open with"): played as a queue of one. */
@@ -850,10 +920,12 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun displayName(uri: android.net.Uri): String? =
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+    private fun displayName(uri: android.net.Uri): String? {
+        if (uri.scheme == ContentResolver.SCHEME_FILE) return uri.lastPathSegment
+        return contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             if (cursor.moveToFirst()) cursor.getString(0) else null
         }
+    }
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -888,7 +960,12 @@ class MainActivity : FragmentActivity() {
         if (Build.VERSION.SDK_INT >= 33 &&
             (!askedForNotifications || shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
         ) {
-            requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            askedForNotifications = true
+            try {
+                requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } catch (_: ActivityNotFoundException) {
+                openNotificationSettings()
+            }
         } else {
             openNotificationSettings()
         }
@@ -930,6 +1007,11 @@ private fun NotificationRequiredDialog(onAllow: () -> Unit) {
 /** What browsing storage by path needs; only used up to Android 10, where these still cover all shared storage. */
 /** Saved while a folder picker is open: the pick's `writable`, to apply its result if the process dies meanwhile. */
 private const val STATE_FOLDER_PICK_WRITABLE = "folderPickWritable"
+private const val STATE_ASKED_FOR_NOTIFICATIONS = "askedForNotifications"
+private val LOCAL_MEDIA_EXTENSIONS = setOf(
+    "mp3", "m4a", "aac", "ogg", "opus", "flac", "wav", "wma", "alac", "aiff", "amr",
+    "mp4", "mkv", "webm", "3gp", "avi", "mov", "m4v", "ts", "flv",
+)
 
 private val STORAGE_PERMISSIONS = arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 
