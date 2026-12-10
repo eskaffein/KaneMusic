@@ -422,12 +422,12 @@ static void adaptive_solve_targets(AudioFx *fx)
     float bass_need = clampf((0.35f - r_bass) / 0.20f, -1.0f, 1.0f);
     float sub_31 = clampf(0.5f + bass_need * 1.5f, -1.5f, 2.5f);
     float punch_62 = clampf(5.0f + bass_need * 2.3f, 2.8f, 7.5f);
-    float body_125 = clampf(2.4f + bass_need * 1.7f, 0.8f, 4.5f);
+    float body_125 = clampf(2.9f + bass_need * 1.7f, 1.2f, 5.0f);
 
     /* 2. Mud / boxiness reduction (250 Hz & 500 Hz) */
     float mud_excess = clampf((r_lowmid - 0.21f) / 0.14f, 0.0f, 1.0f);
-    float cut_250 = -1.5f - mud_excess * 2.7f;
-    float cut_500 = -1.0f - mud_excess * 2.2f;
+    float cut_250 = -0.3f - mud_excess * 2.2f;
+    float cut_500 = -0.4f - mud_excess * 1.8f;
 
     /* 3. Vocal clarity & presence lift (1 kHz, 2 kHz, 4 kHz) */
     float vocal_need = clampf((0.30f - r_vocal) / 0.16f, -0.5f, 1.0f);
@@ -875,7 +875,7 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
     int i, c;
     /* Multiband compressor thresholds on 16-bit PCM scale */
     const float th_low = 32768.f * 0.21f;   /* -13.5 dBFS */
-    const float th_mid = 32768.f * 0.168f;  /* -15.5 dBFS */
+    const float th_mid = 32768.f * 0.148f;  /* -15.5 dBFS */
     const float th_high = 32768.f * 0.133f; /* -17.5 dBFS */
     const float mk_low = 1.29f;   /* +2.2 dB for warm sub-bass bloom */
     const float mk_mid = 1.28f;   /* +2.1 dB */
@@ -979,7 +979,7 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         float det_mid = fmaxf(fabsf(mid_l), fabsf(mid_r));
         float a_mid = det_mid > ad->env_c_mid ? ad->att_mid : ad->rel_mid;
         ad->env_c_mid += (det_mid - ad->env_c_mid) * a_mid;
-        float g_mid = band_comp_gain(ad->env_c_mid, th_mid, 2.4f, mk_mid);
+        float g_mid = band_comp_gain(ad->env_c_mid, th_mid, 2.85f, 1.32f);
         mid_l *= g_mid;
         mid_r *= g_mid;
 
