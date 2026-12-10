@@ -420,8 +420,8 @@ static void adaptive_solve_targets(AudioFx *fx)
 
     /* 1. Bass weight: keep 31 Hz gentle above 45 Hz HPF and focus punch into 62-125 Hz */
     float bass_need = clampf((0.35f - r_bass) / 0.20f, -1.0f, 1.0f);
-    float sub_31 = clampf(0.5f + bass_need * 1.5f, -1.5f, 2.5f);
-    float punch_62 = clampf(5.0f + bass_need * 2.3f, 2.8f, 7.5f);
+    float sub_31 = clampf(1.8f + bass_need * 1.6f, -0.5f, 3.8f);
+    float punch_62 = clampf(5.8f + bass_need * 2.2f, 3.2f, 8.2f);
     float body_125 = clampf(2.9f + bass_need * 1.7f, 1.2f, 5.0f);
 
     /* 2. Mud / boxiness reduction (250 Hz & 500 Hz) */
@@ -432,12 +432,12 @@ static void adaptive_solve_targets(AudioFx *fx)
     /* 3. Vocal clarity & presence lift (1 kHz, 2 kHz, 4 kHz) */
     float vocal_need = clampf((0.30f - r_vocal) / 0.16f, -0.5f, 1.0f);
     float lift_1k = clampf(1.2f + vocal_need * 1.4f, 0.5f, 2.8f);
-    float lift_2k = clampf(2.6f + vocal_need * 1.8f, 1.2f, 4.5f);
-    float lift_4k = clampf(3.8f + vocal_need * 1.8f, 2.0f, 5.8f);
+    float lift_2k = clampf(3.0f + vocal_need * 1.8f, 1.5f, 4.8f);
+    float lift_4k = clampf(4.2f + vocal_need * 1.8f, 2.2f, 6.2f);
 
     /* 4. Air & sparkle (8 kHz & 16 kHz) */
     float air_need = clampf((0.13f - r_high) / 0.09f, -0.5f, 1.0f);
-    float air_8k = clampf(3.8f + air_need * 2.0f, 1.8f, 6.0f);
+    float air_8k = clampf(4.2f + air_need * 2.0f, 2.0f, 6.4f);
     float air_16k = clampf(3.4f + air_need * 1.8f, 1.5f, 5.5f);
 
     ad->target_bands[0] = sub_31;
@@ -453,14 +453,14 @@ static void adaptive_solve_targets(AudioFx *fx)
 
     /* Combine adaptive bass shelf with user's Bass knob trim (-12..+12 dB relative to +4 dB default) */
     float user_bass_trim = (fx->bass_db - 4.0f) * 0.65f;
-    ad->target_bass_shelf = clampf(2.5f + bass_need * 2.0f + user_bass_trim, -4.0f, 8.5f);
+    ad->target_bass_shelf = clampf(3.4f + bass_need * 2.0f + user_bass_trim, -3.5f, 9.2f);
 
     /* 5. Smart LUFS-style Auto-Gain: bring quiet songs up to -10.8 dBFS K-weighted RMS */
     float prog_db = 20.0f * log10f(ad->env_rms_prog + 1e-6f);
     float crest = clampf(ad->env_peak / (ad->env_rms_fast + 1e-6f), 1.4f, 8.0f);
     /* Dynamic tracks (high crest) get slightly gentler boost so transients stay punchy */
-    float target_lufs = -10.8f - clampf((crest - 3.0f) * 0.35f, 0.0f, 1.5f);
-    float needed_db = clampf(target_lufs - prog_db, 0.0f, 10.5f);
+    float target_lufs = -9.6f - clampf((crest - 3.0f) * 0.30f, 0.0f, 1.2f);
+    float needed_db = clampf(target_lufs - prog_db, 0.0f, 12.0f);
 
     /* User PRE fader (+12 dB default = 100% adaptive intensity; lower values scale down) */
     float pre_scale = clampf((fx->preamp_db + 12.0f) / 24.0f, 0.0f, 1.0f);
@@ -874,10 +874,10 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
     AdaptiveDsp *ad = &fx->ad;
     int i, c;
     /* Multiband compressor thresholds on 16-bit PCM scale */
-    const float th_low = 32768.f * 0.21f;   /* -13.5 dBFS */
+    const float th_low = 32768.f * 0.185f;   /* -13.5 dBFS */
     const float th_mid = 32768.f * 0.148f;  /* -15.5 dBFS */
-    const float th_high = 32768.f * 0.133f; /* -17.5 dBFS */
-    const float mk_low = 1.29f;   /* +2.2 dB for warm sub-bass bloom */
+    const float th_high = 32768.f * 0.118f; /* -17.5 dBFS */
+    const float mk_low = 1.36f;   /* +2.2 dB for warm sub-bass bloom */
     const float mk_mid = 1.28f;   /* +2.1 dB */
     const float mk_high = 1.18f;  /* +1.4 dB */
 
@@ -972,7 +972,7 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         float det_low = fmaxf(fabsf(low_l), fabsf(low_r));
         float a_low = det_low > ad->env_c_low ? ad->att_low : ad->rel_low;
         ad->env_c_low += (det_low - ad->env_c_low) * a_low;
-        float g_low = band_comp_gain(ad->env_c_low, th_low, 3.2f, mk_low);
+        float g_low = band_comp_gain(ad->env_c_low, th_low, 3.6f, mk_low);
         low_l = warm_bass_sat(ad, 0, low_l * g_low);
         low_r = nch > 1 ? warm_bass_sat(ad, 1, low_r * g_low) : low_l;
 
@@ -986,7 +986,7 @@ static void process_adaptive_block(AudioFx *fx, int16_t *s16, int frames, int nc
         float det_high = fmaxf(fabsf(high_l), fabsf(high_r));
         float a_high = det_high > ad->env_c_high ? ad->att_high : ad->rel_high;
         ad->env_c_high += (det_high - ad->env_c_high) * a_high;
-        float g_high = band_comp_gain(ad->env_c_high, th_high, 2.2f, mk_high);
+        float g_high = band_comp_gain(ad->env_c_high, th_high, 2.5f, 1.24f);
         high_l *= g_high;
         high_r *= g_high;
 
