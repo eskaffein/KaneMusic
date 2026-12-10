@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.0.28
+
+### NEW
+- Playlists: local and online mixed playlists tab, Liked Songs collection, song arrangement, and JSON import, export, and share across Android and Windows ([0299a87cb](https://github.com/ymusic-io/YMusicV4/commit/0299a87cb), [1cf990cd0](https://github.com/ymusic-io/YMusicV4/commit/1cf990cd0), [96764fe9b](https://github.com/ymusic-io/YMusicV4/commit/96764fe9b))
+
+### FIXED
+- Android: prevent duplicate file extensions (`.opus.ogg`, `.m4a.mp4`), case-sensitive name clashes, and uncaught exceptions when saving downloads via SAF ([460827d35](https://github.com/ymusic-io/YMusicV4/commit/460827d35), [a6b4cc485](https://github.com/ymusic-io/YMusicV4/commit/a6b4cc485))
+- Android: recover WebView cookie storage when System WebView updates at startup and skip malformed cookies instead of failing requests ([a6b4cc485](https://github.com/ymusic-io/YMusicV4/commit/a6b4cc485))
+- Android: harden `MainActivity` PiP, dynamic system bars, audio focus, foreground services, and external EQ lifecycle ([0babbc520](https://github.com/ymusic-io/YMusicV4/commit/0babbc520), [eddef5ff2](https://github.com/ymusic-io/YMusicV4/commit/eddef5ff2), [9a6323a44](https://github.com/ymusic-io/YMusicV4/commit/9a6323a44))
+- Playback & Updates: guard local queue bounds, avoid double-shuffle, and recover swiped in-app update install sessions ([9debefe5b](https://github.com/ymusic-io/YMusicV4/commit/9debefe5b), [c8bd6aa2c](https://github.com/ymusic-io/YMusicV4/commit/c8bd6aa2c))
+
+### IMPROVED
+- UI & Localization: translate playlist interface into 50 languages and align header icon positions across Android and Windows ([1840aa448](https://github.com/ymusic-io/YMusicV4/commit/1840aa448), [e79c2a35d](https://github.com/ymusic-io/YMusicV4/commit/e79c2a35d))
+- Equalizer: smoother rotary knob control, symmetric virtualizer steps, and atomic EQ band updates ([2789bad41](https://github.com/ymusic-io/YMusicV4/commit/2789bad41))
+
 ## 4.0.27
 
 ### NEW
